@@ -24,7 +24,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && nav.classList.contains("is-open")) { setOpen(false); btn.focus(); }
   });
-  window.matchMedia("(min-width: 801px)").addEventListener("change", function (m) { if (m.matches) setOpen(false); });
+  window.matchMedia("(min-width: 961px)").addEventListener("change", function (m) { if (m.matches) setOpen(false); });
 })();
 
 /* Harness dashboard filters: stage buttons and status chips. Without JS every card shows. */
@@ -333,4 +333,18 @@
     });
   });
   sync();
+})();
+
+/* Copy-link buttons on the study pages. */
+(function () {
+  "use strict";
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]");
+    if (!b || !navigator.clipboard) return;
+    var label = b.querySelector("span");
+    navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function () {
+      b.classList.add("is-done"); if (label) label.textContent = "Link copied";
+      setTimeout(function () { b.classList.remove("is-done"); if (label) label.textContent = "Copy link"; }, 2000);
+    });
+  });
 })();

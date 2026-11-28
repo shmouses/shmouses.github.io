@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>AWS ML Engineer Associate study notes: Shayan Mousavi</title>
-<meta name="description" content="Visual study notes for the AWS Certified Machine Learning Engineer – Associate (MLA-C02) exam: flowcharts, cheatsheets, interactive tools and practice questions, one module per topic.">
+<meta name="description" content="Free chapter-by-chapter study notes for the AWS Certified Machine Learning Engineer – Associate (MLA-C02) exam: cheatsheets, flowcharts, interactive tools and practice questions. Read online or download.">
 <link rel="canonical" href="https://shmouses.github.io/study/aws-ml-engineer/">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0a110f" media="(prefers-color-scheme: dark)">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shayan Mousavi">
 <meta property="og:title" content="AWS ML Engineer Associate study notes: Shayan Mousavi">
-<meta property="og:description" content="Visual study notes for the AWS Certified Machine Learning Engineer – Associate (MLA-C02) exam: flowcharts, cheatsheets, interactive tools and practice questions, one module per topic.">
+<meta property="og:description" content="Free chapter-by-chapter study notes for the AWS Certified Machine Learning Engineer – Associate (MLA-C02) exam: cheatsheets, flowcharts, interactive tools and practice questions. Read online or download.">
 <meta property="og:url" content="https://shmouses.github.io/study/aws-ml-engineer/">
 <meta property="og:image" content="https://shmouses.github.io/assets/portrait-560.jpg">
 <meta property="og:image:alt" content="Portrait of Shayan Mousavi">
@@ -40,6 +40,7 @@
       <a href="/harnesses/">Harnesses</a>
       <a href="/open-source/">Open source</a>
       <a href="/writing/">Writing</a>
+      <a href="/study/" aria-current="page">Study notes</a>
       <a href="/about/">About</a>
       <a class="nav-cta" href="/#contact">Contact</a>
       <div class="theme-switch" role="group" aria-label="Colour theme">
@@ -53,23 +54,106 @@
 
 <main id="main">
   <div class="wrap page-body">
-    <header class="page-head" data-enter>
-      <h1 class="display">AWS ML Engineer Associate, visually</h1>
-      <p class="lead">My study notes for the AWS Certified Machine Learning Engineer – Associate (MLA-C02) exam. Each module has a one-screen cheatsheet, flowcharts for the decisions the exam tests, small interactive tools, and practice questions with explanations.</p>
+    <header class="page-head study-head" data-enter>
+      <a class="back" href="/study/"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>Certificates and study notes</a>
+      <p class="cert-issuer"><span class="cert-mark" aria-hidden="true">AWS</span>Amazon Web Services <span class="cert-code">MLA-C02</span></p>
+      <h1 class="display">AWS ML Engineer Associate</h1>
+      <p class="lead">Building, deploying and running ML on AWS: data ingestion and features, training and tuning on SageMaker, deployment and CI/CD, then monitoring, cost and security. Each chapter has a one-screen cheatsheet, flowcharts for the decisions the exam tests, small interactive tools, a hands-on project and practice questions with explanations.</p>
+      <dl class="cert-facts">
+        <div><dt>Status</dt><dd><span class="cert-st st-preparing">Preparing</span></dd></div>
+        <div><dt>Started</dt><dd>November 2026</dd></div>
+        <div><dt>Chapters</dt><dd>2 published</dd></div>
+        <div><dt>Exam guide</dt><dd>3 of 12 tasks
+        <div class="meter" role="img" aria-label="3 of 12 exam tasks covered">
+          <span class="meter-d"><i class="on" title="1.1 Ingest and store data"></i><i class="on" title="1.2 Transform data and engineer features"></i><i class="on" title="1.3 Ensure data integrity and prepare data for modeling"></i></span>
+          <span class="meter-d"><i class="" title="2.1 Choose a modeling approach"></i><i class="" title="2.2 Train and refine models"></i><i class="" title="2.3 Analyze model performance"></i></span>
+          <span class="meter-d"><i class="" title="3.1 Select deployment infrastructure"></i><i class="" title="3.2 Create and script infrastructure"></i><i class="" title="3.3 Automate with CI/CD pipelines"></i></span>
+          <span class="meter-d"><i class="" title="4.1 Monitor model inference"></i><i class="" title="4.2 Monitor and optimize infrastructure and cost"></i><i class="" title="4.3 Secure AWS resources"></i></span>
+        </div></dd></div>
+      </dl>
+      <div class="actions">
+        <a class="btn btn-primary" href="/study/aws-ml-engineer/module-1/">Start with chapter 1 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fshmouses.github.io%2Fstudy%2Faws-ml-engineer%2F" rel="noopener" target="_blank"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.6 5.5H1.2V15h2.4V5.5zM2.4 1.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM15 9.7c0-2.5-1.3-4.4-3.8-4.4-1.2 0-2 .6-2.4 1.2V5.5H6.5V15h2.4v-5c0-1.2.5-2.2 1.8-2.2 1.2 0 1.6 1 1.6 2.3V15H15V9.7z"/></svg>Share on LinkedIn</a>
+        <button class="btn btn-ghost" type="button" data-copy="https://shmouses.github.io/study/aws-ml-engineer/"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/></svg><span>Copy link</span></button>
+      </div>
     </header>
-    <div class="posts">
-      <a class="post" href="/study/aws-ml-engineer/module-1/">
-        <span class="post-meta" style="text-align:left">Module 1</span>
-        <div><h3>Ingest and store</h3><p>S3, EFS or FSx; storage classes and lifecycle cost; Kinesis, Firehose, MSK and Flink; Parquet and partitions; Glue catalog; encryption and replication; vector stores and Feature Store ingestion.</p></div>
-        <span class="post-meta">Task 1.1</span>
-      </a>
-      <a class="post" href="/study/aws-ml-engineer/module-2/">
-        <span class="post-meta" style="text-align:left">Module 2</span>
-        <div><h3>Data preparation and features</h3><p>Class imbalance, EDA, cleaning, scaling and encoding, target leakage, Data Wrangler, Feature Store, Clarify bias metrics, PII masking and data prep for RAG and fine-tuning.</p></div>
-        <span class="post-meta">Tasks 1.2, 1.3</span>
-      </a>
-    </div>
-    <p class="lead" style="font-size:15px;margin:32px 0 64px">Independent notes built from the public exam guide and AWS documentation. Not affiliated with or endorsed by AWS. More modules as I work through the exam domains.</p>
+
+    <section class="study-sec" aria-labelledby="ch-h">
+      <div class="study-sec-head">
+        <h2 class="h2" id="ch-h">Chapters</h2>
+        <p>New chapters land here as I finish them. Each one is a single page you can read here or download as an HTML file that works offline.</p>
+      </div>
+      <ol class="chapters">
+        <li class="chapter" id="module-1">
+          <span class="ch-n">01</span>
+          <div class="ch-body">
+            <h3><a href="/study/aws-ml-engineer/module-1/">Ingest and store</a></h3>
+            <p>S3, EFS or FSx; storage classes and lifecycle cost; Kinesis, Firehose, MSK and Flink; Parquet and partitions; Glue catalog; encryption and replication; vector stores and Feature Store ingestion.</p>
+            <ul class="ch-tasks"><li><b>1.1</b> Ingest and store data</li></ul>
+            <p class="ch-date">Added 28 Nov 2026</p>
+          </div>
+          <div class="ch-actions">
+            <a class="btn btn-ghost ch-read" href="/study/aws-ml-engineer/module-1/">Read <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+            <a class="ch-dl" href="/study/aws-ml-engineer/module-1/" download="aws-mla-module-1.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg><span>Download<small>HTML · 105 KB</small></span></a>
+          </div>
+        </li>
+        <li class="chapter" id="module-2">
+          <span class="ch-n">02</span>
+          <div class="ch-body">
+            <h3><a href="/study/aws-ml-engineer/module-2/">Data preparation and features</a></h3>
+            <p>Class imbalance, EDA, cleaning, scaling and encoding, target leakage, Data Wrangler, Feature Store, Clarify bias metrics, PII masking and data prep for RAG and fine-tuning.</p>
+            <ul class="ch-tasks"><li><b>1.2</b> Transform data and engineer features</li><li><b>1.3</b> Ensure data integrity and prepare data for modeling</li></ul>
+            <p class="ch-date">Added 28 Nov 2026</p>
+          </div>
+          <div class="ch-actions">
+            <a class="btn btn-ghost ch-read" href="/study/aws-ml-engineer/module-2/">Read <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+            <a class="ch-dl" href="/study/aws-ml-engineer/module-2/" download="aws-mla-module-2.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg><span>Download<small>HTML · 101 KB</small></span></a>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="study-sec" aria-labelledby="cov-h">
+      <div class="study-sec-head">
+        <h2 class="h2" id="cov-h">Exam guide coverage</h2>
+        <p>Every task statement in the MLA-C02 exam guide and the chapter that covers it. <a class="study-link" href="https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/">Official exam page <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H4.5v11.5H16V12M11 4h5v5M16 4l-7 7"/></svg></a></p>
+      </div>
+      <div class="coverage">
+        <div class="domain">
+          <h3><span>Domain 1</span>Data preparation for ML</h3>
+          <ul>
+            <li class="on"><b>1.1</b><span>Ingest and store data</span><a href="/study/aws-ml-engineer/module-1/">Ch 1</a></li>
+            <li class="on"><b>1.2</b><span>Transform data and engineer features</span><a href="/study/aws-ml-engineer/module-2/">Ch 2</a></li>
+            <li class="on"><b>1.3</b><span>Ensure data integrity and prepare data for modeling</span><a href="/study/aws-ml-engineer/module-2/">Ch 2</a></li>
+          </ul>
+        </div>
+        <div class="domain">
+          <h3><span>Domain 2</span>ML model development</h3>
+          <ul>
+            <li class=""><b>2.1</b><span>Choose a modeling approach</span><em>Not yet</em></li>
+            <li class=""><b>2.2</b><span>Train and refine models</span><em>Not yet</em></li>
+            <li class=""><b>2.3</b><span>Analyze model performance</span><em>Not yet</em></li>
+          </ul>
+        </div>
+        <div class="domain">
+          <h3><span>Domain 3</span>Deployment and orchestration</h3>
+          <ul>
+            <li class=""><b>3.1</b><span>Select deployment infrastructure</span><em>Not yet</em></li>
+            <li class=""><b>3.2</b><span>Create and script infrastructure</span><em>Not yet</em></li>
+            <li class=""><b>3.3</b><span>Automate with CI/CD pipelines</span><em>Not yet</em></li>
+          </ul>
+        </div>
+        <div class="domain">
+          <h3><span>Domain 4</span>Monitoring, maintenance and security</h3>
+          <ul>
+            <li class=""><b>4.1</b><span>Monitor model inference</span><em>Not yet</em></li>
+            <li class=""><b>4.2</b><span>Monitor and optimize infrastructure and cost</span><em>Not yet</em></li>
+            <li class=""><b>4.3</b><span>Secure AWS resources</span><em>Not yet</em></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <p class="note">Independent notes built from the public exam guides and vendor documentation. Not affiliated with or endorsed by any certification body. Free to read, download and share with credit.</p>
   </div>
 </main>
 
@@ -79,6 +163,7 @@
     <ul>
       <li><a href="/open-source/">Open source</a></li>
       <li><a href="/writing/">Writing</a></li>
+      <li><a href="/study/">Study notes</a></li>
       <li><a href="/about/">About</a></li>
       <li><a href="https://github.com/shmouses">GitHub</a></li>
       <li><a href="https://www.linkedin.com/in/shayan-mousavi-ai">LinkedIn</a></li>

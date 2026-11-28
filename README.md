@@ -17,6 +17,11 @@ tools/build.mjs                    page generator: all content data lives here
 assets/portrait-160.jpg, -560.jpg  portrait (hero avatar, about page, share image)
 writing/index.html                 article index
 writing/<slug>/index.html          one folder per article
+study/index.html                   certificates and study notes hub
+study/<cert>/index.html            one page per certificate: chapters and exam-guide coverage
+study/<cert>/<chapter>/index.html  a chapter: one self-contained page (also the download)
+tools/study-data.mjs               certificates, syllabus and chapter list
+tools/study.mjs                    renders the study pages
 about/index.html                   full bio, career, honours, publications
 work/index.html                    redirect to /open-source/ (old URL)
 404.html                           not-found page
@@ -40,6 +45,23 @@ Run `node tools/build.mjs`; the dashboard counts and the home page strip update 
 3. Write the body inside `<article class="prose">`. `.readout` is available for a grid of key numbers.
 4. Add the post to the Writing lists in `tools/build.mjs` (home and `writing/index.html`) and to the sitemap list, then run the build.
 5. Post it on LinkedIn with a link back to the article.
+
+## Adding a study chapter
+
+1. Save the chapter page as `study/<cert>/<chapter>/index.html`, e.g. `study/aws-ml-engineer/module-3/index.html`.
+   Any other file in that folder (a PDF cheatsheet, a spreadsheet) is offered as an extra download.
+2. Add its entry to `chapters` in `tools/study-data.mjs`: number, slug, title, the exam tasks it covers, a one-line description and the date.
+3. Run `node tools/build.mjs`, then commit and push.
+
+The build adds the breadcrumb, Download and Next chapter bar and the site theme to each chapter page,
+fills in the progress meters and the coverage table, and adds the page to the sitemap.
+A chapter listed in `study-data.mjs` before its page exists shows as "Coming".
+
+## Adding a certificate
+
+Copy the certificate object in `tools/study-data.mjs`, give it a new `slug` and `file` prefix, fill in
+its syllabus (the exam guide's domains and task statements), and create `study/<slug>/`.
+When you pass, set `status: 'certified'`, `earned: 'YYYY-MM'` and `credential` to the verification URL.
 
 ## Local preview
 
