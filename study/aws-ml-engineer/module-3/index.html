@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--site:theme--><script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><!--/site:theme-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Module 3: Algorithms and training, visually</title>
+<meta name="description" content="Visual study notes for AWS MLA-C02 Tasks 2.1 and 2.2: problem framing, SageMaker built-in algorithms, training jobs, class imbalance, validation, MLflow tracking, Script Mode, distributed training, Spot and training security.">
+<link rel="canonical" href="https://shmouses.github.io/study/aws-ml-engineer/module-3/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E9EEF1; --surface:#FFFFFF; --sunk:#DCE4E9; --ink:#14222B; --muted:#55656F; --line:#C3CED5;
+  --accent:#0E6F86; --accent-bg:#D7ECF1;
+  --hot:#C2364F; --hot-bg:#F8E1E6; --warm:#A86C08; --warm-bg:#F6EBD3;
+  --cool:#16867F; --cool-bg:#D9EFEC; --cold:#2C55A8; --cold-bg:#DFE6F5;
+  --good:#1E7A44; --good-bg:#DCF0E3; --bad:#B3261E; --bad-bg:#F8DEDC;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E171C; --surface:#16232A; --sunk:#1D2D35; --ink:#DDE7EC; --muted:#95A6B0; --line:#2C3E48;
+    --accent:#4DBFD6; --accent-bg:#13343D;
+    --hot:#F07B92; --hot-bg:#3A1C24; --warm:#E8B04C; --warm-bg:#352914;
+    --cool:#4CCBBF; --cool-bg:#123430; --cold:#8BA9F0; --cold-bg:#1C2643;
+    --good:#5FCB8A; --good-bg:#153424; --bad:#F2867D; --bad-bg:#3B1A18;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E171C; --surface:#16232A; --sunk:#1D2D35; --ink:#DDE7EC; --muted:#95A6B0; --line:#2C3E48;
+  --accent:#4DBFD6; --accent-bg:#13343D;
+  --hot:#F07B92; --hot-bg:#3A1C24; --warm:#E8B04C; --warm-bg:#352914;
+  --cool:#4CCBBF; --cool-bg:#123430; --cold:#8BA9F0; --cold-bg:#1C2643;
+  --good:#5FCB8A; --good-bg:#153424; --bad:#F2867D; --bad-bg:#3B1A18;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+img,svg{max-width:100%}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* nav */
+nav.chips{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.chips ul{list-style:none;margin:0 auto;padding:10px 16px;display:flex;gap:6px;overflow-x:auto;max-width:820px;scrollbar-width:none}
+nav.chips ul::-webkit-scrollbar{display:none}
+nav.chips a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:14px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+nav.chips a:hover{border-color:var(--accent)}
+
+main{max-width:760px;margin:0 auto;padding:0 18px 80px}
+header.hero{max-width:760px;margin:0 auto;padding:36px 18px 8px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0}
+h1{font-size:clamp(38px,10vw,64px);font-stretch:72%;font-weight:850;letter-spacing:-.01em}
+.lede{font-size:18px;color:var(--muted);max-width:60ch;margin:14px 0 22px}
+h2{font-size:clamp(28px,7vw,40px);font-stretch:78%;font-weight:800;margin:0 0 10px}
+h3{font-size:21px;font-stretch:88%;font-weight:750;margin:30px 0 8px}
+section{padding-top:52px}
+.secnum{font-family:var(--display);font-stretch:70%;font-weight:600;color:var(--muted);font-size:17px;display:block;margin-bottom:4px}
+p{margin:0 0 14px;max-width:68ch}
+.muted{color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 5px;border-radius:4px}
+
+/* thermal strip, the signature element */
+.thermal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0 6px;border-radius:10px;overflow:hidden}
+.thermal span{height:46px;display:flex;align-items:flex-end;padding:5px 6px;font-size:11px;line-height:1.15;color:#fff;font-weight:700}
+.thermal-legend{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.t1{background:#C2364F}.t2{background:#B5508A}.t3{background:#B7770C}.t4{background:#8E8A2A}.t5{background:#16867F}.t6{background:#2C6FA8}.t7{background:#2C3F8F}
+
+/* diagrams */
+figure{margin:18px 0 24px}
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.diagram svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:68ch}
+svg text{font-family:var(--body);fill:var(--ink)}
+svg .lb{font-size:11.5px;font-weight:700}
+svg .sb{font-size:9.6px;fill:var(--muted)}
+svg .tg{font-size:9.5px;font-weight:700}
+svg .bx{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+svg .bq{fill:var(--sunk);stroke:var(--line);stroke-width:1.2}
+svg .ba{fill:var(--accent-bg);stroke:var(--accent);stroke-width:1.3}
+svg .bh{fill:var(--hot-bg);stroke:var(--hot);stroke-width:1.3}
+svg .bw{fill:var(--warm-bg);stroke:var(--warm);stroke-width:1.3}
+svg .bc{fill:var(--cool-bg);stroke:var(--cool);stroke-width:1.3}
+svg .bk{fill:var(--cold-bg);stroke:var(--cold);stroke-width:1.3}
+svg .ar{stroke:var(--muted);stroke-width:1.4;fill:none;marker-end:url(#ah)}
+svg .ad{stroke:var(--muted);stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#ah)}
+svg .ln{stroke:var(--muted);stroke-width:1.4;fill:none}
+svg .ahp{fill:var(--muted)}
+svg .yes{fill:var(--good);font-size:10px;font-weight:700}
+svg .no{fill:var(--bad);font-size:10px;font-weight:700}
+svg .fhot{fill:var(--hot)} svg .fwarm{fill:var(--warm)} svg .fcool{fill:var(--cool)} svg .fcold{fill:var(--cold)} svg .facc{fill:var(--accent)}
+svg .axis{stroke:var(--line);stroke-width:1}
+svg .grid{stroke:var(--line);stroke-width:.8;stroke-dasharray:2 3}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:14px 0 22px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-stretch:85%;font-weight:750;font-size:15px;background:var(--sunk)}
+tr:last-child td{border-bottom:0}
+
+/* storage class ladder */
+.ladder{list-style:none;margin:16px 0 22px;padding:0;display:grid;gap:8px}
+.ladder li{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:10px 12px}
+.ladder .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ladder strong{font-family:var(--display);font-stretch:85%;font-size:17px}
+.ladder .price{font-variant-numeric:tabular-nums;font-weight:700;color:var(--c)}
+.bar{height:8px;border-radius:4px;background:var(--sunk);margin:8px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:4px}
+.ladder .facts{font-size:13.5px;color:var(--muted)}
+
+/* callouts */
+.note,.extra,.pitfall{border-radius:12px;padding:13px 15px;margin:16px 0;font-size:15.5px}
+.note{background:var(--accent-bg);border:1px solid var(--accent)}
+.extra{background:var(--surface);border:1.5px dashed var(--cold)}
+.pitfall{background:var(--hot-bg);border:1px solid var(--hot)}
+.note b:first-child,.extra b:first-child,.pitfall b:first-child{display:block;font-family:var(--display);font-stretch:85%;font-size:16px;margin-bottom:3px}
+.extra ul,.pitfall ul,.note ul{margin:4px 0 0;padding-left:20px}
+
+/* interactive tools */
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0}
+.tool h3{margin-top:0}
+.q-label{font-weight:700;font-size:15px;margin:12px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:inherit;font-size:14.5px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 12px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.result{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--accent-bg);font-size:15.5px}
+.result strong{font-family:var(--display);font-stretch:85%;font-size:19px;display:block}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.inputs label{font-size:14px;font-weight:700;display:grid;gap:4px}
+.inputs input{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+
+/* columnar grid */
+.fgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:12px 0;font-size:12px;overflow-x:auto}
+.fgrid div{padding:6px 4px;background:var(--sunk);border-radius:4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .25s,color .25s}
+.fgrid .h{background:transparent;font-weight:700}
+.fgrid .on{background:var(--hot);color:#fff}
+.fgrid.pq .on{background:var(--cool);color:#fff}
+.meter{font-weight:700}
+
+/* partitions */
+.parts{display:grid;gap:12px;margin:16px 0}
+@media(min-width:620px){.parts{grid-template-columns:repeat(3,1fr)}}
+.part{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.part h4{margin:0 0 2px;font-family:var(--display);font-stretch:85%;font-size:17px}
+.part .verdict{font-size:13px;font-weight:700}
+.part .viz{display:grid;gap:2px;margin:10px 0;height:96px}
+.part p{font-size:14px;margin:0}
+.viz.many{grid-template-columns:repeat(16,1fr)}
+.viz.many i{background:var(--hot);opacity:.75;border-radius:1px}
+.viz.few{grid-template-columns:1fr 1fr;gap:4px}
+.viz.few i{background:var(--warm);border-radius:4px;opacity:.8}
+.viz.just{grid-template-columns:repeat(6,1fr);gap:4px}
+.viz.just i{background:var(--sunk);border-radius:4px}
+.viz.just i.hit{background:var(--cool)}
+.bad{color:var(--bad)} .good{color:var(--good)}
+
+/* steps */
+ol.cascade{list-style:none;counter-reset:s;padding:0;margin:16px 0}
+ol.cascade li{counter-increment:s;position:relative;padding:10px 12px 10px 48px;margin-bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:15.5px}
+ol.cascade li::before{content:counter(s);position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font-weight:700;font-size:14px;display:grid;place-items:center}
+@media(min-width:620px){ol.cascade li:nth-child(2){margin-left:18px}ol.cascade li:nth-child(3){margin-left:36px}ol.cascade li:nth-child(4){margin-left:54px}ol.cascade li:nth-child(5){margin-left:72px}ol.cascade li:nth-child(6){margin-left:90px}ol.cascade li:nth-child(7){margin-left:108px}}
+ol.cascade li b{font-family:var(--display);font-stretch:88%}
+ol.cascade li.twist::before{content:"!";background:var(--hot)}
+
+/* quiz */
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.score{font-family:var(--display);font-stretch:80%;font-size:22px;font-weight:800}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.qcard .stem{font-weight:700;margin-bottom:10px}
+.qcard .tag{font-size:12.5px;color:var(--muted);display:block;margin-bottom:6px}
+.qcard .opts{display:grid;gap:6px}
+.qcard .opts button{font:inherit;font-size:15px;text-align:left;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.qcard .opts button.right{background:var(--good-bg);border-color:var(--good)}
+.qcard .opts button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.qcard .opts button:disabled{cursor:default}
+.qcard .why{margin-top:10px;font-size:14.5px;padding:10px 12px;border-radius:9px;background:var(--sunk);display:none}
+.qcard.done .why{display:block}
+
+ul.flags{padding-left:20px}
+ul.flags li{margin-bottom:9px}
+
+/* version banner */
+.version{background:var(--warm-bg);border:1.5px solid var(--warm);border-radius:12px;padding:13px 15px;margin:18px 0 0;font-size:15.5px}
+.version b:first-child{display:block;font-family:var(--display);font-stretch:85%;font-size:17px;margin-bottom:3px}
+
+/* cheatsheet */
+.cheat{display:grid;gap:12px;margin-top:14px}
+@media(min-width:680px){.cheat{grid-template-columns:1fr 1fr}.cheat .wide{grid-column:1/-1}}
+.cs{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cs h3{margin:0 0 8px;font-size:18px}
+.cs table{min-width:0;font-size:13.8px}
+.cs td,.cs th{padding:5px 6px}
+.cs td:first-child{color:var(--muted)}
+.cs ul{margin:0;padding-left:18px;font-size:14.2px}
+.cs ul li{margin-bottom:4px}
+.cs .k{font-weight:700;font-variant-numeric:tabular-nums}
+.dom{display:grid;gap:6px;font-size:14px}
+.dom div{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:center}
+.dom .b{height:10px;border-radius:5px;background:var(--sunk);overflow:hidden;grid-column:1/-1;margin-top:-2px}
+.dom .b i{display:block;height:100%;background:var(--accent)}
+.dom .pct{text-align:right;font-weight:700}
+
+/* coverage map */
+.cov td:last-child{white-space:nowrap;font-weight:700}
+.full{color:var(--good)} .part-c{color:var(--warm)} .miss{color:var(--bad)}
+
+/* review answers */
+details.rq{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0}
+details.rq summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none}
+details.rq summary::-webkit-details-marker{display:none}
+details.rq summary::before{content:"+";display:inline-block;width:20px;color:var(--accent);font-weight:800}
+details.rq[open] summary::before{content:"−"}
+details.rq .ans{padding:0 14px 12px 34px;font-size:15.5px}
+details.rq .ans p{margin:0 0 8px}
+details.rq .ans ul{margin:0 0 8px;padding-left:18px}
+
+@media print{
+  nav.chips,#drill,.tool,footer{display:none}
+  body{background:#fff;font-size:12.5px}
+  section{padding-top:18px;break-inside:avoid-page}
+  .cs,.diagram{break-inside:avoid}
+}
+footer{max-width:760px;margin:0 auto;padding:0 18px 40px;font-size:13.5px;color:var(--muted)}
+
+/* ch2 additions */
+.swipe{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0 6px}
+@media(min-width:620px){.swipe{grid-template-columns:200px 1fr;align-items:center}}
+.rawcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.rawcard div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.rawcard div:last-child{border-bottom:0}
+.rawcard span:first-child{color:var(--muted)}
+.chipcloud{display:flex;flex-wrap:wrap;gap:6px}
+.chipcloud span{font-size:13px;padding:5px 9px;border-radius:999px;border:1.3px solid var(--c);background:var(--cb);color:var(--ink);white-space:nowrap}
+.fam{--c:var(--hot);--cb:var(--hot-bg)} .fam2{--c:var(--warm);--cb:var(--warm-bg)} .fam3{--c:var(--cool);--cb:var(--cool-bg)} .fam4{--c:var(--cold);--cb:var(--cold-bg)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.waffle{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;margin:12px 0 4px;max-width:520px}
+.waffle i{aspect-ratio:1;border-radius:1.5px;background:var(--sunk)}
+.waffle i.f{background:var(--hot)}
+
+.calc .outrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:12px}
+.calc .m{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.calc .m b{display:block;font-family:var(--display);font-stretch:80%;font-size:22px}
+.calc .m span{font-size:12.5px;color:var(--muted)}
+.calc .m.alert b{color:var(--bad)}
+
+.clockwrap{display:grid;gap:12px;align-items:center}
+@media(min-width:560px){.clockwrap{grid-template-columns:180px 1fr}}
+.clockwrap svg{max-width:180px;margin:0 auto;display:block}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+
+.scen{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--hot);border-radius:12px;padding:12px 14px;margin:12px 0}
+.scen h4{margin:0 0 6px;font-family:var(--display);font-stretch:85%;font-size:17px}
+.scen p{font-size:15px;margin:0 0 8px}
+.scen ol{margin:0 0 8px;padding-left:20px;font-size:15px}
+.scen details summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.scen details div{margin-top:8px;font-size:15px;padding:10px 12px;background:var(--sunk);border-radius:9px}
+pre.code{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-size:12.8px;line-height:1.5}
+pre.code code{background:none;padding:0}
+
+/* site bar */
+.sitebar{max-width:760px;margin:0 auto;padding:14px 18px 0;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;color:var(--muted)}
+.sitebar a{color:var(--muted);text-decoration:none}
+.sitebar a:hover{color:var(--accent);text-decoration:underline}
+
+/* module 3 additions */
+.stairs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-items:end;margin:10px 0 6px;max-width:620px}
+.stairs span{display:flex;align-items:flex-end;padding:6px 7px;border-radius:8px 8px 3px 3px;color:#fff;font-size:11.5px;line-height:1.15;font-weight:700}
+.st1{height:44px;background:#16867F}.st2{height:62px;background:#2C6FA8}.st3{height:80px;background:#8E8A2A}.st4{height:98px;background:#B7770C}.st5{height:116px;background:#C2364F}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bars .row{display:grid;grid-template-columns:120px 1fr 64px;gap:8px;align-items:center;font-size:14px}
+.bars .track{height:14px;border-radius:7px;background:var(--sunk);overflow:hidden}
+.bars .fill{height:100%;border-radius:7px;transition:width .25s}
+.bars .val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.cs{min-width:0}
+.cs td,.tw td code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ahp" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+</svg>
+
+<!--study-bar--><style>.sitebar{align-items:center;row-gap:4px}.sitebar .sb-sp{flex:1 1 auto}.sitebar .sb-act{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 4px;color:var(--muted)}.sitebar .sb-act svg{width:16px;height:16px}</style>
+<nav class="sitebar" aria-label="Breadcrumb"><a href="https://shmouses.github.io/">Shayan Mousavi</a><span aria-hidden="true">/</span><a href="https://shmouses.github.io/study/">Study notes</a><span aria-hidden="true">/</span><a href="https://shmouses.github.io/study/aws-ml-engineer/">AWS ML Engineer Associate</a><span class="sb-sp"></span><a class="sb-act" href="https://shmouses.github.io/study/aws-ml-engineer/module-3/" download="aws-mla-module-3.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg>Download</a></nav><!--/study-bar-->
+<header class="hero">
+  <h1>Pick the simplest model that works, then train it well</h1>
+  <p class="lede">Module 3 of a visual study guide for the AWS Certified Machine Learning Engineer – Associate (MLA‑C02) exam: framing the problem, choosing an algorithm, running SageMaker training jobs, handling rare classes, tracking experiments, and keeping training secure and cheap. Colors run from teal (simple, cheap) to red (complex, costly).</p>
+  <div class="stairs" aria-label="Build options from least to most effort">
+    <span class="st1">AI service</span><span class="st2">Built‑in algorithm</span><span class="st3">Script Mode</span><span class="st4">Own container</span><span class="st5">Distributed</span>
+  </div>
+  <div class="thermal-legend" style="max-width:620px"><span>Less to build and maintain</span><span>More control, more cost</span></div>
+</header>
+
+<nav class="chips" aria-label="Sections">
+  <ul>
+    <li><a href="#cheat">Cheatsheet</a></li>
+    <li><a href="#map">Map</a></li>
+    <li><a href="#framing">Framing</a></li>
+    <li><a href="#algos">Algorithms</a></li>
+    <li><a href="#jobs">Training jobs</a></li>
+    <li><a href="#imbalance">Imbalance</a></li>
+    <li><a href="#validate">Validation</a></li>
+    <li><a href="#track">Tracking</a></li>
+    <li><a href="#script">Script Mode</a></li>
+    <li><a href="#scale">Scaling out</a></li>
+    <li><a href="#secure">Security and cost</a></li>
+    <li><a href="#project">Project</a></li>
+    <li><a href="#gaps">Deep dives</a></li>
+    <li><a href="#review">Self‑check</a></li>
+    <li><a href="#drill">Exam drill</a></li>
+    <li><a href="#notes">Common traps</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<div class="version" role="note"><b>Exam version</b>These notes follow MLA‑C02 (the English MLA‑C01 exam ended on September 28, 2026). This module covers Domain 2: Task 2.1 (choose a modeling approach) and Task 2.2 (train and customize), plus experiment tracking from Task 2.3. MLA‑C02 adds foundation models to both tasks; the <a href="#gaps">Deep dives</a> section covers them. Hyperparameter tuning and evaluation get their own module next.</div>
+
+<!-- CHEATSHEET -->
+<section id="cheat" style="padding-top:34px">
+  <span class="secnum">Cheatsheet</span>
+  <h2>Everything to recall on one screen</h2>
+  <p class="muted">Each line maps an exam phrase to the answer it usually points to.</p>
+  <div class="cheat">
+    <div class="cs wide">
+      <h3>If the question says… pick</h3>
+      <div class="tw" style="margin:0;border:0"><table>
+        <tr><td>“Tabular data, classification or regression, best accuracy”</td><td><b>XGBoost</b> (also LightGBM, CatBoost)</td></tr>
+        <tr><td>“Fast, cheap baseline; interpretable coefficients”</td><td><b>Linear Learner</b></td></tr>
+        <tr><td>“Huge, sparse one‑hot data; click or recommendation”</td><td><b>Factorization Machines</b></td></tr>
+        <tr><td>“Anomalies without labels”</td><td><b>Random Cut Forest</b></td></tr>
+        <tr><td>“Unusual IP address for this user”</td><td><b>IP Insights</b></td></tr>
+        <tr><td>“Group similar items, no labels”</td><td><b>K‑Means</b></td></tr>
+        <tr><td>“Too many correlated features”</td><td><b>PCA</b></td></tr>
+        <tr><td>“Forecast many related time series”</td><td><b>DeepAR</b></td></tr>
+        <tr><td>“Word vectors or fast text classification”</td><td><b>BlazingText</b></td></tr>
+        <tr><td>“Topics in documents”</td><td><b>LDA</b> or <b>NTM</b></td></tr>
+        <tr><td>“Translate or summarize sequences”</td><td><b>Seq2Seq</b> (or a foundation model)</td></tr>
+        <tr><td>“Label, box or mask objects in images”</td><td><b>Image Classification</b>, <b>Object Detection</b>, <b>Semantic Segmentation</b></td></tr>
+        <tr><td>“Extract text and tables from scanned forms”</td><td><b>Amazon Textract</b>, not a custom model</td></tr>
+        <tr><td>“Custom loss, custom architecture, standard framework”</td><td><b>Script Mode</b> (PyTorch, TensorFlow, scikit‑learn)</td></tr>
+        <tr><td>“Library or runtime no AWS container provides”</td><td><b>Bring your own container</b> (ECR image)</td></tr>
+        <tr><td>“Positive class under 1%”</td><td><b>scale_pos_weight</b> or class weights; score with <b>PR‑AUC</b></td></tr>
+        <tr><td>“Mistakes cost different amounts per row”</td><td><b>Sample weights</b> (XGBoost <code>csv_weights=1</code>)</td></tr>
+        <tr><td>“Validation set has almost no positives”</td><td><b>Stratified</b> split or <b>StratifiedKFold</b></td></tr>
+        <tr><td>“Track parameters, metrics and artifacts for every run”</td><td><b>MLflow on SageMaker</b> (managed MLflow)</td></tr>
+        <tr><td>“Cut training cost up to 90%”</td><td><b>Managed Spot Training</b> + checkpoints</td></tr>
+        <tr><td>“Container must not reach the internet or AWS APIs”</td><td><b>enable_network_isolation=True</b></td></tr>
+        <tr><td>“Training must reach data in private subnets”</td><td><b>VPC config</b> (subnets + security groups) and VPC endpoints</td></tr>
+        <tr><td>“Encrypt traffic between training nodes”</td><td><b>encrypt_inter_container_traffic=True</b></td></tr>
+        <tr><td>“Dataset too big or slow for one machine”</td><td><b>Data parallelism</b></td></tr>
+        <tr><td>“Model doesn’t fit in one GPU’s memory”</td><td><b>Model parallelism</b></td></tr>
+        <tr><td>“Find the CPU, GPU or memory bottleneck”</td><td><b>CloudWatch</b> training metrics (Debugger is closed to new customers)</td></tr>
+        <tr><td>“Validation loss rises while training loss falls”</td><td><b>Overfitting</b>: early stopping, regularization, simpler model</td></tr>
+      </table></div>
+    </div>
+
+    <div class="cs">
+      <h3>Numbers and paths</h3>
+      <ul>
+        <li><span class="k">scale_pos_weight ≈ negatives / positives</span>; at 0.5% fraud that is about 199</li>
+        <li>Built‑in XGBoost CSV: <span class="k">label in column 1, no header</span></li>
+        <li>Data channels: <span class="k">/opt/ml/input/data/&lt;channel&gt;</span> (env <code>SM_CHANNEL_TRAIN</code>)</li>
+        <li>Model output: <span class="k">/opt/ml/model</span> (env <code>SM_MODEL_DIR</code>) → <code>model.tar.gz</code> in S3</li>
+        <li>Checkpoints: <span class="k">/opt/ml/checkpoints</span> synced to <code>checkpoint_s3_uri</code></li>
+        <li>Spot: <span class="k">max_wait ≥ max_run</span>; no automatic fallback to on‑demand</li>
+        <li>Steps per epoch = <span class="k">training rows / batch size</span></li>
+      </ul>
+    </div>
+
+    <div class="cs">
+      <h3>Rare classes in one breath</h3>
+      <ul>
+        <li>Don’t judge by accuracy; use <b>PR‑AUC</b>, recall, precision, F1</li>
+        <li>Weight the rare class first; resample only the training set</li>
+        <li>Stratify every split (or split by time, stratified within)</li>
+        <li>Pick the decision threshold after training, from business costs</li>
+      </ul>
+    </div>
+
+    <div class="cs">
+      <h3>Training security in one breath</h3>
+      <ul>
+        <li>Execution role: read the input prefix, write the output prefix, nothing more</li>
+        <li><code>volume_kms_key</code> and <code>output_kms_key</code> for customer managed keys</li>
+        <li>VPC for private data; network isolation to cut the container off entirely</li>
+        <li>Tag and name every job (<code>base_job_name</code>, tags)</li>
+      </ul>
+    </div>
+
+    <div class="cs">
+      <h3>MLA‑C02 tasks this module covers</h3>
+      <div class="dom">
+        <div><span>2.1 Choose modeling approaches</span><span class="pct">main</span><span class="b"><i style="width:100%"></i></span></div>
+        <div><span>2.2 Train, fine‑tune, customize</span><span class="pct">main</span><span class="b"><i style="width:100%"></i></span></div>
+        <div><span>2.3.1 Reproducible experiments</span><span class="pct">one skill</span><span class="b"><i style="width:30%"></i></span></div>
+      </div>
+      <p class="muted" style="font-size:13.5px;margin:10px 0 0">Domain 2, ML Model and FM Development (24%). Also touches 1.3.5 (imbalance) and 4.2.6 (purchasing options).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 1 MAP -->
+<section id="map">
+  <span class="secnum">1</span>
+  <h2>The module on one page</h2>
+  <p>From a business question to a versioned model, in the order you make the decisions.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 470" role="img" aria-label="Training workflow from problem framing to model registry">
+        <rect class="bq" x="60" y="6" width="220" height="42" rx="9"/><text class="lb" x="170" y="24" text-anchor="middle">Frame the problem</text><text class="sb" x="170" y="39" text-anchor="middle">classify, predict a number, or find outliers</text>
+        <path class="ar" d="M170,48 V64"/>
+        <rect class="bc" x="60" y="66" width="220" height="42" rx="9"/><text class="lb" x="170" y="84" text-anchor="middle">Pick an approach</text><text class="sb" x="170" y="99" text-anchor="middle">AI service, built‑in, Script Mode, FM</text>
+        <path class="ar" d="M170,108 V124"/>
+        <rect class="bk" x="60" y="126" width="220" height="42" rx="9"/><text class="lb" x="170" y="144" text-anchor="middle">Prepare data channels in S3</text><text class="sb" x="170" y="159" text-anchor="middle">stratified or time split; train, validation</text>
+        <path class="ar" d="M170,168 V184"/>
+        <rect class="bw" x="60" y="186" width="220" height="42" rx="9"/><text class="lb" x="170" y="204" text-anchor="middle">Run a training job</text><text class="sb" x="170" y="219" text-anchor="middle">container, hyperparameters, instance</text>
+        <path class="ar" d="M120,228 L84,252"/><path class="ar" d="M220,228 L256,252"/>
+        <rect class="bh" x="6" y="254" width="156" height="50" rx="9"/><text class="lb" x="84" y="274" text-anchor="middle">Handle imbalance</text><text class="sb" x="84" y="290" text-anchor="middle">weights, resampling, costs</text>
+        <rect class="bc" x="178" y="254" width="156" height="50" rx="9"/><text class="lb" x="256" y="274" text-anchor="middle">Cut cost, lock down</text><text class="sb" x="256" y="290" text-anchor="middle">Spot, right‑size, VPC, KMS</text>
+        <path class="ar" d="M84,304 L150,330"/><path class="ar" d="M256,304 L190,330"/>
+        <rect class="ba" x="60" y="332" width="220" height="42" rx="9"/><text class="lb" x="170" y="350" text-anchor="middle">Validate and track</text><text class="sb" x="170" y="365" text-anchor="middle">stratified k‑fold, MLflow runs</text>
+        <path class="ar" d="M170,374 V390"/>
+        <rect class="bk" x="60" y="392" width="220" height="42" rx="9"/><text class="lb" x="170" y="410" text-anchor="middle">Register the best model</text><text class="sb" x="170" y="425" text-anchor="middle">Model Registry or MLflow, versioned</text>
+        <text class="sb" x="170" y="458" text-anchor="middle">Then: tune and evaluate (next module), deploy, monitor</text>
+      </svg>
+    </div>
+  </figure>
+</section>
+
+<!-- 2 FRAMING -->
+<section id="framing">
+  <span class="secnum">2</span>
+  <h2>Frame the problem before you pick a tool</h2>
+  <p>The same data can answer different questions. Decide what the business will do with the output, then choose the problem type.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 320" role="img" aria-label="Flowchart for choosing a problem type">
+        <rect class="bq" x="6" y="6" width="200" height="50" rx="10"/><text class="lb" x="106" y="27" text-anchor="middle">Do you have labels for the</text><text class="lb" x="106" y="43" text-anchor="middle">outcome you care about?</text>
+        <path class="ar" d="M206,31 H232"/><text class="no" x="219" y="25" text-anchor="middle">No</text>
+        <rect class="bk" x="234" y="6" width="100" height="94" rx="10"/><text class="lb" x="284" y="26" text-anchor="middle">Unsupervised</text><text class="sb" x="284" y="44" text-anchor="middle">outliers: RCF</text><text class="sb" x="284" y="58" text-anchor="middle">groups: K‑Means</text><text class="sb" x="284" y="72" text-anchor="middle">compress: PCA</text><text class="sb" x="284" y="86" text-anchor="middle">topics: LDA, NTM</text>
+        <path class="ar" d="M106,56 V82"/><text class="yes" x="116" y="74">Yes</text>
+        <rect class="bq" x="6" y="84" width="200" height="50" rx="10"/><text class="lb" x="106" y="105" text-anchor="middle">Is the answer a category</text><text class="lb" x="106" y="121" text-anchor="middle">or a number?</text>
+        <path class="ar" d="M56,134 L56,160"/><path class="ar" d="M156,134 L156,160"/>
+        <text class="sb" x="40" y="152" text-anchor="end">category</text><text class="sb" x="166" y="152">number</text>
+        <rect class="bc" x="6" y="162" width="104" height="74" rx="10"/><text class="lb" x="58" y="182" text-anchor="middle">Classification</text><text class="sb" x="58" y="198" text-anchor="middle">binary or</text><text class="sb" x="58" y="211" text-anchor="middle">multi‑class; outputs</text><text class="sb" x="58" y="224" text-anchor="middle">a probability</text>
+        <rect class="bw" x="118" y="162" width="104" height="74" rx="10"/><text class="lb" x="170" y="182" text-anchor="middle">Regression</text><text class="sb" x="170" y="198" text-anchor="middle">amount, time,</text><text class="sb" x="170" y="211" text-anchor="middle">loss in dollars</text>
+        <rect class="bx" x="230" y="118" width="104" height="118" rx="10"/><text class="lb" x="282" y="138" text-anchor="middle">Over time?</text><text class="sb" x="282" y="156" text-anchor="middle">future values of</text><text class="sb" x="282" y="169" text-anchor="middle">a series:</text><text class="sb" x="282" y="182" text-anchor="middle">forecasting</text><text class="sb" x="282" y="200" text-anchor="middle">(DeepAR)</text>
+        <rect class="bx" x="6" y="250" width="328" height="62" rx="10"/><text class="lb" x="170" y="270" text-anchor="middle">A classifier’s probability is a score you can rank</text><text class="sb" x="170" y="287" text-anchor="middle">Need to spend a fixed review budget on the riskiest cases? Sort by</text><text class="sb" x="170" y="301" text-anchor="middle">the predicted probability; you don’t need a separate regression.</text>
+      </svg>
+    </div>
+  </figure>
+  <h3>Real systems layer more than one model</h3>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 210" role="img" aria-label="Layered fraud system with classifier, anomaly detector and loss estimate">
+        <rect class="bx" x="90" y="6" width="160" height="34" rx="8"/><text class="lb" x="170" y="27" text-anchor="middle">Incoming transaction</text>
+        <path class="ar" d="M120,40 L60,66"/><path class="ar" d="M170,40 V66"/><path class="ar" d="M220,40 L280,66"/>
+        <rect class="bc" x="6" y="68" width="104" height="66" rx="9"/><text class="lb" x="58" y="88" text-anchor="middle">Classifier</text><text class="sb" x="58" y="104" text-anchor="middle">known fraud</text><text class="sb" x="58" y="117" text-anchor="middle">patterns (labels)</text>
+        <rect class="bk" x="118" y="68" width="104" height="66" rx="9"/><text class="lb" x="170" y="88" text-anchor="middle">Anomaly score</text><text class="sb" x="170" y="104" text-anchor="middle">new patterns,</text><text class="sb" x="170" y="117" text-anchor="middle">no labels needed</text>
+        <rect class="bw" x="230" y="68" width="104" height="66" rx="9"/><text class="lb" x="282" y="88" text-anchor="middle">Loss estimate</text><text class="sb" x="282" y="104" text-anchor="middle">regression on</text><text class="sb" x="282" y="117" text-anchor="middle">likely dollar loss</text>
+        <path class="ar" d="M58,134 L140,160"/><path class="ar" d="M170,134 V160"/><path class="ar" d="M282,134 L200,160"/>
+        <rect class="ba" x="60" y="162" width="220" height="40" rx="9"/><text class="lb" x="170" y="180" text-anchor="middle">Decision rule</text><text class="sb" x="170" y="194" text-anchor="middle">approve, review or decline</text>
+      </svg>
+    </div>
+    <figcaption>Start with the single simplest model that answers the question. Add layers only when they catch something the first model misses.</figcaption>
+  </figure>
+</section>
+
+<!-- 3 ALGOS -->
+<section id="algos">
+  <span class="secnum">3</span>
+  <h2>SageMaker built‑in algorithms</h2>
+  <p>Built‑ins are AWS‑maintained containers: you supply data and hyperparameters, AWS keeps the code patched. Stay on them while your problem fits; move to Script Mode when it doesn’t.</p>
+
+  <div class="tool" id="picker">
+    <h3>Algorithm picker</h3>
+    <div class="q-label">What does the data look like?</div>
+    <div class="seg" data-key="data">
+      <button data-v="tab">Rows and columns</button><button data-v="sparse">Sparse IDs (users × items)</button><button data-v="text">Text</button><button data-v="img">Images</button><button data-v="ts">Time series</button>
+    </div>
+    <div class="q-label">What do you need?</div>
+    <div class="seg" data-key="goal">
+      <button data-v="pred">Predict a label or number</button><button data-v="odd">Find unusual records</button><button data-v="group">Group or compress</button>
+    </div>
+    <div class="result" id="pickOut" aria-live="polite">Choose an answer for each question.</div>
+  </div>
+
+  <h3>The four you’ll compare most</h3>
+  <div class="tw"><table>
+    <tr><th></th><th>XGBoost</th><th>Linear Learner</th><th>k‑NN</th><th>Random Cut Forest</th></tr>
+    <tr><td><b>How it learns</b></td><td>Many small trees, each fixing the last one’s errors</td><td>A weighted sum of features, fit with SGD</td><td>Looks up the closest training rows at prediction time</td><td>Random trees; anomalies get isolated in few cuts</td></tr>
+    <tr><td><b>Needs labels</b></td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+    <tr><td><b>Explain it with</b></td><td>Feature importance, SHAP</td><td>Coefficients</td><td>The neighbours themselves</td><td>Anomaly score</td></tr>
+    <tr><td><b>Rare classes</b></td><td><code>scale_pos_weight</code></td><td>Class weights (<code>positive_example_weight_mult</code>)</td><td>No built‑in lever</td><td>Not applicable</td></tr>
+    <tr><td><b>Prediction speed</b></td><td>Fast</td><td>Fastest</td><td>Slows as data grows</td><td>Fast</td></tr>
+    <tr><td><b>Typical role</b></td><td>Main tabular model</td><td>Baseline to beat</td><td>Offline analysis, small sets</td><td>Watch for new patterns</td></tr>
+  </table></div>
+  <div class="note"><b>Two details the exam likes</b>Linear Learner trains several models in parallel with different settings and keeps the best on your validation channel. Factorization Machines learn a small vector per feature so they can estimate interactions between IDs that rarely appear together, which is why they suit click and recommendation data.</div>
+
+  <h3>XGBoost hyperparameters, and which way to turn them</h3>
+  <div class="tw"><table>
+    <tr><th>Hyperparameter</th><th>What it controls</th><th>Typical</th><th>If overfitting</th></tr>
+    <tr><td><code>objective</code></td><td>Task and loss</td><td><code>binary:logistic</code></td><td>n/a</td></tr>
+    <tr><td><code>num_round</code></td><td>Number of trees</td><td>100–1,000</td><td>Fewer, or use <code>early_stopping_rounds</code></td></tr>
+    <tr><td><code>max_depth</code></td><td>Tree depth (capacity)</td><td>3–10</td><td>Lower</td></tr>
+    <tr><td><code>eta</code></td><td>Learning rate per tree</td><td>0.01–0.3</td><td>Lower (add rounds)</td></tr>
+    <tr><td><code>min_child_weight</code></td><td>Minimum weight to make a split</td><td>1–10</td><td>Higher</td></tr>
+    <tr><td><code>subsample</code>, <code>colsample_bytree</code></td><td>Share of rows and columns per tree</td><td>0.5–1.0</td><td>Lower</td></tr>
+    <tr><td><code>alpha</code>, <code>lambda</code></td><td>L1 and L2 regularization</td><td>0–10</td><td>Higher</td></tr>
+    <tr><td><code>scale_pos_weight</code></td><td>Weight of the positive class</td><td>negatives / positives</td><td>n/a</td></tr>
+    <tr><td><code>eval_metric</code></td><td>What validation reports</td><td><code>aucpr</code> for rare classes</td><td>n/a</td></tr>
+  </table></div>
+</section>
+
+<!-- 4 JOBS -->
+<section id="jobs">
+  <span class="secnum">4</span>
+  <h2>What a training job actually does</h2>
+  <p>One API call starts a sequence. You pay per second from the moment instances start until they shut down, so every stage costs money.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 290" role="img" aria-label="Training job lifecycle as a waterfall">
+        <text class="tg facc" x="6" y="12">Billed per second, top to bottom</text>
+        <rect class="bq" x="6" y="20" width="150" height="36" rx="8"/><text class="lb" x="81" y="36" text-anchor="middle">1. Start instances</text><text class="sb" x="81" y="49" text-anchor="middle">type × count you chose</text>
+        <path class="ar" d="M156,38 H166 V62"/>
+        <rect class="bk" x="40" y="64" width="150" height="36" rx="8"/><text class="lb" x="115" y="80" text-anchor="middle">2. Pull container</text><text class="sb" x="115" y="93" text-anchor="middle">from Amazon ECR</text>
+        <path class="ar" d="M190,82 H200 V106"/>
+        <rect class="bk" x="74" y="108" width="150" height="36" rx="8"/><text class="lb" x="149" y="124" text-anchor="middle">3. Get the data</text><text class="sb" x="149" y="137" text-anchor="middle">File, FastFile or Pipe mode</text>
+        <path class="ar" d="M224,126 H234 V150"/>
+        <rect class="bw" x="108" y="152" width="150" height="36" rx="8"/><text class="lb" x="183" y="168" text-anchor="middle">4. Train</text><text class="sb" x="183" y="181" text-anchor="middle">logs and metrics to CloudWatch</text>
+        <path class="ar" d="M258,170 H268 V194"/>
+        <rect class="bc" x="142" y="196" width="150" height="36" rx="8"/><text class="lb" x="217" y="212" text-anchor="middle">5. Save the model</text><text class="sb" x="217" y="225" text-anchor="middle">/opt/ml/model → S3 tar.gz</text>
+        <path class="ar" d="M292,214 H302 V238"/>
+        <rect class="bx" x="176" y="240" width="158" height="36" rx="8"/><text class="lb" x="255" y="256" text-anchor="middle">6. Shut down</text><text class="sb" x="255" y="269" text-anchor="middle">billing stops</text>
+      </svg>
+    </div>
+    <figcaption>Input modes are covered in Module 1. A failed job writes its reason to <code>/opt/ml/output/failure</code>, which shows up in the job’s failure reason.</figcaption>
+  </figure>
+  <h3>The minimum you specify</h3>
+  <div class="tw"><table>
+    <tr><th>Setting</th><th>Example</th><th>Why it matters</th></tr>
+    <tr><td>Container image</td><td>XGBoost <code>1.7‑1</code> via <code>image_uris.retrieve</code></td><td>Pin a version; never rely on “latest”</td></tr>
+    <tr><td>Execution role</td><td>Read input prefix, write output prefix</td><td>Everything the job touches goes through it</td></tr>
+    <tr><td>Instance type and count</td><td><code>ml.m5.xlarge</code> × 1</td><td>Cost and speed</td></tr>
+    <tr><td>Input channels</td><td><code>train</code>, <code>validation</code> with content type</td><td>Validation enables early stopping and model selection</td></tr>
+    <tr><td>Output path</td><td><code>s3://bucket/models/</code></td><td>Where <code>model.tar.gz</code> lands</td></tr>
+    <tr><td>Name and tags</td><td><code>base_job_name</code>, project tags</td><td>Find the job, and its cost, months later</td></tr>
+  </table></div>
+  <div class="extra"><b>SDK versions</b>SageMaker Python SDK v3 trains through <code>ModelTrainer</code>; many examples still use the v2 <code>Estimator</code>. The concepts (image, role, channels, hyperparameters, Spot, checkpoints) are the same, and the exam tests the concepts.</div>
+</section>
+
+<!-- 5 IMBALANCE -->
+<section id="imbalance">
+  <span class="secnum">5</span>
+  <h2>Training when the positive class is rare</h2>
+  <p>Standard loss functions treat every mistake the same, so with 0.5% positives the cheapest thing a model can learn is “always negative”. These levers make the rare class count.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 260" role="img" aria-label="Imbalance levers from cheapest to most situational">
+        <text class="tg facc" x="6" y="12">Reach for them in this order</text>
+        <rect class="bc" x="6" y="20" width="328" height="46" rx="9"/><text class="lb" x="170" y="39" text-anchor="middle">1. Class weights</text><text class="sb" x="170" y="55" text-anchor="middle">one hyperparameter, no data changes (scale_pos_weight)</text>
+        <rect class="bc" x="22" y="74" width="312" height="46" rx="9"/><text class="lb" x="178" y="93" text-anchor="middle">2. Resample the training set</text><text class="sb" x="178" y="109" text-anchor="middle">undersample majority, or SMOTE the minority</text>
+        <rect class="bw" x="38" y="128" width="296" height="46" rx="9"/><text class="lb" x="186" y="147" text-anchor="middle">3. Per‑row costs</text><text class="sb" x="186" y="163" text-anchor="middle">sample weights when some errors cost more</text>
+        <rect class="bh" x="54" y="182" width="280" height="46" rx="9"/><text class="lb" x="194" y="201" text-anchor="middle">4. Decision threshold</text><text class="sb" x="194" y="217" text-anchor="middle">set after training from business costs</text>
+        <text class="sb" x="170" y="250" text-anchor="middle">Throughout: stratified splits and PR‑AUC, never plain accuracy</text>
+      </svg>
+    </div>
+  </figure>
+
+  <div class="tool calc" id="spw">
+    <h3>scale_pos_weight calculator</h3>
+    <div class="inputs">
+      <label>Negative rows <input type="number" id="neg" min="1" value="995000"></label>
+      <label>Positive rows <input type="number" id="pos" min="1" value="5000"></label>
+    </div>
+    <div class="outrow" id="spwOut" aria-live="polite"></div>
+  </div>
+
+  <h3>Per‑row costs without custom code</h3>
+  <p>The built‑in XGBoost reads a weight per row when you set <code>csv_weights=1</code>: put the weight in the column right after the label. A missed $8,000 fraud can then count far more than a missed $6 one, with no Script Mode needed.</p>
+<pre class="code"><code>label, weight, f1, f2, ...
+1,     42.0,   ...           ← expensive fraud
+1,     1.3,    ...           ← small fraud
+0,     1.0,    ...</code></pre>
+  <div class="pitfall"><b>Resampling rules</b><ul>
+    <li>Split first, then resample only the training data. Synthetic rows in validation or test inflate every metric.</li>
+    <li>Inside cross‑validation, resample within each training fold, not before the folds are made.</li>
+  </ul></div>
+
+  <div class="tool calc" id="rocpr">
+    <h3>Why PR‑AUC, not ROC‑AUC</h3>
+    <p class="muted" style="font-size:15px">100,000 transactions, 500 frauds, the model catches 400. Slide the number of false alarms.</p>
+    <label class="q-label" for="fpSlider">Legitimate transactions wrongly flagged: <span id="fpVal">1,000</span></label>
+    <input type="range" id="fpSlider" min="0" max="20000" step="100" value="1000">
+    <div class="bars" id="rocBars"></div>
+    <p class="muted" style="font-size:14px;margin:10px 0 0">The false‑positive rate (ROC’s x‑axis) divides by 99,500 negatives, so it barely moves. Precision (PR’s axis) divides by flagged rows, so it shows the damage.</p>
+  </div>
+</section>
+
+<!-- 6 VALIDATE -->
+<section id="validate">
+  <span class="secnum">6</span>
+  <h2>Validation you can trust</h2>
+  <p>One train/validation split can be lucky or unlucky, especially with few positives. K‑fold cross‑validation trains k times, holding out a different fold each time, and averages the scores.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 214" role="img" aria-label="Stratified five-fold cross-validation">
+        <text class="lb" x="6" y="14">Stratified 5‑fold: each fold keeps the same fraud share</text>
+        <g id="folds"></g>
+        <text class="sb" x="6" y="196">Report the mean and the spread. A wide spread means the</text><text class="sb" x="6" y="208">estimate is unstable or the data shifts over time.</text>
+      </svg>
+    </div>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Split method</th><th>Use when</th></tr>
+    <tr><td><b>Stratified split / StratifiedKFold</b></td><td>Rows are independent and the positive class is rare</td></tr>
+    <tr><td><b>Time‑based split</b> (TimeSeriesSplit)</td><td>You predict the future: fraud, demand, churn. Train on earlier periods, validate on later ones</td></tr>
+    <tr><td><b>Group split</b> (GroupKFold)</td><td>Several rows per customer or device; keep each group on one side</td></tr>
+  </table></div>
+  <div class="note"><b>Keep a final test set out of everything</b>Cross‑validate on training data only. The test set is touched once, at the end, or it stops being an honest estimate.</div>
+</section>
+
+<!-- 7 TRACK -->
+<section id="track">
+  <span class="secnum">7</span>
+  <h2>Experiment tracking</h2>
+  <p>Every training run should be traceable: which data, which code, which settings, which result. On SageMaker the current answer is managed MLflow; the older SageMaker Experiments SDK lives on in Studio Classic.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 236" role="img" aria-label="What an experiment run records">
+        <rect class="ba" x="100" y="6" width="140" height="40" rx="9"/><text class="lb" x="170" y="24" text-anchor="middle">One run</text><text class="sb" x="170" y="38" text-anchor="middle">e.g. xgb‑weights‑v3</text>
+        <path class="ar" d="M120,46 L58,72"/><path class="ar" d="M150,46 L140,72"/><path class="ar" d="M190,46 L200,72"/><path class="ar" d="M220,46 L282,72"/>
+        <rect class="bq" x="6" y="74" width="76" height="76" rx="8"/><text class="lb" x="44" y="94" text-anchor="middle">Params</text><text class="sb" x="44" y="110" text-anchor="middle">depth, eta,</text><text class="sb" x="44" y="123" text-anchor="middle">weights,</text><text class="sb" x="44" y="136" text-anchor="middle">strategy</text>
+        <rect class="bq" x="90" y="74" width="76" height="76" rx="8"/><text class="lb" x="128" y="94" text-anchor="middle">Metrics</text><text class="sb" x="128" y="110" text-anchor="middle">PR‑AUC,</text><text class="sb" x="128" y="123" text-anchor="middle">recall, F1</text><text class="sb" x="128" y="136" text-anchor="middle">per fold</text>
+        <rect class="bq" x="174" y="74" width="76" height="76" rx="8"/><text class="lb" x="212" y="94" text-anchor="middle">Artifacts</text><text class="sb" x="212" y="110" text-anchor="middle">model file,</text><text class="sb" x="212" y="123" text-anchor="middle">plots,</text><text class="sb" x="212" y="136" text-anchor="middle">reports</text>
+        <rect class="bq" x="258" y="74" width="76" height="76" rx="8"/><text class="lb" x="296" y="94" text-anchor="middle">Lineage</text><text class="sb" x="296" y="110" text-anchor="middle">data version,</text><text class="sb" x="296" y="123" text-anchor="middle">code commit,</text><text class="sb" x="296" y="136" text-anchor="middle">job name</text>
+        <path class="ar" d="M170,150 V176"/>
+        <rect class="bk" x="60" y="178" width="220" height="48" rx="9"/><text class="lb" x="170" y="198" text-anchor="middle">Compare runs, register the winner</text><text class="sb" x="170" y="214" text-anchor="middle">Model Registry keeps versions and approval</text>
+      </svg>
+    </div>
+    <figcaption>Log metrics your code computed, not numbers typed by hand. In MLflow that is <code>mlflow.log_param</code>, <code>mlflow.log_metric</code> and <code>mlflow.log_artifact</code>.</figcaption>
+  </figure>
+</section>
+
+<!-- 8 SCRIPT -->
+<section id="script">
+  <span class="secnum">8</span>
+  <h2>Script Mode and your own containers</h2>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 250" role="img" aria-label="Choosing built-in, Script Mode or your own container">
+        <rect class="bq" x="6" y="6" width="200" height="50" rx="10"/><text class="lb" x="106" y="27" text-anchor="middle">Does a built‑in fit the problem,</text><text class="lb" x="106" y="43" text-anchor="middle">loss and data format?</text>
+        <path class="ar" d="M206,31 H232"/><text class="yes" x="219" y="25" text-anchor="middle">Yes</text>
+        <rect class="bc" x="234" y="6" width="100" height="50" rx="10"/><text class="lb" x="284" y="27" text-anchor="middle">Built‑in</text><text class="sb" x="284" y="43" text-anchor="middle">AWS patches it</text>
+        <path class="ar" d="M106,56 V82"/><text class="no" x="116" y="74">No</text>
+        <rect class="bq" x="6" y="84" width="200" height="50" rx="10"/><text class="lb" x="106" y="105" text-anchor="middle">Can a standard framework</text><text class="lb" x="106" y="121" text-anchor="middle">express it in your own script?</text>
+        <path class="ar" d="M206,109 H232"/><text class="yes" x="219" y="103" text-anchor="middle">Yes</text>
+        <rect class="bw" x="234" y="84" width="100" height="50" rx="10"/><text class="lb" x="284" y="105" text-anchor="middle">Script Mode</text><text class="sb" x="284" y="121" text-anchor="middle">AWS image + code</text>
+        <path class="ar" d="M106,134 V160"/><text class="no" x="116" y="152">No</text>
+        <rect class="bh" x="6" y="162" width="200" height="50" rx="10"/><text class="lb" x="106" y="183" text-anchor="middle">Bring your own container</text><text class="sb" x="106" y="199" text-anchor="middle">your image in ECR; you patch it</text>
+        <text class="sb" x="6" y="232">Script Mode examples: a custom loss such as focal loss, a new network</text><text class="sb" x="6" y="245">architecture, or extra pip packages via requirements.txt.</text>
+      </svg>
+    </div>
+  </figure>
+  <h3>The contract between your script and SageMaker</h3>
+  <div class="tw"><table>
+    <tr><th>What</th><th>Path in the container</th><th>Environment variable</th></tr>
+    <tr><td>Each input channel</td><td><code>/opt/ml/input/data/&lt;name&gt;</code></td><td><code>SM_CHANNEL_&lt;NAME&gt;</code></td></tr>
+    <tr><td>Hyperparameters</td><td>passed as command‑line arguments</td><td><code>SM_HPS</code> (all as JSON)</td></tr>
+    <tr><td>Model to keep</td><td><code>/opt/ml/model</code></td><td><code>SM_MODEL_DIR</code></td></tr>
+    <tr><td>Checkpoints</td><td><code>/opt/ml/checkpoints</code></td><td>synced to <code>checkpoint_s3_uri</code></td></tr>
+    <tr><td>Other outputs</td><td><code>/opt/ml/output/data</code></td><td><code>SM_OUTPUT_DATA_DIR</code></td></tr>
+  </table></div>
+  <p>Anything left only on the instance disappears when the job ends; only <code>/opt/ml/model</code> becomes the model artifact.</p>
+</section>
+
+<!-- 9 SCALE -->
+<section id="scale">
+  <span class="secnum">9</span>
+  <h2>Scaling out: data and model parallelism</h2>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 250" role="img" aria-label="Data parallelism versus model parallelism">
+        <text class="lb" x="84" y="14" text-anchor="middle">Data parallel</text><text class="lb" x="256" y="14" text-anchor="middle">Model parallel</text>
+        <rect class="bk" x="6" y="24" width="156" height="30" rx="7"/><text class="sb" x="84" y="43" text-anchor="middle">data split into shards</text>
+        <path class="ar" d="M40,54 V70"/><path class="ar" d="M84,54 V70"/><path class="ar" d="M128,54 V70"/>
+        <rect class="bc" x="16" y="72" width="40" height="52" rx="6"/><text class="sb" x="36" y="94" text-anchor="middle">full</text><text class="sb" x="36" y="107" text-anchor="middle">copy</text>
+        <rect class="bc" x="64" y="72" width="40" height="52" rx="6"/><text class="sb" x="84" y="94" text-anchor="middle">full</text><text class="sb" x="84" y="107" text-anchor="middle">copy</text>
+        <rect class="bc" x="112" y="72" width="40" height="52" rx="6"/><text class="sb" x="132" y="94" text-anchor="middle">full</text><text class="sb" x="132" y="107" text-anchor="middle">copy</text>
+        <path class="ln" d="M36,124 V136 H132 V124"/><text class="sb" x="84" y="150" text-anchor="middle">average gradients</text>
+        <rect class="bk" x="178" y="24" width="156" height="30" rx="7"/><text class="sb" x="256" y="43" text-anchor="middle">same batch for all</text>
+        <path class="ar" d="M256,54 V70"/>
+        <rect class="bw" x="194" y="72" width="124" height="22" rx="5"/><text class="sb" x="256" y="87" text-anchor="middle">layers 1–10 · GPU 1</text>
+        <rect class="bw" x="194" y="98" width="124" height="22" rx="5"/><text class="sb" x="256" y="113" text-anchor="middle">layers 11–20 · GPU 2</text>
+        <rect class="bw" x="194" y="124" width="124" height="22" rx="5"/><text class="sb" x="256" y="139" text-anchor="middle">layers 21–30 · GPU 3</text>
+        <rect class="bc" x="6" y="170" width="156" height="72" rx="8"/><text class="lb" x="84" y="190" text-anchor="middle">When</text><text class="sb" x="84" y="206" text-anchor="middle">model fits on one GPU,</text><text class="sb" x="84" y="219" text-anchor="middle">data or time is the limit.</text><text class="sb" x="84" y="232" text-anchor="middle">The usual first step.</text>
+        <rect class="bh" x="178" y="170" width="156" height="72" rx="8"/><text class="lb" x="256" y="190" text-anchor="middle">When</text><text class="sb" x="256" y="206" text-anchor="middle">parameters, gradients and</text><text class="sb" x="256" y="219" text-anchor="middle">optimizer state don’t fit</text><text class="sb" x="256" y="232" text-anchor="middle">in one GPU: large models</text>
+      </svg>
+    </div>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Tool</th><th>What to know</th></tr>
+    <tr><td><b>Built‑in XGBoost on several instances</b></td><td>Split the input into many files and set the channel to <code>ShardedByS3Key</code>, or each instance reads everything. GPU training uses <code>tree_method=gpu_hist</code>; multi‑GPU Dask training needs version 1.5‑1 or later.</td></tr>
+    <tr><td><b>SMDDP</b> (SageMaker distributed data parallel)</td><td>PyTorch only; runs on ml.p4d.24xlarge and ml.p4de.24xlarge (ml.p3dn.24xlarge with no further optimization). TensorFlow support has ended.</td></tr>
+    <tr><td><b>SMP</b> (SageMaker model parallel)</td><td>Shards large models across GPUs.</td></tr>
+    <tr><td><b>SageMaker HyperPod</b></td><td>Persistent, resilient clusters for long foundation‑model training runs.</td></tr>
+  </table></div>
+  <div class="note"><b>Profile before you scale</b>Under about an hour on one instance, scaling out mostly adds cost and complexity. Check the job’s CloudWatch CPU, GPU, memory and disk metrics first: a starved GPU usually needs faster data loading, not more GPUs. SageMaker Debugger is closed to new customers; AWS points to CloudWatch, MLflow and TensorBoard instead.</div>
+</section>
+
+<!-- 10 SECURE -->
+<section id="secure">
+  <span class="secnum">10</span>
+  <h2>Security and cost for training</h2>
+  <h3>VPC is not the same as network isolation</h3>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 236" role="img" aria-label="VPC configuration compared with network isolation">
+        <rect class="bk" x="6" y="6" width="104" height="160" rx="9"/><text class="lb" x="58" y="26" text-anchor="middle">VPC config</text><text class="sb" x="58" y="46" text-anchor="middle">subnets and</text><text class="sb" x="58" y="59" text-anchor="middle">security groups</text><text class="sb" x="58" y="80" text-anchor="middle">reaches private</text><text class="sb" x="58" y="93" text-anchor="middle">databases, S3 via</text><text class="sb" x="58" y="106" text-anchor="middle">VPC endpoints</text><text class="sb" x="58" y="127" text-anchor="middle">internet only if</text><text class="sb" x="58" y="140" text-anchor="middle">you route it</text>
+        <rect class="bh" x="118" y="6" width="104" height="160" rx="9"/><text class="lb" x="170" y="26" text-anchor="middle">Network</text><text class="lb" x="170" y="40" text-anchor="middle">isolation</text><text class="sb" x="170" y="60" text-anchor="middle">container makes no</text><text class="sb" x="170" y="73" text-anchor="middle">outbound calls,</text><text class="sb" x="170" y="86" text-anchor="middle">not even to S3;</text><text class="sb" x="170" y="99" text-anchor="middle">no AWS credentials</text><text class="sb" x="170" y="120" text-anchor="middle">SageMaker still</text><text class="sb" x="170" y="133" text-anchor="middle">moves data in and</text><text class="sb" x="170" y="146" text-anchor="middle">out for you</text>
+        <rect class="bc" x="230" y="6" width="104" height="160" rx="9"/><text class="lb" x="282" y="26" text-anchor="middle">Both</text><text class="sb" x="282" y="46" text-anchor="middle">data moves</text><text class="sb" x="282" y="59" text-anchor="middle">through your</text><text class="sb" x="282" y="72" text-anchor="middle">subnets; your</text><text class="sb" x="282" y="85" text-anchor="middle">code still can’t</text><text class="sb" x="282" y="98" text-anchor="middle">reach anything</text><text class="sb" x="282" y="119" text-anchor="middle">strongest option</text><text class="sb" x="282" y="132" text-anchor="middle">for untrusted or</text><text class="sb" x="282" y="145" text-anchor="middle">third‑party code</text>
+        <rect class="bx" x="6" y="178" width="328" height="50" rx="9"/><text class="sb" x="170" y="196" text-anchor="middle">Also: encrypt_inter_container_traffic for multi‑node jobs,</text><text class="sb" x="170" y="210" text-anchor="middle">volume_kms_key and output_kms_key for your own KMS keys,</text><text class="sb" x="170" y="223" text-anchor="middle">and a least‑privilege execution role.</text>
+      </svg>
+    </div>
+  </figure>
+
+  <h3>Managed Spot Training</h3>
+  <p>Spot uses spare capacity at up to 90% off. AWS can reclaim it, so the job must be able to resume.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 170" role="img" aria-label="Spot timeline showing max_run inside max_wait">
+        <line class="axis" x1="6" y1="120" x2="334" y2="120"/>
+        <rect class="bx" x="6" y="30" width="328" height="26" rx="6"/><text class="lb" x="170" y="47" text-anchor="middle">max_wait: waiting for capacity + running</text>
+        <rect class="bq" x="6" y="66" width="60" height="26" rx="6"/><text class="sb" x="36" y="83" text-anchor="middle">wait</text>
+        <rect class="bc" x="70" y="66" width="90" height="26" rx="6"/><text class="sb" x="115" y="83" text-anchor="middle">run</text>
+        <rect class="bh" x="164" y="66" width="28" height="26" rx="6"/><text class="sb" x="178" y="83" text-anchor="middle">⚡</text>
+        <rect class="bc" x="196" y="66" width="138" height="26" rx="6"/><text class="sb" x="265" y="83" text-anchor="middle">resume from checkpoint</text>
+        <text class="sb" x="6" y="140">Total run time is capped by max_run, the whole job by max_wait.</text><text class="sb" x="6" y="154">If max_wait runs out, the job stops; it never switches to on‑demand.</text>
+        <text class="tg fhot" x="178" y="108" text-anchor="middle">interrupted</text>
+      </svg>
+    </div>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Parameter</th><th>Purpose</th></tr>
+    <tr><td><code>use_spot_instances=True</code></td><td>Opt in</td></tr>
+    <tr><td><code>max_run</code></td><td>Limit on training time</td></tr>
+    <tr><td><code>max_wait</code></td><td>Limit on waiting plus training; must be at least <code>max_run</code></td></tr>
+    <tr><td><code>checkpoint_s3_uri</code></td><td>Where checkpoints sync. Built‑ins that support checkpointing use it; your own scripts must save to and reload from <code>/opt/ml/checkpoints</code></td></tr>
+  </table></div>
+
+  <div class="tool calc" id="spot">
+    <h3>Spot savings estimate</h3>
+    <div class="inputs">
+      <label>On‑demand $/hour <input type="number" id="odr" min="0" step="0.01" value="0.23"></label>
+      <label>Training hours <input type="number" id="hrs" min="0" step="0.5" value="6"></label>
+      <label>Spot discount % <input type="number" id="disc" min="0" max="90" value="70"></label>
+      <label>Extra time from interruptions % <input type="number" id="redo" min="0" value="15"></label>
+    </div>
+    <div class="outrow" id="spotOut" aria-live="polite"></div>
+    <p class="muted" style="font-size:13.5px;margin:10px 0 0">Example inputs only. Check current SageMaker training prices and actual Spot savings for your instance and Region.</p>
+  </div>
+
+  <h3>Match the instance to the algorithm</h3>
+  <div class="tw"><table>
+    <tr><th>Workload</th><th>Start with</th><th>Why</th></tr>
+    <tr><td>XGBoost, Linear Learner, scikit‑learn</td><td>General purpose CPU (ml.m5, ml.m6i)</td><td>Memory‑bound; GPUs sit idle unless you set GPU training</td></tr>
+    <tr><td>Big tabular data with GPU XGBoost</td><td>Single‑GPU (ml.g5) </td><td><code>gpu_hist</code> can be cheaper per run on large data</td></tr>
+    <tr><td>Small neural networks</td><td>ml.m5 or ml.g4dn / ml.g5</td><td>GPU helps, not required</td></tr>
+    <tr><td>Large deep learning</td><td>ml.g5/g6 multi‑GPU, ml.p4d/p5</td><td>Fast GPU interconnect for distributed training</td></tr>
+    <tr><td>Cheapest deep‑learning training at scale</td><td>ml.trn1 (AWS Trainium)</td><td>Purpose‑built training chips</td></tr>
+  </table></div>
+</section>
+
+<!-- 11 PROJECT -->
+<section id="project">
+  <span class="secnum">11</span>
+  <h2>Hands‑on project: decide like an engineer</h2>
+  <p>Three situations you will meet when training for real. Pick an answer, then open the reasoning.</p>
+
+  <div class="scen"><h4>1. The validation curve turns</h4>
+    <p>Training PR‑AUC keeps rising for all 800 rounds. Validation PR‑AUC peaks around round 120 and then slowly falls.</p>
+    <ol type="a"><li>Train for more rounds</li><li>Use early stopping on the validation metric, and lower max_depth or eta</li><li>Remove the validation channel to save time</li></ol>
+    <details><summary>Suggested answer</summary><div><b>b.</b> The model is memorizing training data after round 120. <code>early_stopping_rounds</code> keeps the best round automatically; lower depth, a smaller learning rate or more regularization reduce the urge to overfit. Without a validation channel you can’t see this at all.</div></details>
+  </div>
+
+  <div class="scen"><h4>2. A Spot job that never finishes</h4>
+    <p>A custom PyTorch job on Spot is interrupted twice and starts from epoch 1 each time, then hits max_wait and stops.</p>
+    <ol type="a"><li>Switch off Spot permanently</li><li>Save checkpoints to /opt/ml/checkpoints each epoch, set checkpoint_s3_uri, and load the latest checkpoint at start</li><li>Set max_wait equal to max_run</li></ol>
+    <details><summary>Suggested answer</summary><div><b>b.</b> SageMaker syncs the checkpoint folder to S3, but your script has to write checkpoints and reload them. Option c makes it worse: it leaves no time to wait for capacity.</div></details>
+  </div>
+
+  <div class="scen"><h4>3. Four instances, no faster</h4>
+    <p>XGBoost on four ml.m5.2xlarge instances takes as long as on one. The training data is a single 20 GB CSV.</p>
+    <ol type="a"><li>Use bigger instances</li><li>Split the data into many files and set the channel distribution to ShardedByS3Key</li><li>Switch to Pipe mode</li></ol>
+    <details><summary>Suggested answer</summary><div><b>b.</b> With one file and the default FullyReplicated distribution, every instance gets all the data and does the same work. Many files plus <code>ShardedByS3Key</code> give each instance its own share. Also ask whether one instance was already fast enough.</div></details>
+  </div>
+
+  <h3>The build, step by step</h3>
+  <ol class="cascade">
+    <li><b>Split</b> the engineered features by time (train, validation, test), checking each part still contains fraud.</li>
+    <li><b>Baseline:</b> Linear Learner with positive‑class weighting. Record PR‑AUC and recall.</li>
+    <li><b>Main model:</b> built‑in XGBoost with <code>scale_pos_weight</code>, <code>eval_metric=aucpr</code> and early stopping, on Spot with checkpoints.</li>
+    <li><b>Costs:</b> a second XGBoost run with per‑row weights by amount (<code>csv_weights=1</code>). Compare dollars of fraud caught, not just recall.</li>
+    <li><b>Track</b> every run in MLflow with parameters, metrics and the model artifact.</li>
+    <li><b>Lock down:</b> rerun the winner inside a VPC with network isolation and KMS keys, and confirm the results match.</li>
+    <li><b>Register</b> the winner in the Model Registry with its metrics, ready for tuning.</li>
+    <li class="twist"><b>See why the metric matters:</b> train once with <code>eval_metric=error</code> (accuracy) and early stopping, once with <code>aucpr</code>. Compare the round each run stops at and the recall at the same threshold. The accuracy run looks great and catches far less fraud.</li>
+  </ol>
+</section>
+
+<!-- 12 GAPS -->
+<section id="gaps">
+  <span class="secnum">12</span>
+  <h2>The rest of the exam guide for this module</h2>
+  <p>Every skill MLA‑C02 lists for Tasks 2.1 and 2.2, where it’s covered, then a short lesson for each one the sections above don’t fully reach.</p>
+  <div class="tw"><table class="cov">
+    <tr><th>Skill in the exam guide</th><th>Where</th></tr>
+    <tr><td>2.1.1 Evaluate and select Bedrock foundation models</td><td>Deep dive 3</td></tr>
+    <tr><td>2.1.2 Fine‑tuning strategies for foundation models</td><td>Deep dive 4</td></tr>
+    <tr><td>2.1.3 Compare ML models, GenAI models, algorithms, solution templates</td><td>Sections 2–3, deep dive 8</td></tr>
+    <tr><td>2.1.4 Custom vs managed vs pre‑trained vs foundation models</td><td>Deep dive 2</td></tr>
+    <tr><td>2.1.5 RAG architecture patterns</td><td>Deep dive 5</td></tr>
+    <tr><td>2.1.6 Performance vs training time vs cost</td><td>Sections 9–10</td></tr>
+    <tr><td>2.1.7 AI performance vs latency vs cost</td><td>Deep dives 2–3</td></tr>
+    <tr><td>2.1.8 AWS AI services (Textract, Rekognition, Comprehend, Transcribe)</td><td>Deep dive 1</td></tr>
+    <tr><td>2.2.1 Built‑in algorithms and common libraries</td><td>Section 3</td></tr>
+    <tr><td>2.2.2 Script Mode with supported frameworks</td><td>Section 8</td></tr>
+    <tr><td>2.2.3 Hyperparameter optimization (AMT)</td><td>Deep dive 9, next module</td></tr>
+    <tr><td>2.2.4 Early stopping, distributed training</td><td>Section 9, deep dive 6</td></tr>
+    <tr><td>2.2.5 Overfitting, underfitting, catastrophic forgetting</td><td>Deep dives 4 and 6</td></tr>
+    <tr><td>2.2.6 Combine models (ensembles)</td><td>Deep dive 7</td></tr>
+    <tr><td>2.2.7 Epochs, steps, batch size</td><td>Deep dive 6</td></tr>
+    <tr><td>2.2.8 Prompt engineering and fine‑tuning</td><td>Deep dives 2 and 4</td></tr>
+    <tr><td>2.2.9 Optimize retrieval and embedding models</td><td>Deep dive 5</td></tr>
+    <tr><td>2.3.1 Reproducible experiments (MLflow, Bedrock evaluations)</td><td>Section 7</td></tr>
+  </table></div>
+
+  <h3>Deep dive 1: use an AI service before building a model</h3>
+  <div class="tw"><table>
+    <tr><th>If the task is…</th><th>Service</th></tr>
+    <tr><td>Text, forms, tables from scanned documents</td><td><b>Amazon Textract</b></td></tr>
+    <tr><td>Objects, faces, labels, unsafe content in images and video</td><td><b>Amazon Rekognition</b> (Custom Labels for your own classes)</td></tr>
+    <tr><td>Sentiment, entities, key phrases, PII in text</td><td><b>Amazon Comprehend</b> (custom classifiers too)</td></tr>
+    <tr><td>Medical entities in clinical notes</td><td><b>Amazon Comprehend Medical</b></td></tr>
+    <tr><td>Speech to text</td><td><b>Amazon Transcribe</b></td></tr>
+    <tr><td>Text to speech</td><td><b>Amazon Polly</b></td></tr>
+    <tr><td>Translation</td><td><b>Amazon Translate</b></td></tr>
+    <tr><td>Chatbots with intents and slots</td><td><b>Amazon Lex</b></td></tr>
+    <tr><td>Recommendations from user‑item interactions</td><td><b>Amazon Personalize</b></td></tr>
+  </table></div>
+
+  <h3>Deep dive 2: build, buy or adapt</h3>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 300" role="img" aria-label="Ladder from AI service to custom training">
+        <text class="tg facc" x="6" y="12">Climb only as far as you need</text>
+        <rect class="bc" x="6" y="20" width="328" height="42" rx="9"/><text class="lb" x="170" y="38" text-anchor="middle">1. AI service</text><text class="sb" x="170" y="53" text-anchor="middle">no ML skills or training data; fixed task</text>
+        <rect class="bc" x="22" y="70" width="312" height="42" rx="9"/><text class="lb" x="178" y="88" text-anchor="middle">2. Foundation model + prompt engineering</text><text class="sb" x="178" y="103" text-anchor="middle">Bedrock; minutes to try; pay per token</text>
+        <rect class="bk" x="38" y="120" width="296" height="42" rx="9"/><text class="lb" x="186" y="138" text-anchor="middle">3. RAG</text><text class="sb" x="186" y="153" text-anchor="middle">model answers from your documents</text>
+        <rect class="bw" x="54" y="170" width="280" height="42" rx="9"/><text class="lb" x="194" y="188" text-anchor="middle">4. Fine‑tune</text><text class="sb" x="194" y="203" text-anchor="middle">labeled examples change style or skill</text>
+        <rect class="bh" x="70" y="220" width="264" height="42" rx="9"/><text class="lb" x="202" y="238" text-anchor="middle">5. Train your own model</text><text class="sb" x="202" y="253" text-anchor="middle">most data, time and control</text>
+        <text class="sb" x="170" y="284" text-anchor="middle">Tabular prediction (fraud, churn) usually skips 2–4: a built‑in wins.</text>
+      </svg>
+    </div>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Need</th><th>Prompting</th><th>RAG</th><th>Fine‑tuning</th></tr>
+    <tr><td>Up‑to‑date or private facts</td><td>Only what fits the prompt</td><td><b>Best</b></td><td>Poor; facts go stale</td></tr>
+    <tr><td>Consistent format, tone or task skill</td><td>Often enough</td><td>Doesn’t help</td><td><b>Best</b></td></tr>
+    <tr><td>Data needed</td><td>None</td><td>Documents</td><td>Labeled pairs</td></tr>
+    <tr><td>Time and cost to start</td><td>Lowest</td><td>Medium</td><td>Highest</td></tr>
+  </table></div>
+
+  <h3>Deep dive 3: choosing a Bedrock foundation model</h3>
+  <ul class="flags">
+    <li><b>Fit:</b> modality (text, image, embeddings), languages, context window, tool use.</li>
+    <li><b>Quality:</b> test on your own examples with Bedrock model evaluations (automatic metrics, human review, or LLM‑as‑a‑judge).</li>
+    <li><b>Latency and cost:</b> price per input and output token; smaller models are faster and cheaper; consider batch inference for offline jobs.</li>
+    <li><b>Customization:</b> only some models support fine‑tuning or distillation; check before committing.</li>
+    <li><b>Constraints:</b> Region availability, data handling and licence terms.</li>
+  </ul>
+
+  <h3>Deep dive 4: fine‑tuning strategies and catastrophic forgetting</h3>
+  <div class="tw"><table>
+    <tr><th>Strategy</th><th>What changes</th><th>Use when</th></tr>
+    <tr><td><b>Supervised fine‑tuning</b> (Bedrock or SageMaker)</td><td>Model weights, from prompt‑response pairs</td><td>A task or format the base model does poorly</td></tr>
+    <tr><td><b>Parameter‑efficient (LoRA and similar)</b></td><td>Small adapter weights only</td><td>Cheaper training, keeps base knowledge, many adapters per base</td></tr>
+    <tr><td><b>Continued pre‑training</b></td><td>Weights, from unlabeled domain text</td><td>Domain vocabulary and style; available for selected models</td></tr>
+    <tr><td><b>Distillation</b></td><td>A smaller student learns from a larger teacher</td><td>Teacher quality at lower latency and cost</td></tr>
+    <tr><td><b>Reinforcement fine‑tuning</b></td><td>Weights, from rewards a function assigns</td><td>Quality is easy to score but hard to label</td></tr>
+  </table></div>
+  <div class="pitfall"><b>Catastrophic forgetting</b>Fine‑tuning hard on a narrow dataset can erase general skills the model had. Reduce it with a lower learning rate, fewer epochs, parameter‑efficient methods, and some general examples mixed into the training data. Always re‑test general tasks after fine‑tuning.</div>
+
+  <h3>Deep dive 5: RAG patterns in brief</h3>
+  <ul class="flags">
+    <li><b>Basic RAG:</b> embed the question, retrieve the top chunks from a vector store, add them to the prompt.</li>
+    <li><b>Hybrid search:</b> keyword plus vector search; better for exact terms like product codes.</li>
+    <li><b>Reranking:</b> retrieve many, let a reranker model order them, keep the best few.</li>
+    <li><b>Metadata filtering:</b> restrict retrieval by date, department or access rights.</li>
+    <li><b>Agentic RAG:</b> an agent decides when and what to retrieve, possibly several times.</li>
+    <li>Improve retrieval first: chunking, embedding model choice and reranking usually matter more than swapping the generator model. Bedrock Knowledge Bases manages most of this.</li>
+  </ul>
+
+  <h3>Deep dive 6: overfitting, underfitting, epochs and batches</h3>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 200" role="img" aria-label="Training and validation loss curves showing underfitting, a good fit and overfitting">
+        <line class="axis" x1="30" y1="160" x2="330" y2="160"/><line class="axis" x1="30" y1="20" x2="30" y2="160"/>
+        <text class="sb" x="14" y="90" transform="rotate(-90 14 90)" text-anchor="middle">loss</text>
+        <text class="sb" x="330" y="176" text-anchor="end">training time →</text>
+        <path d="M30,40 C90,100 150,130 330,150" fill="none" stroke="var(--cool)" stroke-width="2.5"/>
+        <path d="M30,45 C90,105 140,120 170,118 S260,100 330,70" fill="none" stroke="var(--hot)" stroke-width="2.5"/>
+        <line x1="170" y1="24" x2="170" y2="160" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text class="tg facc" x="170" y="18" text-anchor="middle">stop here</text>
+        <text class="sb" x="80" y="34" text-anchor="middle">underfitting</text><text class="sb" x="80" y="46" text-anchor="middle">both high</text>
+        <text class="sb" x="255" y="30" text-anchor="middle">overfitting: validation</text><text class="sb" x="255" y="42" text-anchor="middle">rises, training falls</text>
+        <text class="tg fcool" x="326" y="138" text-anchor="end">training</text><text class="tg fhot" x="326" y="60" text-anchor="end">validation</text>
+        <text class="sb" x="6" y="194">Early stopping keeps the model from the dashed line automatically.</text>
+      </svg>
+    </div>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Symptom</th><th>Fixes</th></tr>
+    <tr><td><b>Underfitting:</b> training and validation both poor</td><td>More capacity (deeper trees, bigger network), better features, train longer, less regularization</td></tr>
+    <tr><td><b>Overfitting:</b> training good, validation poor</td><td>Early stopping, regularization (L1/L2, dropout), simpler model, more data or augmentation</td></tr>
+  </table></div>
+  <div class="tool calc" id="steps">
+    <h3>Epochs, steps and batch size</h3>
+    <div class="inputs">
+      <label>Training rows <input type="number" id="nRows" min="1" value="700000"></label>
+      <label>Batch size <input type="number" id="bSize" min="1" value="1024"></label>
+      <label>Epochs <input type="number" id="nEp" min="1" value="10"></label>
+    </div>
+    <div class="outrow" id="stepsOut" aria-live="polite"></div>
+    <p class="muted" style="font-size:13.5px;margin:10px 0 0">One epoch is one pass over the data; one step is one batch. Larger batches mean fewer, smoother steps and usually need a larger learning rate; too large can generalize worse.</p>
+  </div>
+
+  <h3>Deep dive 7: combining models</h3>
+  <div class="tw"><table>
+    <tr><th>Method</th><th>How</th><th>Example</th></tr>
+    <tr><td><b>Bagging</b></td><td>Train many models on random samples, average them</td><td>Random forest; lowers variance</td></tr>
+    <tr><td><b>Boosting</b></td><td>Train models in sequence, each fixing the last one’s errors</td><td>XGBoost, LightGBM; lowers bias</td></tr>
+    <tr><td><b>Stacking</b></td><td>A meta‑model learns from several models’ predictions</td><td>Linear model on XGBoost + neural net outputs</td></tr>
+    <tr><td><b>Cascades</b></td><td>A cheap model handles easy cases, an expensive one the rest</td><td>Cuts inference cost</td></tr>
+  </table></div>
+
+  <h3>Deep dive 8: managed shortcuts</h3>
+  <ul class="flags">
+    <li><b>SageMaker JumpStart:</b> pre‑trained models (including foundation models) and solution templates you can deploy or fine‑tune in a few clicks.</li>
+    <li><b>SageMaker Autopilot / Canvas:</b> AutoML that tries algorithms and settings for tabular data and explains the result; Canvas adds a no‑code interface.</li>
+    <li><b>AutoGluon‑Tabular:</b> a built‑in that stacks and ensembles many models automatically.</li>
+  </ul>
+
+  <h3>Deep dive 9: hyperparameter tuning, a preview</h3>
+  <p>SageMaker Automatic Model Tuning (AMT) runs many training jobs and searches the settings for you: grid, random, Bayesian or Hyperband search, with early stopping of poor trials. The next module covers it with evaluation and thresholds.</p>
+</section>
+
+<!-- 13 REVIEW -->
+<section id="review">
+  <span class="secnum">13</span>
+  <h2>Self‑check questions</h2>
+  <p>Answer each one aloud first, then open it to check.</p>
+
+  <details class="rq"><summary>1. When is a built‑in algorithm the right choice, and when do you move to Script Mode?</summary><div class="ans">
+    <p>Use a built‑in when the problem fits its task, loss and data format: you get an AWS‑maintained, patched container with almost no code. Move to Script Mode when you need a custom loss, a new architecture or a library the built‑ins lack, using an AWS framework container with your own script. Only build your own container when no AWS container can run your code. Each step up adds maintenance you own.</p>
+  </div></details>
+
+  <details class="rq"><summary>2. What does scale_pos_weight do, and how do you set it?</summary><div class="ans">
+    <p>It multiplies the weight of positive examples in XGBoost’s loss, so missing a positive costs more. A common starting value is the number of negatives divided by positives in the training data: about 199 when positives are 0.5%. Tune it from there, and pair it with a PR‑based metric.</p>
+  </div></details>
+
+  <details class="rq"><summary>3. Why can ROC‑AUC look great on a rare‑class problem while PR‑AUC looks poor?</summary><div class="ans">
+    <p>ROC plots recall against the false‑positive rate, which divides false alarms by all negatives. With 99.5% negatives, thousands of false alarms barely move that rate. PR plots precision against recall; precision divides by everything flagged, so false alarms show up immediately. PR‑AUC reflects what a fraud team actually experiences.</p>
+  </div></details>
+
+  <details class="rq"><summary>4. How do you split data for a rare, time‑ordered problem like fraud?</summary><div class="ans">
+    <p>Split by time so training data comes before validation and test data, as in production. Check each split still contains enough positives; within a period, stratify. For cross‑validation use time‑ordered folds, or StratifiedKFold when rows are independent. Keep the test set out of everything until the end.</p>
+  </div></details>
+
+  <details class="rq"><summary>5. What do you need to set for Managed Spot Training to work safely?</summary><div class="ans">
+    <p><code>use_spot_instances=True</code>, <code>max_run</code>, a <code>max_wait</code> at least as long as <code>max_run</code> to allow waiting for capacity, and <code>checkpoint_s3_uri</code>. Your own scripts must write checkpoints to <code>/opt/ml/checkpoints</code> and reload them at start. If <code>max_wait</code> runs out, the job stops.</p>
+  </div></details>
+
+  <details class="rq"><summary>6. Data parallelism or model parallelism: how do you choose?</summary><div class="ans">
+    <p>If the model fits on one GPU and the limit is data size or time, use data parallelism: each device holds a full copy and processes part of the data, then gradients are averaged. If the model itself doesn’t fit in one GPU’s memory, use model parallelism to split it across devices. Profile first; many slow jobs are data‑loading bound.</p>
+  </div></details>
+
+  <details class="rq"><summary>7. How is network isolation different from running a training job in a VPC?</summary><div class="ans">
+    <p>A VPC config attaches the job to your subnets and security groups so it can reach private resources; the container can still make outbound calls if routing allows. Network isolation blocks all outbound calls from the container, including to S3 and AWS APIs, and gives it no credentials; SageMaker moves the data for it. You can use both together.</p>
+  </div></details>
+
+  <details class="rq"><summary>8. What should every experiment run record, and where?</summary><div class="ans">
+    <p>Parameters, metrics computed by the code, artifacts (model file, plots), and lineage (data version, code commit, job name). On SageMaker, managed MLflow is the current choice; the best run’s model goes into the Model Registry with its metrics and an approval status.</p>
+  </div></details>
+
+  <details class="rq"><summary>9. A business needs extraction of fields from invoices. Why not train a model?</summary><div class="ans">
+    <p>Amazon Textract already extracts text, forms and tables from documents with no training data or ML maintenance. Building a custom model costs labeled data, training and upkeep for a solved problem. Climb to custom models only when a managed service or foundation model can’t meet the requirement.</p>
+  </div></details>
+
+  <details class="rq"><summary>10. What is catastrophic forgetting, and how do you limit it?</summary><div class="ans">
+    <p>After fine‑tuning on a narrow dataset, a model can lose general abilities it had before. Limit it with a lower learning rate, fewer epochs, parameter‑efficient methods such as LoRA, and some general examples in the training mix, then re‑test general tasks.</p>
+  </div></details>
+</section>
+
+<!-- 14 DRILL -->
+<section id="drill">
+  <span class="secnum">14</span>
+  <h2>Exam drill</h2>
+  <div class="quiz-head"><p style="margin:0">Scenario questions in the exam’s style. Tap an answer to see why.</p><span class="score" id="score">0 / 0</span></div>
+  <div id="quiz"></div>
+  <button class="btn primary" id="resetQuiz" type="button">Reset the drill</button>
+</section>
+
+<!-- 15. NOTES -->
+<section id="notes">
+  <span class="secnum">15</span>
+  <h2>Common traps and outdated advice</h2>
+  <p>Mistakes that show up often in tutorials and sample code, with the fix.</p>
+  <ul class="flags">
+    <li>“You can’t rank customers with a classifier” is wrong: classifiers output probabilities, and sorting by probability is the standard way to spend a fixed review budget.</li>
+    <li>A stratified random split on time‑ordered data lets the model learn from the future. For fraud, churn and demand, split by time and check each period still has positives.</li>
+    <li>Cross‑validating on the full dataset, test rows included, leaks the test set. Cross‑validate on training data only.</li>
+    <li>Recommending PR‑AUC but setting <code>eval_metric='auc'</code> is a common mismatch. For rare classes, use <code>aucpr</code> for early stopping and model selection.</li>
+    <li>Experiment logs must hold metrics your code computed. Typed‑in example numbers make the whole audit trail meaningless.</li>
+    <li>Per‑row weights don’t require Script Mode: the built‑in XGBoost reads them from the column after the label when <code>csv_weights=1</code>.</li>
+    <li>Putting a job in a VPC does not, by itself, stop the container reaching the internet. <code>enable_network_isolation=True</code> does.</li>
+    <li>SMDDP supports PyTorch on ml.p4d.24xlarge and ml.p4de.24xlarge, with ml.p3dn.24xlarge still usable but no longer optimized. TensorFlow support has ended.</li>
+    <li>SageMaker Debugger is closed to new customers. Use CloudWatch for system metrics, MLflow for tracking and TensorBoard for model internals.</li>
+    <li>Spot checkpointing is automatic only for built‑ins that support it. Custom scripts must save and load checkpoints themselves.</li>
+    <li>“XGBoost can’t use GPUs” is outdated: the built‑in supports <code>tree_method=gpu_hist</code>, and multi‑GPU Dask training from version 1.5‑1.</li>
+    <li>Resampling (SMOTE or undersampling) before splitting puts synthetic copies of training rows into validation and test. Split first.</li>
+    <li>SageMaker Python SDK v3 replaces the v2 <code>Estimator</code> with <code>ModelTrainer</code>. Older examples still work on v2; the concepts are the same.</li>
+  </ul>
+</section>
+
+</main>
+<footer>Independent study notes for the AWS Certified Machine Learning Engineer – Associate (MLA‑C02) exam, built from the public exam guide and AWS documentation. Not affiliated with or endorsed by AWS. Prices are approximate us‑east‑1 list prices and change over time. <a href="https://shmouses.github.io/study/aws-ml-engineer/">All modules</a></footer>
+
+<script>
+(function(){
+  function $(id){return document.getElementById(id)}
+  function fmt(x,d){return isFinite(x)?x.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):'n/a'}
+  var ns='http://www.w3.org/2000/svg';
+  function el(t,a,txt){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;return e}
+
+  /* algorithm picker */
+  var st={};
+  document.querySelectorAll('#picker .seg').forEach(function(seg){
+    seg.querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',function(){
+        seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+        b.setAttribute('aria-pressed','true');st[seg.dataset.key]=b.dataset.v;pick();
+      });
+    });
+  });
+  var A={
+    'tab|pred':['XGBoost','Strongest default for rows and columns. Try Linear Learner as a cheap baseline; LightGBM, CatBoost and AutoGluon‑Tabular are alternatives.'],
+    'tab|odd':['Random Cut Forest','Scores how isolated each record is, no labels needed. For unusual IP‑to‑user pairs, IP Insights.'],
+    'tab|group':['K‑Means or PCA','K‑Means groups similar rows; PCA compresses many correlated columns into a few.'],
+    'sparse|pred':['Factorization Machines','Learns interactions between IDs that rarely co‑occur: clicks, ratings, recommendations. For a managed recommender, Amazon Personalize.'],
+    'sparse|odd':['IP Insights','Learns which entities usually go with which IPs and flags unusual pairs.'],
+    'sparse|group':['Object2Vec or PCA','Object2Vec learns embeddings for pairs of things; PCA reduces dimensions.'],
+    'text|pred':['BlazingText','Fast text classification and word vectors. For entities or sentiment with no training, Amazon Comprehend; for open‑ended tasks, a Bedrock foundation model.'],
+    'text|odd':['Embeddings + Random Cut Forest','Turn text into vectors (BlazingText or an embedding model), then score outliers.'],
+    'text|group':['LDA or NTM','Topic models that group documents by theme without labels.'],
+    'img|pred':['Image Classification, Object Detection or Semantic Segmentation','One label per image, boxes around objects, or a class per pixel. With no training, try Amazon Rekognition.'],
+    'img|odd':['Embeddings + Random Cut Forest','Embed images with a pre‑trained model, then score outliers. Rekognition handles unsafe‑content detection directly.'],
+    'img|group':['Embeddings + K‑Means','Embed with a pre‑trained model, then cluster.'],
+    'ts|pred':['DeepAR','Forecasts many related series together and gives probabilistic forecasts.'],
+    'ts|odd':['Random Cut Forest','Works on streaming numeric data, including time series with shingling.'],
+    'ts|group':['K‑Means on series features','Summarize each series (trend, seasonality), then cluster.']
+  };
+  function pick(){
+    var o=$('pickOut');if(!st.data||!st.goal){o.textContent='Choose an answer for each question.';return}
+    var r=A[st.data+'|'+st.goal];o.innerHTML='<strong>'+r[0]+'</strong>'+r[1];
+  }
+
+  /* scale_pos_weight */
+  function spw(){
+    var n=Math.max(1,+$('neg').value||1),p=Math.max(1,+$('pos').value||1);
+    $('spwOut').innerHTML='<div class="m"><b>'+fmt(n/p,1)+'</b><span>scale_pos_weight (neg / pos)</span></div>'+
+      '<div class="m"><b>'+fmt(100*p/(n+p),2)+'%</b><span>positive share</span></div>'+
+      '<div class="m"><b>'+fmt(n+p,0)+'</b><span>training rows</span></div>';
+  }
+  ['neg','pos'].forEach(function(i){$(i).addEventListener('input',spw)});spw();
+
+  /* ROC vs PR */
+  function rocpr(){
+    var fp=+$('fpSlider').value,tp=400,P=500,N=99500;
+    var fpr=fp/N,prec=tp/(tp+fp),rec=tp/P;
+    $('fpVal').textContent=fmt(fp,0);
+    function row(lbl,v,col,txt){return '<div class="row"><span>'+lbl+'</span><div class="track"><div class="fill" style="width:'+(v*100)+'%;background:'+col+'"></div></div><span class="val">'+txt+'</span></div>'}
+    $('rocBars').innerHTML=row('Recall',rec,'var(--cool)',fmt(rec*100,0)+'%')+
+      row('False‑pos. rate',fpr,'var(--cold)',fmt(fpr*100,1)+'%')+
+      row('Precision',prec,'var(--hot)',fmt(prec*100,1)+'%');
+  }
+  $('fpSlider').addEventListener('input',rocpr);rocpr();
+
+  /* folds */
+  var g=$('folds');
+  for(var f=0;f<5;f++){
+    var y=28+f*30;
+    g.appendChild(el('text',{x:6,y:y+15,class:'sb'},'Run '+(f+1)));
+    for(var c=0;c<5;c++){
+      var x=50+c*56,val=(c===f);
+      g.appendChild(el('rect',{x:x,y:y,width:52,height:22,rx:5,class:val?'bh':'bc'}));
+      g.appendChild(el('text',{x:x+26,y:y+15,class:'sb','text-anchor':'middle'},val?'validate':'train'));
+    }
+  }
+
+  /* spot */
+  function spot(){
+    var r=Math.max(0,+$('odr').value||0),h=Math.max(0,+$('hrs').value||0),d=Math.min(90,Math.max(0,+$('disc').value||0)),x=Math.max(0,+$('redo').value||0);
+    var od=r*h,sp=r*(1-d/100)*h*(1+x/100),sv=od?100*(od-sp)/od:0;
+    $('spotOut').innerHTML='<div class="m"><b>$'+fmt(od,2)+'</b><span>on‑demand</span></div>'+
+      '<div class="m"><b>$'+fmt(sp,2)+'</b><span>Spot incl. re‑runs</span></div>'+
+      '<div class="m'+(sv<0?' alert':'')+'"><b>'+fmt(sv,0)+'%</b><span>saved</span></div>';
+  }
+  ['odr','hrs','disc','redo'].forEach(function(i){$(i).addEventListener('input',spot)});spot();
+
+  /* steps */
+  function steps(){
+    var n=Math.max(1,+$('nRows').value||1),b=Math.max(1,+$('bSize').value||1),e=Math.max(1,+$('nEp').value||1);
+    var s=Math.ceil(n/b);
+    $('stepsOut').innerHTML='<div class="m"><b>'+fmt(s,0)+'</b><span>steps per epoch</span></div><div class="m"><b>'+fmt(s*e,0)+'</b><span>total steps</span></div>';
+  }
+  ['nRows','bSize','nEp'].forEach(function(i){$(i).addEventListener('input',steps)});steps();
+
+  /* quiz */
+  var Q=[
+    {t:'Core',s:'A team must predict fraud on tabular transaction data and wants strong accuracy with little code. Which built‑in algorithm should they start with?',o:['K‑Means','XGBoost','DeepAR','BlazingText'],a:1,w:'Gradient‑boosted trees are the default for labeled tabular data, and XGBoost handles class imbalance with scale_pos_weight.'},
+    {t:'Core',s:'Security wants to find unusual transactions, but there are no fraud labels yet.',o:['Linear Learner','Random Cut Forest','XGBoost with scale_pos_weight','Factorization Machines'],a:1,w:'Random Cut Forest is unsupervised and assigns an anomaly score to each record.'},
+    {t:'Core',s:'An ad platform has millions of users and items, each row mostly zeros, and wants to predict clicks.',o:['Factorization Machines','k‑NN','PCA','Semantic Segmentation'],a:0,w:'Factorization Machines model interactions in very sparse, high‑dimensional data.'},
+    {t:'Core',s:'Positives are 0.5% of 2 million training rows. What is a sensible starting scale_pos_weight?',o:['0.005','2','About 199','10,000'],a:2,w:'Negatives divided by positives: 1,990,000 / 10,000 = 199.'},
+    {t:'Core',s:'A fraud model shows ROC‑AUC 0.98, but analysts say most alerts are false. Which metric reveals this?',o:['Accuracy','ROC‑AUC on more data','Precision and PR‑AUC','Log loss on training data'],a:2,w:'With few positives, the false‑positive rate stays tiny even with many false alarms. Precision exposes them.'},
+    {t:'Core',s:'A random 70/15/15 split left the validation set with only 3 fraud cases. What should have been done?',o:['A larger test set','A stratified split','Shuffle twice','Use accuracy'],a:1,w:'Stratification keeps the same positive share in every split.'},
+    {t:'Core',s:'The built‑in XGBoost must weight each fraud by its dollar amount without writing a training script.',o:['Impossible; use Script Mode','Set csv_weights=1 and put the weight in the column after the label','Set scale_pos_weight to the amount','Use SMOTE'],a:1,w:'With csv_weights=1, the built‑in container reads per‑row weights from the second column.'},
+    {t:'Core',s:'SMOTE is applied to the full dataset before the train/test split. What happens?',o:['Better generalization','Inflated test metrics from synthetic near‑copies','No effect','Training fails'],a:1,w:'Synthetic rows built from training examples land in the test set. Resample only training data, after splitting.'},
+    {t:'Core',s:'A model needs a custom focal‑loss function in PyTorch. Least operational effort?',o:['Built‑in XGBoost','Script Mode with the SageMaker PyTorch container','Build a custom Docker image','Amazon Comprehend'],a:1,w:'Script Mode runs your script in an AWS‑maintained framework container.'},
+    {t:'Core',s:'Where must a Script Mode training script write the model so SageMaker uploads it to S3?',o:['/tmp','/opt/ml/model (SM_MODEL_DIR)','/opt/ml/input/data/train','The home directory'],a:1,w:'Only the contents of /opt/ml/model become model.tar.gz in the output path.'},
+    {t:'Core',s:'Managed Spot Training: which setting is wrong?',o:['use_spot_instances=True','max_run=3600','max_wait=1800','checkpoint_s3_uri set'],a:2,w:'max_wait must be at least max_run; it covers waiting for capacity plus training time.'},
+    {t:'Core',s:'A Spot job’s capacity never becomes available before max_wait expires. What does SageMaker do?',o:['Switches to on‑demand','Stops the job','Waits indefinitely','Moves to another Region'],a:1,w:'There is no automatic fallback to on‑demand; the job ends.'},
+    {t:'Core',s:'A training container must not be able to make any outbound network calls, including to S3.',o:['Put it in a private subnet','enable_network_isolation=True','Remove the execution role','Use a NAT gateway'],a:1,w:'Network isolation blocks all outbound calls from the container; SageMaker moves the data on its behalf.'},
+    {t:'Core',s:'A multi‑node training job handles sensitive data. Traffic between nodes must be encrypted.',o:['encrypt_inter_container_traffic=True','output_kms_key only','enable_network_isolation','Use HTTPS in the script'],a:0,w:'That flag encrypts communication between training containers.'},
+    {t:'Core',s:'A 7‑billion‑parameter model doesn’t fit in a single GPU’s memory.',o:['Data parallelism','Model parallelism','More Spot instances','Pipe mode'],a:1,w:'When the model itself doesn’t fit, it must be split across devices.'},
+    {t:'Core',s:'XGBoost on 4 instances is no faster than on 1. Input is one big CSV with default settings.',o:['Use GPUs','Split into many files and use ShardedByS3Key','Increase eta','Enable network isolation'],a:1,w:'FullyReplicated sends all data to every instance. Sharding by S3 key splits the work.'},
+    {t:'Extra',s:'A team wants per‑run parameters, metrics and model artifacts tracked with an industry‑standard API on SageMaker.',o:['CloudTrail','Managed MLflow on SageMaker','AWS Config','S3 Inventory'],a:1,w:'MLflow on SageMaker is AWS’s recommended experiment‑tracking option for new projects.'},
+    {t:'Extra',s:'A new account needs to profile CPU and GPU use of training jobs.',o:['SageMaker Debugger','CloudWatch training job metrics','AWS X‑Ray only','Trusted Advisor'],a:1,w:'Debugger is closed to new customers; CloudWatch provides system metrics for training jobs.'},
+    {t:'Gap',s:'A company needs to pull fields and tables from scanned invoices quickly, with no ML team.',o:['Train Object Detection','Amazon Textract','BlazingText','Amazon Polly'],a:1,w:'Textract extracts text, forms and tables without training data.'},
+    {t:'Gap',s:'A chatbot must answer from internal policy documents that change weekly.',o:['Fine‑tune monthly','Retrieval‑augmented generation','Continued pre‑training','A bigger model'],a:1,w:'RAG retrieves current documents at question time; fine‑tuning bakes in facts that go stale.'},
+    {t:'Gap',s:'After fine‑tuning on support tickets, a model can no longer write simple summaries it handled before.',o:['Underfitting','Catastrophic forgetting','Data drift','Class imbalance'],a:1,w:'Narrow fine‑tuning erased general skills. Lower learning rate, fewer epochs, LoRA and mixed data help.'},
+    {t:'Gap',s:'Validation loss starts rising after epoch 6 while training loss keeps falling.',o:['Train longer','Early stopping around epoch 6 and more regularization','Increase learning rate','Remove validation data'],a:1,w:'This is overfitting. Stop at the best validation point and regularize.'},
+    {t:'Gap',s:'700,000 training rows, batch size 1,000, 5 epochs. How many training steps?',o:['700','3,500','5,000','140'],a:1,w:'700 steps per epoch × 5 epochs = 3,500.'},
+    {t:'Gap',s:'A team wants a cheaper, faster model that keeps most of a large foundation model’s quality on their prompts.',o:['Distillation','Continued pre‑training','Bigger context window','Hyperband'],a:0,w:'A large teacher model’s answers train a smaller student.'},
+    {t:'Gap',s:'Combine an XGBoost model and a neural network by training a simple model on their predictions.',o:['Bagging','Boosting','Stacking','Pruning'],a:2,w:'Stacking uses a meta‑model over base models’ outputs.'}
+  ];
+  var quiz=$('quiz'),answered=0,correct=0;
+  function upd(){$('score').textContent=correct+' / '+answered+(answered===Q.length?' done':'')}
+  function render(){
+    quiz.innerHTML='';answered=0;correct=0;upd();
+    Q.forEach(function(q,qi){
+      var c=document.createElement('div');c.className='qcard';
+      c.innerHTML='<span class="tag">'+(qi+1)+'. '+(q.t==='Core'?'Core topic':q.t==='Gap'?'Exam guide deep dive':'Often tested')+'</span><div class="stem"></div><div class="opts"></div><div class="why"></div>';
+      c.querySelector('.stem').textContent=q.s;c.querySelector('.why').textContent=q.w;
+      var opts=c.querySelector('.opts');
+      q.o.forEach(function(o,oi){
+        var b=document.createElement('button');b.type='button';b.textContent=o;
+        b.addEventListener('click',function(){
+          if(c.classList.contains('done'))return;
+          c.classList.add('done');answered++;
+          if(oi===q.a){correct++;b.classList.add('right')}else{b.classList.add('wrong');opts.children[q.a].classList.add('right')}
+          Array.prototype.forEach.call(opts.children,function(x){x.disabled=true});upd();
+        });
+        opts.appendChild(b);
+      });
+      quiz.appendChild(c);
+    });
+  }
+  $('resetQuiz').addEventListener('click',render);render();
+})();
+</script>
+</body>
+</html>

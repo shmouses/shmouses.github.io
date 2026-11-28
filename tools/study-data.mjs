@@ -31,25 +31,25 @@ export const CERTS = [
     format: 'Each chapter has a one-screen cheatsheet, flowcharts for the decisions the exam tests, small interactive tools, a hands-on project and practice questions with explanations.',
     // The exam guide's domains and task statements. Chapters map onto these by task id.
     syllabus: [
-      { id: '1', name: 'Data preparation for ML', tasks: [
-        ['1.1', 'Ingest and store data'],
-        ['1.2', 'Transform data and engineer features'],
-        ['1.3', 'Ensure data integrity and prepare data for modeling'],
+      { id: '1', name: 'Data preparation for ML and AI', tasks: [
+        ['1.1', 'Collect and store data'],
+        ['1.2', 'Transform data, engineer features and pre-process'],
+        ['1.3', 'Validate data quality and manage bias'],
       ] },
-      { id: '2', name: 'ML model development', tasks: [
-        ['2.1', 'Choose a modeling approach'],
-        ['2.2', 'Train and refine models'],
-        ['2.3', 'Analyze model performance'],
+      { id: '2', name: 'ML model and foundation model development', tasks: [
+        ['2.1', 'Choose modeling approaches for ML and AI'],
+        ['2.2', 'Train, fine-tune and customize models'],
+        ['2.3', 'Analyze and evaluate ML and AI performance'],
       ] },
-      { id: '3', name: 'Deployment and orchestration', tasks: [
-        ['3.1', 'Select deployment infrastructure'],
-        ['3.2', 'Create and script infrastructure'],
-        ['3.3', 'Automate with CI/CD pipelines'],
+      { id: '3', name: 'Deployment and orchestration of ML and AI workflows', tasks: [
+        ['3.1', 'Manage deployment infrastructure'],
+        ['3.2', 'Provision and configure resources'],
+        ['3.3', 'Automate orchestration and CI/CD pipelines'],
       ] },
-      { id: '4', name: 'Monitoring, maintenance and security', tasks: [
-        ['4.1', 'Monitor model inference'],
-        ['4.2', 'Monitor and optimize infrastructure and cost'],
-        ['4.3', 'Secure AWS resources'],
+      { id: '4', name: 'Operating, monitoring and securing ML and AI solutions', tasks: [
+        ['4.1', 'Monitor model inference and performance'],
+        ['4.2', 'Optimize infrastructure cost and performance'],
+        ['4.3', 'Secure ML and AI workloads and endpoints'],
       ] },
     ],
     chapters: [
@@ -57,6 +57,8 @@ export const CERTS = [
         desc: 'S3, EFS or FSx; storage classes and lifecycle cost; Kinesis, Firehose, MSK and Flink; Parquet and partitions; Glue catalog; encryption and replication; vector stores and Feature Store ingestion.' },
       { n: 2, slug: 'module-2', title: 'Data preparation and features', tasks: ['1.2', '1.3'], added: '2026-11-28',
         desc: 'Class imbalance, EDA, cleaning, scaling and encoding, target leakage, Data Wrangler, Feature Store, Clarify bias metrics, PII masking and data prep for RAG and fine-tuning.' },
+      { n: 3, slug: 'module-3', title: 'Algorithms and training', tasks: ['2.1', '2.2'], added: '2026-11-28',
+        desc: 'Problem framing, SageMaker built-in algorithms, training jobs, rare classes and PR-AUC, validation splits, MLflow tracking, Script Mode, distributed training, Spot and training security, plus AI services and foundation-model choices.' },
     ],
   },
 ];
