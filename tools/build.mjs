@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discoverySection } from './figures.mjs';
+import { capabilitiesSection } from './figures.mjs';
 const R = process.argv[2] || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://shmouses.github.io';
 const LI = 'https://www.linkedin.com/in/shayan-mousavi-ai';
@@ -200,8 +200,8 @@ const ICON_PROD = '<svg viewBox="0 0 44 44" fill="none" stroke="#0e1714" stroke-
 
 /* Each case: results is a list of [text, 'bio' | 'mat'], links a list of [url, label],
    methods and stack are tag lists (methods are tinted by the case's accent). */
-const caseHtml = ({ org, role, when, title, body, results, links = [], accent = 'bio', methods, stack }) => `
-        <article class="case">
+const caseHtml = ({ id, org, role, when, title, body, results, links = [], accent = 'bio', methods, stack }) => `
+        <article class="case" id="${id}">
           <div class="case-when"><b>${org}</b>${role}<br>${when}</div>
           <div><h3>${title}</h3>${body.map((p) => `<p>${p}</p>`).join('')}</div>
           <div class="case-out">
@@ -216,7 +216,7 @@ const caseHtml = ({ org, role, when, title, body, results, links = [], accent = 
 
 const CASES = [
   {
-    org: 'Sanofi', role: 'Senior Data and AI Engineer, tech lead', when: '2025 to now', accent: 'bio',
+    id: 'case-sanofi', org: 'Sanofi', role: 'Senior Data and AI Engineer, tech lead', when: '2025 to now', accent: 'bio',
     title: 'A multi-agent platform for scientific data',
     body: [
       'I lead a team of three GenAI engineers building an orchestrator-and-specialist platform for bulk ingestion and analysis of scientific data, on Amazon Bedrock and Bedrock AgentCore. Hybrid retrieval, graph databases and domain ontologies do the semantic triage.',
@@ -227,7 +227,7 @@ const CASES = [
     stack: ['Amazon Bedrock', 'Bedrock AgentCore', 'AWS', 'Terraform', 'Pinecone', 'OpenSearch', 'Graph databases', 'FastAPI', 'CI/CD', 'Containers', 'Architecture decision records'],
   },
   {
-    org: 'National Research Council Canada', role: 'Program Technical Lead in AI; Lead Applied AI Scientist', when: '2024 to 2025', accent: 'mat',
+    id: 'case-nrc', org: 'National Research Council Canada', role: 'Program Technical Lead in AI; Lead Applied AI Scientist', when: '2024 to 2025', accent: 'mat',
     title: 'The Digital Fabric: AutoMatOOr, RE.Inform.ED and SokeGraph',
     body: [
       'I set the AI strategy for the Materials for Clean Fuels programme and architected the Digital Fabric, an ecosystem that connects autonomous AI systems to laboratory hardware across institutions.',
@@ -239,7 +239,7 @@ const CASES = [
     stack: ['LLMs', 'Lab hardware integration', 'Python', 'Clean fuels', 'Battery materials'],
   },
   {
-    org: 'Natural Resources Canada', role: 'AI Researcher, Bayesian ML', when: '2022 to 2024', accent: 'mat',
+    id: 'case-nrcan', org: 'Natural Resources Canada', role: 'AI Researcher, Bayesian ML', when: '2022 to 2024', accent: 'mat',
     title: 'Human-in-the-loop active learning for lithium',
     body: ['A Bayesian active learning workflow that folds expert feedback into the model, for mineral composition spaces too sparse to search by brute force. It showed a lithium process could tolerate impurities 20 times beyond current standards, and an active-learning redesign of a high-throughput refinement step is now in industrial use.'],
     results: [['+20% efficiency, now running in an industry partner&rsquo;s operations', 'mat'], ['Impurity tolerance 20 times beyond current standards', 'mat']],
@@ -248,7 +248,7 @@ const CASES = [
     stack: ['Python', 'Jupyter', 'Lithium carbonate', 'Battery materials', 'Mineral processing', 'CO&#8322; capture'],
   },
   {
-    org: 'McMaster, CCEM, Canadian Light Source', role: 'PhD and MSc research', when: '2017 to 2022', accent: 'mat',
+    id: 'case-phd', org: 'McMaster, CCEM, Canadian Light Source', role: 'PhD and MSc research', when: '2017 to 2022', accent: 'mat',
     title: 'Deep learning for spectroscopy and imaging',
     body: ['EELSpecNet, a U-shaped convolutional network for pixel-wise deconvolution of electron energy-loss spectra. Super-resolution of diffraction-limited hyperspectral images at a synchrotron infrared beamline. A Bayesian MCMC tool that tracks peak evolution in in-situ X-ray diffraction in real time. And SPDFEM, a finite element calculator for 3D electromagnetic fields.'],
     results: [['EELSpecNet published in Scientific Reports', 'mat']],
@@ -294,21 +294,7 @@ ${LOOP}
     </div>
   </section>
 
-  <section aria-labelledby="focus-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="h2" id="focus-title">Where I work</h2>
-        <div class="body"><p>Three problems I keep returning to. All of them end with a model making decisions about real experiments.</p></div>
-      </div>
-      <div class="focus">
-        <article>${ICON_AGENT}<h3 class="h3">Agents for scientific discovery</h3><p>Orchestrator-and-specialist agents that read the literature, plan experiments and drive lab hardware through the design, make, test, learn loop.</p>${tags([['Agentic RAG', 'bio'], 'Self-driving labs', 'Knowledge graphs'])}</article>
-        <article>${ICON_SCI}<h3 class="h3">Machine learning for the physical sciences</h3><p>Bayesian optimisation and active learning where data is scarce and every experiment costs money, plus deep learning for spectroscopy and scientific imaging.</p>${tags([['Active learning', 'mat'], 'Bayesian ML', 'Computer vision'])}</article>
-        <article>${ICON_PROD}<h3 class="h3">Production AI for life sciences</h3><p>The cloud infrastructure, evaluation and observability that let an autonomous system be trusted inside regulated R&amp;D.</p>${tags(['Amazon Bedrock', 'AWS and Terraform', 'LLM observability', 'GxP and non-GxP'])}</article>
-      </div>
-    </div>
-  </section>
-
-${discoverySection()}
+${capabilitiesSection(tags)}
 
   <section id="work" aria-labelledby="work-title">
     <div class="wrap">
