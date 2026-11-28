@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { discoverySection } from './figures.mjs';
 const R = process.argv[2] || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://shmouses.github.io';
 const LI = 'https://www.linkedin.com/in/shayan-mousavi-ai';
@@ -306,6 +307,8 @@ ${LOOP}
       </div>
     </div>
   </section>
+
+${discoverySection()}
 
   <section id="work" aria-labelledby="work-title">
     <div class="wrap">

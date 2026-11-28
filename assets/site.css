@@ -319,6 +319,73 @@ a.repo.featured:hover .repo-name { color: #8fd8bd; }
 .readout .lo dd { color: #b2421b; }
 @media (max-width: 560px) { .readout { grid-template-columns: 1fr; } }
 
+/* ---------- Discovery figures (molecules, crystals, models) ---------- */
+:root { --el-C: #24302b; --el-O: #d0473f; --el-Li: #c27c0e; --el-F: #0a7656; }
+.lane + .lane { margin-top: 36px; }
+.lane-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-family: var(--sans); font-size: 16px; font-weight: 600; }
+.lane-dot { width: 10px; height: 10px; border-radius: 3px; }
+.lane-dot.bio { background: var(--bio); }
+.lane-dot.mat { background: var(--mat); }
+.lane-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.sci-card { position: relative; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 16px 16px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
+.sci-card + .sci-card::before { content: ""; position: absolute; left: -12px; top: 50%; width: 10px; height: 10px; border-top: 1.5px solid var(--rule-strong); border-right: 1.5px solid var(--rule-strong); transform: translate(-1px, -50%) rotate(45deg); }
+.sci-card figcaption b { display: block; font-size: 15px; font-weight: 600; }
+.sci-card figcaption span { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.sci-card svg { width: 100%; height: auto; margin-top: 4px; }
+.sci-note { margin: auto 0 0; padding-top: 8px; border-top: 1px dashed var(--rule); color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.sci-note.eq { font-family: var(--serif); font-size: 14px; font-style: italic; color: var(--ink-2); }
+.sci-note .key { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 3px 0 0; vertical-align: -1px; }
+.key.el-C { background: var(--el-C); }
+.key.el-O { background: var(--el-O); }
+.smiles { display: block; margin-top: auto; padding: 8px 10px; border-radius: 8px; background: var(--sunk); font-family: var(--mono); font-size: 12.5px; letter-spacing: .02em; color: var(--ink-2); overflow-wrap: anywhere; }
+.smiles .tk-c { color: var(--el-C); font-weight: 600; }
+.smiles .tk-o { color: var(--el-O); font-weight: 600; }
+
+.sci-card .bond { stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
+.sci-card .lbl-bg { fill: var(--surface); }
+.sci-card .atom-o { fill: var(--el-O); font: 600 13px var(--sans); }
+.sci-card .edge { stroke: var(--rule-strong); stroke-width: 2; stroke-linecap: round; }
+.sci-card .edge-2 { stroke-width: 3.5; }
+.sci-card .edge.pbc { stroke-dasharray: 3 3; stroke-width: 1.5; }
+.sci-card .edge.hot { stroke: var(--ink); }
+.sci-card .dim { opacity: .35; }
+.sci-card .node { stroke: var(--surface); stroke-width: 2; }
+.sci-card .node.target { stroke: var(--bio); stroke-width: 3; }
+.sci-card .el-C { fill: var(--el-C); }
+.sci-card .el-O { fill: var(--el-O); }
+.sci-card .el-Li { fill: var(--el-Li); }
+.sci-card .el-F { fill: var(--el-F); }
+.sci-card .ion { stroke: var(--surface); stroke-width: 1.5; }
+.sci-card .cell { fill: rgba(39, 71, 201, .06); stroke: var(--mat); stroke-width: 1.3; stroke-dasharray: 4 3; }
+.sci-card .cutoff { fill: rgba(10, 118, 86, .06); stroke: var(--bio); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.sci-card .msg { fill: none; stroke: var(--bio); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 18 100; stroke-dashoffset: 18; animation: msg 1.8s var(--ease) infinite; }
+@keyframes msg { 0% { stroke-dashoffset: 18; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -82; opacity: 0; } }
+.sci-card .hvec { fill: var(--bio); }
+.sci-card .hstate text { fill: var(--bio-ink); font: italic 600 11px var(--serif); }
+.sci-card .legend-el text { fill: var(--muted); font: 500 11px var(--sans); }
+.sci-card .axis { stroke: var(--rule-strong); stroke-width: 1; }
+.sci-card .ax-t { fill: var(--faint); font: 500 10.5px var(--sans); }
+.sci-card .next-t { fill: var(--bio-ink); font-weight: 600; }
+.sci-card .rk-name { fill: var(--ink-2); font: 500 11px var(--sans); }
+.sci-card .rk-name.pick { fill: var(--bio-ink); font-weight: 700; }
+.sci-card .rk-bar { fill: var(--rule); }
+.sci-card .rk-bar.pick { fill: var(--bio); }
+.sci-card .rk-err { stroke: var(--ink); stroke-width: 1.2; }
+.sci-card .gp-band { fill: rgba(39, 71, 201, .14); }
+.sci-card .gp-mean { fill: none; stroke: var(--mat); stroke-width: 2; }
+.sci-card .gp-obs { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+.sci-card .gp-ei { fill: rgba(10, 118, 86, .18); stroke: var(--bio); stroke-width: 1.5; }
+.sci-card .gp-next { stroke: var(--bio); stroke-width: 1.3; stroke-dasharray: 3 3; }
+.sci-card .gp-next-dot { fill: var(--bio); }
+@media (max-width: 1080px) {
+  .lane-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sci-card:nth-child(3)::before { display: none; }
+}
+@media (max-width: 560px) {
+  .lane-grid { grid-template-columns: 1fr; }
+  .sci-card + .sci-card::before { display: none; }
+}
+
 /* ---------- Motion ---------- */
 
 [data-enter] > * { animation: enter .8s var(--ease) both; }
