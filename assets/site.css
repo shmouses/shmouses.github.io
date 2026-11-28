@@ -370,6 +370,11 @@ main > section.band-dark + section { border-top: 0; }
 .pubs span { display: block; margin-top: 4px; color: var(--faint); font-size: 14px; }
 .pubs a { color: var(--ink); }
 .pubs a:hover b { color: var(--bio-ink); }
+.pubs em { font-style: normal; color: var(--ink-2); }
+.pubs .first { margin-left: 10px; padding: 1px 8px; border-radius: 999px; background: var(--bio-soft); color: var(--bio-ink); font-style: normal; font-size: 12px; font-weight: 600; }
+.pubs-h { margin: clamp(48px, 6vw, 72px) 0 0; }
+.group .pubs { border-top: 0; }
+.group .pubs li:first-child { padding-top: 0; }
 .timeline { margin: 0; padding: 0 0 0 26px; list-style: none; position: relative; }
 .timeline::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1.5px; background: linear-gradient(var(--bio), var(--rule-strong) 30%); }
 .timeline li { position: relative; padding: 0 0 22px; }

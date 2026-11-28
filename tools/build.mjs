@@ -87,7 +87,7 @@ const repo = ({ name, kind, desc, t = [], featured = false }) => `
 
 const REPOS = {
   scrumscribe: { name: 'scrumscribe', kind: 'Claude Code harness', desc: 'A human-in-the-loop harness that turns Product Owner conversations into scoped, testable Jira tickets. Skills, tool permissions and an approval gate: nothing is written until a person signs off.', t: [['Claude Code', 'bio'], 'Agent skills', 'Human in the loop', 'Python'] },
-  EELSpecNet: { name: 'EELSpecNet', kind: 'Research code, Scientific Reports', desc: 'Deep learning for electron energy-loss spectroscopy: alignment-invariant, pixel-wise deconvolution and hyperspectral reconstruction.', t: [['Spectroscopy', 'mat'], 'CNN', 'TensorFlow'] },
+  EELSpecNet: { name: 'EELSpecNet', kind: 'Research code', desc: 'Deep learning for electron energy-loss spectroscopy: alignment-invariant, pixel-wise deconvolution and hyperspectral reconstruction.', t: [['Spectroscopy', 'mat'], 'CNN', 'TensorFlow'] },
   AutoMatOOr: { name: 'AutoMatOOr', kind: 'Self-driving lab orchestrator', desc: 'Automated Materials Optimization Orchestrator: an agentic loop that designs, runs and analyses experiments on lab hardware.', t: [['Materials', 'mat'], 'Agents', 'Lab automation'] },
   HITL: { name: 'HITL_Adaptive_Active_Learning_Lithium', kind: 'Research code', desc: 'Human-AI adaptive active learning for continuous lithium carbonate crystallization, with impurity tolerance far beyond current standards.', t: [['Active learning', 'mat'], 'Bayesian ML'] },
   HTE: { name: 'AI-enabled-HTE-Li-Production', kind: 'Research code', desc: 'Active learning over high-throughput experiments for battery-grade lithium carbonate production with integrated CO&#8322; capture.', t: [['Active learning', 'mat'], 'High-throughput'] },
@@ -99,13 +99,43 @@ const REPOS = {
   accel: { name: 'AccelerateConference2025Trends', kind: 'Field notes', desc: 'The same analysis for the Accelerate 2025 self-driving-labs conference.', t: ['Self-driving labs'] },
 };
 
+/* Publications, from Google Scholar (sorted by date). Preprints and conference abstracts that
+   duplicate a journal paper are left out. first: first author. group: about-page section. */
+const SCHOLAR = 'https://scholar.google.com/citations?hl=en&user=d7HOq3YAAAAJ&view_op=list_works&sortby=pubdate';
+const PAPERS = [
+  { t: 'Switching speed limits in electrically driven VO&#8322; structural Mott&ndash;Peierls transition', v: 'Nature Communications', y: 2026, u: 'https://www.nature.com/articles/s41467-026-69904-0', g: 'micro', home: true },
+  { t: 'Human-AI synergy in adaptive active learning for continuous lithium carbonate crystallization optimization', v: 'Digital Discovery', y: 2025, u: 'https://pubs.rsc.org/dd/article-abstract/4/11/3078/889135', first: true, g: 'ai', home: true },
+  { t: 'Semantically-linked ontological knowledge extraction graph (SokeGraph) for domain-specific knowledge discovery in scientific literature', v: 'ChemRxiv preprint', y: 2025, u: 'https://chemrxiv.org/doi/abs/10.26434/chemrxiv-2025-4pk4w', g: 'ai', home: true },
+  { t: 'Accelerating green hydrogen research: an AI-driven framework for knowledge discovery and benchmarking in PEM water electrolysis', v: 'ECS Meeting Abstracts', y: 2025, u: 'https://iopscience.iop.org/article/10.1149/MA2025-01381848mtgabs/meta', g: 'ai' },
+  { t: 'Artificial intelligence-enabled optimization of battery-grade lithium carbonate production', v: 'Digital Discovery', y: 2024, u: 'https://pubs.rsc.org/dd/article-abstract/3/11/2320/846099', first: true, g: 'ai', home: true },
+  { t: 'Harnessing artificial intelligence and computational methods for advanced spectroscopy analysis: tackling spectral complexity', v: 'PhD thesis, McMaster University', y: 2024, u: SCHOLAR, first: true, g: 'spec' },
+  { t: 'Imaging photon-induced near-field distributions of a plasmonic, self-assembled vesicle by a laser-integrated electron microscope', v: 'Nano Letters', y: 2023, u: 'https://pubs.acs.org/doi/abs/10.1021/acs.nanolett.2c05096', g: 'micro', home: true },
+  { t: 'Alignment-invariant signal reality reconstruction in hyperspectral imaging using a deep convolutional neural network architecture', v: 'Scientific Reports', y: 2022, u: 'https://www.nature.com/articles/s41598-022-22264-3', first: true, g: 'spec', home: true },
+  { t: 'Advances in ultrahigh-energy resolution EELS: phonons, infrared plasmons and strongly coupled modes', v: 'Microscopy', y: 2022, u: 'https://academic.oup.com/jmicro/article-abstract/71/Supplement_1/i174/6530480', g: 'micro' },
+  { t: 'Hot hole direct photoelectrochemistry of Au NPs: interband versus intraband hot carriers', v: 'Electrochimica Acta', y: 2022, u: 'https://www.sciencedirect.com/science/article/pii/S0013468621020296', g: 'micro' },
+  { t: 'Self-constructed multiple plasmonic hotspots on an individual fractal to amplify broadband hot electron generation', v: 'ACS Nano', y: 2021, u: 'https://pubs.acs.org/doi/abs/10.1021/acsnano.1c03218', g: 'micro' },
+  { t: 'EELSpecNet: deep convolutional neural network solution for electron energy loss spectroscopy deconvolution', v: 'Microscopy and Microanalysis', y: 2021, u: 'https://search.proquest.com/openview/f1c4f762c5c7cfc5e0759e1f9f5893a9/1?pq-origsite=gscholar&cbl=33692', first: true, g: 'spec' },
+  { t: 'Electron energy-loss spectroscopy of surface plasmon activity in wrinkled gold structures', v: 'The Journal of Chemical Physics', y: 2020, u: 'https://pubs.aip.org/aip/jcp/article/153/22/224703/973999', first: true, g: 'micro' },
+];
+const pubItem = (p) => `
+            <li><a href="${p.u}"><b>${p.t}</b></a><span><em>${p.v}</em>, ${p.y}${p.first ? '<i class="first">First author</i>' : ''}</span></li>`;
 const PUBS = `
-          <ul class="pubs">
-            <li><a href="${GH}/EELSpecNet"><b>EELSpecNet: deep convolutional neural network solution for electron energy loss spectroscopy deconvolution</b></a><span>Scientific Reports</span></li>
-            <li><b>Alignment-invariant signal reality reconstruction in hyperspectral imaging using a deep convolutional neural network architecture</b></li>
-            <li><b>Artificial intelligence-enabled optimization of battery-grade lithium carbonate production</b></li>
-            <li><b>Electron energy-loss spectroscopy of surface plasmon activity in wrinkled gold structures</b></li>
-          </ul>`;
+          <ul class="pubs">${PAPERS.filter((p) => p.home).map(pubItem).join('')}
+          </ul>
+          <p class="more"><a class="link" href="${SCHOLAR}">All publications on Google Scholar</a></p>`;
+const PUB_GROUPS = [
+  ['ai', 'AI for accelerated discovery', 'Active learning, knowledge graphs and literature mining for materials and energy.'],
+  ['spec', 'AI for spectroscopy and imaging', 'Deep learning that separates real signal from measurement artefacts.'],
+  ['micro', 'Electron microscopy and nanoscience', 'Plasmonics, phase transitions and hot carriers, mostly with microscopy collaborators.'],
+];
+const PUBS_ALL = PUB_GROUPS.map(([g, title, desc]) => `
+    <section class="group" aria-labelledby="pubs-${g}">
+      <div class="group-head">
+        <div><h2 class="h3" id="pubs-${g}">${title}</h2><p>${desc}</p></div>
+        <ul class="pubs">${PAPERS.filter((p) => p.g === g).map(pubItem).join('')}
+        </ul>
+      </div>
+    </section>`).join('');
 
 const TIMELINE = `
           <ul class="timeline">
@@ -231,7 +261,7 @@ const CASES = [
       'Inside it I was product owner and lead developer for two systems. AutoMatOOr is an agentic orchestrator that runs the design, make, test, analyze loop end to end. RE.Inform.ED is an agentic RAG system that reads scientific literature and returns structured knowledge, removing the human bottleneck in evidence review. I co-developed SokeGraph, which uses language models to build domain knowledge graphs so researchers can query by concept instead of keyword, and built Bayesian ML, active learning and NSGA-II workflows for battery material processes.',
     ],
     results: [['AI technical vision for a ~$60M national programme', 'mat'], ['SokeGraph: Best Invention of the Year, Clean Energy Innovation Excellence Awards 2025', 'bio']],
-    links: [[`${GH}/AutoMatOOr`, 'AutoMatOOr on GitHub']],
+    links: [[`${GH}/AutoMatOOr`, 'AutoMatOOr on GitHub'], ['https://chemrxiv.org/doi/abs/10.26434/chemrxiv-2025-4pk4w', 'SokeGraph preprint']],
     methods: ['Self-driving labs', 'Agentic orchestration', 'Design, make, test, analyze', 'Agentic RAG', 'Knowledge graphs', 'Information extraction', 'Federated AI', 'Bayesian ML', 'Active learning', 'NSGA-II'],
     stack: ['LLMs', 'Lab hardware integration', 'Python', 'Clean fuels', 'Battery materials'],
   },
@@ -239,7 +269,7 @@ const CASES = [
     id: 'case-nrcan', org: 'Natural Resources Canada', role: 'AI Researcher, Bayesian ML', when: '2022 to 2024', accent: 'mat',
     title: 'Human-in-the-loop active learning for lithium',
     body: ['A Bayesian active learning workflow that folds expert feedback into the model, for mineral composition spaces too sparse to search by brute force. It showed a lithium process could tolerate impurities 20 times beyond current standards, and an active-learning redesign of a high-throughput refinement step is now in industrial use.'],
-    results: [['+20% efficiency, now running in an industry partner&rsquo;s operations', 'mat'], ['Impurity tolerance 20 times beyond current standards', 'mat']],
+    results: [['+20% efficiency, now running in an industry partner&rsquo;s operations', 'mat'], ['Impurity tolerance 20 times beyond current standards', 'mat'], ['Two first-author papers in Digital Discovery, 2024 and 2025', 'mat']],
     links: [[`${GH}/HITL_Adaptive_Active_Learning_Lithium`, 'Active learning code'], [`${GH}/AI-enabled-HTE-Li-Production`, 'High-throughput code']],
     methods: ['Bayesian active learning', 'Bayesian optimisation', 'Human in the loop', 'High-throughput experimentation', 'Process optimisation'],
     stack: ['Python', 'Jupyter', 'Lithium carbonate', 'Battery materials', 'Mineral processing', 'CO&#8322; capture'],
@@ -248,7 +278,7 @@ const CASES = [
     id: 'case-phd', org: 'McMaster, CCEM, Canadian Light Source', role: 'PhD and MSc research', when: '2017 to 2022', accent: 'mat',
     title: 'Deep learning for spectroscopy and imaging',
     body: ['EELSpecNet, a U-shaped convolutional network for pixel-wise deconvolution of electron energy-loss spectra. Super-resolution of diffraction-limited hyperspectral images at a synchrotron infrared beamline. A Bayesian MCMC tool that tracks peak evolution in in-situ X-ray diffraction in real time. And SPDFEM, a finite element calculator for 3D electromagnetic fields.'],
-    results: [['EELSpecNet published in Scientific Reports', 'mat']],
+    results: [['First-author papers in Scientific Reports and Microscopy and Microanalysis', 'mat']],
     links: [[`${GH}/EELSpecNet`, 'EELSpecNet on GitHub'], [`${GH}/SPDFEM`, 'SPDFEM on GitHub']],
     methods: ['Computer vision', 'Deep learning', 'U-shaped CNN', 'Spectral deconvolution', 'Super-resolution', 'Hyperspectral imaging', 'Bayesian MCMC', 'Probabilistic ML', 'Finite element method'],
     stack: ['TensorFlow', 'Python', 'Quasar', 'Electron microscopy', 'EELS', 'Synchrotron infrared', 'In-situ XRD'],
@@ -258,7 +288,7 @@ const CASES = [
 
 const personLd = `
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Shayan Mousavi","honorificSuffix":"PhD","url":"${SITE}/","jobTitle":"Senior AI Engineer","worksFor":{"@type":"Organization","name":"Sanofi"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"McMaster University"},{"@type":"CollegeOrUniversity","name":"Sharif University of Technology"}],"knowsAbout":["AI for scientific discovery","Agentic AI","Active learning","Bayesian optimisation","Drug discovery","Materials discovery","Self-driving laboratories"],"address":{"@type":"PostalAddress","addressLocality":"Toronto","addressCountry":"CA"},"sameAs":["${GH}","${LI}","${X}"]}
+{"@context":"https://schema.org","@type":"Person","name":"Shayan Mousavi","honorificSuffix":"PhD","url":"${SITE}/","jobTitle":"Senior AI Engineer","worksFor":{"@type":"Organization","name":"Sanofi"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"McMaster University"},{"@type":"CollegeOrUniversity","name":"Sharif University of Technology"}],"knowsAbout":["AI for scientific discovery","Agentic AI","Active learning","Bayesian optimisation","Drug discovery","Materials discovery","Self-driving laboratories"],"address":{"@type":"PostalAddress","addressLocality":"Toronto","addressCountry":"CA"},"sameAs":["${GH}","${LI}","${X}","https://scholar.google.com/citations?user=d7HOq3YAAAAJ"]}
 </script>`;
 
 fs.writeFileSync(`${R}/index.html`, head({
@@ -379,7 +409,7 @@ ${capabilitiesSection(tags)}
         <div class="body"><p>Trained as a materials scientist, then spent nearly a decade teaching machines to read the instruments. The full story is on the <a class="link" href="/about/">about page</a>.</p></div>
       </div>
       <div class="split">
-        <div><h3 class="list-h">Publications</h3>${PUBS}
+        <div><h3 class="list-h">Selected publications</h3>${PUBS}
         </div>
         <div><h3 class="list-h">Career</h3>${TIMELINE}
         </div>
@@ -396,6 +426,7 @@ ${capabilitiesSection(tags)}
       <ul class="contact-list">
         <li><a href="${LI}">LinkedIn <span>shayan-mousavi-ai</span></a></li>
         <li><a href="${GH}">GitHub <span>shmouses</span></a></li>
+        <li><a href="${SCHOLAR}">Google Scholar <span>Publications</span></a></li>
         <li><a href="${X}">X <span>@ShayanMousavi9</span></a></li>
       </ul>
     </div>
@@ -625,13 +656,8 @@ fs.writeFileSync(`${R}/about/index.html`, head({
       </aside>
     </div>
 
-    <section class="group" aria-labelledby="pubs-title">
-      <div class="group-head">
-        <div><h2 class="h3" id="pubs-title">Publications</h2><p>Machine learning for spectroscopy, imaging and materials processing.</p></div>
-        <div>${PUBS}
-        </div>
-      </div>
-    </section>
+    <h2 class="h2 pubs-h" id="publications">Publications</h2>
+    <p class="note">Newest first. The full record, with citations, is on <a class="link" href="${SCHOLAR}">Google Scholar</a>.</p>${PUBS_ALL}
   </div>
 </main>
 ` + foot);
