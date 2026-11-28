@@ -134,3 +134,93 @@
     });
   });
 })();
+
+/* Grounded RAG demo: replays a precomputed run stage by stage, lights the matching part of the
+   architecture, and builds an answer whose every sentence links to its supporting passage. */
+(function () {
+  "use strict";
+  var root = document.querySelector("[data-rag]");
+  var dataEl = document.getElementById("rag-data");
+  if (!root || !dataEl) return;
+  var DATA = JSON.parse(dataEl.textContent);
+  var arch = document.querySelector(".rag-arch");
+  var trace = root.querySelector("[data-trace]");
+  var answer = root.querySelector("[data-answer]");
+  var buttons = root.querySelectorAll("[data-run]");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var timers = [];
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+  var srcChip = function (id) { return '<span class="rag-src">' + id + "</span>"; };
+
+  function light(stage) {
+    if (!arch) return;
+    Array.prototype.forEach.call(arch.querySelectorAll("[data-stage]"), function (n) {
+      n.classList.toggle("is-active", stage && n.getAttribute("data-stage") === stage);
+    });
+  }
+
+  function steps(run) {
+    var supported = run.claims.filter(function (c) { return c.src; });
+    var kept = run.evidence.length;
+    return [
+      { stage: "plan", label: "Plan", html: "Planner split the question into " + run.plan.length + " sub-queries<ul>" + run.plan.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" },
+      { stage: "retrieve", label: "Retrieve", html: "Keyword " + run.kw.map(srcChip).join(" ") + " &nbsp; Vector " + run.vec.map(srcChip).join(" ") + "<br>Knowledge graph " + run.kg.map(function (k) { return '<span class="rag-ent">' + esc(k) + "</span>"; }).join(" ") },
+      { stage: "rerank", label: "Rerank", html: "Kept " + kept + " passage" + (kept > 1 ? "s" : "") + " from " + run.evidence.filter(function (v, i, a) { return a.indexOf(v) === i; }).map(srcChip).join(" ") },
+      { stage: "draft", label: "Draft", html: run.abstain ? "Answer agent drafted the supported facts and flagged one it could not cite" : "Answer agent drafted " + run.claims.length + " claims, each with a citation" },
+      { stage: "verify", label: "Verify", html: "<ul class=\"rag-claims\">" + run.claims.map(function (c) {
+        return c.src ? '<li class="ok"><span class="rag-mark">&#10003;</span>' + esc(c.text) + " " + srcChip(c.src) + "</li>" : '<li class="no"><span class="rag-mark">&#10005;</span>' + esc(c.text) + " <em>no source states this</em></li>";
+      }).join("") + "</ul>" },
+      { stage: run.abstain ? "loop" : "answer", label: run.abstain ? "Abstain" : "Answer", html: run.abstain ? "Re-retrieval found no supporting passage, so the system declines instead of guessing" : "All " + supported.length + " claims supported. Trace saved for review." },
+    ];
+  }
+
+  function renderAnswer(run) {
+    var ok = run.claims.filter(function (c) { return c.src; });
+    var html = "";
+    if (run.abstain) {
+      html += '<p class="rag-abstain"><b>The sources do not report a purity figure for this process.</b> What they do support:</p>';
+    }
+    html += "<p class=\"rag-text\">" + ok.map(function (c, i) {
+      return esc(c.text) + ' <a class="rag-cite" href="#rag-ev-' + (i + 1) + '" data-ev="' + (i + 1) + '">[' + (i + 1) + "]</a>";
+    }).join(" ") + "</p>";
+    html += '<ol class="rag-evidence">' + ok.map(function (c, i) {
+      var s = DATA.sources[c.src];
+      return '<li id="rag-ev-' + (i + 1) + '"><span class="rag-ev-n">[' + (i + 1) + "]</span><div>" + (s.lic === "paraphrased" ? '<p class="rag-para"><span>Paraphrased</span> ' + esc(c.quote) + "</p>" : "<q>" + esc(c.quote) + "</q>") + '<a href="' + s.url + '">' + esc(s.title) + "</a><span class=\"rag-ev-meta\">" + esc(s.venue) + ", " + esc(s.lic) + "</span></div></li>";
+    }).join("") + "</ol>";
+    html += '<p class="rag-score">' + (run.abstain ? "1 claim supported, 1 unsupported and withheld" : ok.length + " of " + ok.length + " claims grounded in the sources") + "</p>";
+    answer.innerHTML = html;
+    answer.hidden = false;
+  }
+
+  function play(id) {
+    timers.forEach(clearTimeout); timers = [];
+    var run = DATA.runs.filter(function (r) { return r.id === id; })[0];
+    Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-run") === id)); });
+    trace.innerHTML = ""; answer.hidden = true; answer.innerHTML = "";
+    var list = steps(run);
+    var gap = reduce ? 0 : 750;
+    list.forEach(function (st, i) {
+      timers.push(setTimeout(function () {
+        light(st.stage);
+        var li = document.createElement("li");
+        li.className = "rag-step" + (st.stage === "loop" ? " warn" : "");
+        li.innerHTML = '<span class="rag-step-h">' + st.label + '</span><div class="rag-step-b">' + st.html + "</div>";
+        trace.appendChild(li);
+        if (i === list.length - 1) { renderAnswer(run); timers.push(setTimeout(function () { light(null); }, reduce ? 0 : 2400)); }
+      }, gap * i));
+    });
+  }
+
+  Array.prototype.forEach.call(buttons, function (b) { b.addEventListener("click", function () { play(b.getAttribute("data-run")); }); });
+  root.addEventListener("mouseover", function (e) {
+    var c = e.target.closest && e.target.closest("[data-ev]");
+    Array.prototype.forEach.call(root.querySelectorAll(".rag-evidence li"), function (li) { li.classList.toggle("is-hot", !!c && li.id === "rag-ev-" + c.getAttribute("data-ev")); });
+  });
+
+  var started = false;
+  var start = function () { if (!started) { started = true; play(DATA.runs[0].id); } };
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); start(); } }, { threshold: 0.3 });
+    io.observe(root);
+  } else start();
+})();

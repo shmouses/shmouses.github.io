@@ -278,7 +278,7 @@ const CASES = [
     id: 'case-phd', org: 'McMaster, CCEM, Canadian Light Source', role: 'PhD and MSc research', when: '2017 to 2022', accent: 'mat',
     title: 'Deep learning for spectroscopy and imaging',
     body: ['EELSpecNet, a U-shaped convolutional network for pixel-wise deconvolution of electron energy-loss spectra. Super-resolution of diffraction-limited hyperspectral images at a synchrotron infrared beamline. A Bayesian MCMC tool that tracks peak evolution in in-situ X-ray diffraction in real time. And SPDFEM, a finite element calculator for 3D electromagnetic fields.'],
-    results: [['First-author papers in Scientific Reports and Microscopy and Microanalysis', 'mat']],
+    results: [['EELSpecNet: introduced in Microscopy and Microanalysis (2021), evaluated in Scientific Reports (2022)', 'mat']],
     links: [[`${GH}/EELSpecNet`, 'EELSpecNet on GitHub'], [`${GH}/SPDFEM`, 'SPDFEM on GitHub']],
     methods: ['Computer vision', 'Deep learning', 'U-shaped CNN', 'Spectral deconvolution', 'Super-resolution', 'Hyperspectral imaging', 'Bayesian MCMC', 'Probabilistic ML', 'Finite element method'],
     stack: ['TensorFlow', 'Python', 'Quasar', 'Electron microscopy', 'EELS', 'Synchrotron infrared', 'In-situ XRD'],

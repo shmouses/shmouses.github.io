@@ -1,3 +1,4 @@
+import { ragArchFig, ragDemo } from './rag.mjs';
 /* Capability figures for the home page "What I build" section, generated as static SVG.
    Each figure depicts a kind of system from the case studies, not a textbook example.
    The molecule graph is aspirin's real heavy-atom graph; the crystal graph is a rock-salt
@@ -156,9 +157,22 @@ export function capabilitiesSection(tags) {
     <div class="wrap">
       <div class="sec-head">
         <h2 class="h2" id="build-title">What I build</h2>
-        <div class="body"><p>Four kinds of system, from the model that scores a molecule to the platform that keeps it running. Each tile links to the work where I built it.</p></div>
+        <div class="body"><p>Five kinds of system, from grounded answers over the literature to the platform that keeps them running. Each tile links to the work where I built it, and the first one runs.</p></div>
       </div>
-      <div class="bento">${CAPS.map((c) => `
+      <div class="bento">
+        <article class="tile t-rag" data-spot>
+          <div class="tile-head">
+            <span class="tile-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10M4 9h7M4 13h5"/><circle cx="16.5" cy="14.5" r="4"/><path d="M19.5 17.5L22 20"/><path d="M14.8 14.6l1.2 1.2 2.3-2.4"/></svg></span>
+            <ul class="tile-where" aria-label="Built at"><li><a href="#case-sanofi">Sanofi</a></li><li><a href="#case-nrc">NRC</a></li></ul>
+          </div>
+          <div class="tile-text rag-text-head">
+            <h3>Grounded agentic RAG for scientific products</h3>
+            <p>A planner agent routes each question across hybrid search, a knowledge graph and structured experiment data. Every claim in the answer must cite a passage, a grounding check verifies it claim by claim, and when evidence is missing the system retrieves again or declines. This is the pattern behind RE.Inform.ED and the platform at Sanofi.</p>
+          </div>
+          <figure class="tile-fig rag-fig">${ragArchFig()}</figure>
+          ${ragDemo(tags)}
+          <div class="tile-foot">${tags([['Agentic RAG', 'bio'], 'Hybrid retrieval', 'Knowledge graphs', 'Claim-level grounding', 'Abstention', 'Human in the loop'])}</div>
+        </article>${CAPS.map((c) => `
         <article class="tile ${c.cls}" data-spot>
           <div class="tile-head">
             <span class="tile-ic${c.mat ? ' mat' : ''}">${IC[c.ic]}</span>
