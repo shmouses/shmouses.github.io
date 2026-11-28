@@ -170,25 +170,25 @@ const LOOP = `
             <path class="arc" d="M148.2 371.1A160 160 0 0 1 108.9 331.8"/>
             <path class="arc" d="M108.9 148.2A160 160 0 0 1 148.2 108.9"/>
 
-            <g class="st" transform="translate(240 80)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
+            <g class="st" data-step="0" transform="translate(240 80)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
               <g class="ic bio" transform="translate(-66 -12)"><path d="M12 1l9.5 5.5v11L12 23l-9.5-5.5v-11z"/><path d="M12 6.5l4.8 2.8v5.5L12 17.5l-4.8-2.7V9.3z"/></g>
               <text x="-34" y="-3">Design</text><text class="s" x="-34" y="14">drugs, materials</text></g>
-            <g class="st" transform="translate(400 240)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
+            <g class="st" data-step="1" transform="translate(400 240)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
               <g class="ic mat" transform="translate(-66 -12)"><path d="M8.5 2h7M9.5 2v7L3.5 20a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3l-6-11V2"/><path d="M6 15h12"/></g>
               <text x="-34" y="-3">Make</text><text class="s" x="-34" y="14">robots, synthesis</text></g>
-            <g class="st" transform="translate(240 400)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
+            <g class="st" data-step="2" transform="translate(240 400)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
               <g class="ic mat" transform="translate(-66 -12)"><path d="M2 22h20M4 22V12M9.3 22V5M14.6 22v-8M20 22V9"/></g>
               <text x="-34" y="-3">Test</text><text class="s" x="-34" y="14">assays, spectra</text></g>
-            <g class="st" transform="translate(80 240)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
+            <g class="st" data-step="3" transform="translate(80 240)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
               <g class="ic bio" transform="translate(-66 -12)"><circle cx="4" cy="5" r="2.4"/><circle cx="4" cy="19" r="2.4"/><circle cx="20" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M6.2 6.2l3.6 4.4M6.2 17.8l3.6-4.4M14.4 12h3.2"/></g>
               <text x="-34" y="-3">Learn</text><text class="s" x="-34" y="14">Bayesian models</text></g>
 
             <circle class="hub" cx="240" cy="232" r="60"/>
             <text class="hub-t" x="240" y="226" text-anchor="middle">AI agent</text>
-            <text class="hub-s" x="240" y="244" text-anchor="middle">plans, calls tools,</text>
-            <text class="hub-s" x="240" y="259" text-anchor="middle">picks the next step</text>
+            <text class="hub-s" x="240" y="246" text-anchor="middle" data-agent-status>plans, calls tools,</text>
+            <text class="hub-s" x="240" y="261" text-anchor="middle" data-agent-status2>picks the next step</text>
             <path d="M240 292v12" stroke="#0a7656" stroke-width="1.6"/>
-            <rect class="human" x="178" y="304" width="124" height="26" rx="13"/>
+            <rect class="human" data-human x="178" y="304" width="124" height="26" rx="13"/>
             <text class="human-t" x="240" y="321" text-anchor="middle">Scientist approves</text>
           </svg>
           <figcaption id="loop-cap"><span><i style="background:#0a7656"></i>Drug discovery</span><span><i style="background:#2747c9"></i>Materials discovery</span></figcaption>
@@ -278,7 +278,7 @@ fs.writeFileSync(`${R}/index.html`, head({
           <img class="avatar" src="/assets/portrait-160.jpg" width="160" height="160" alt="Shayan Mousavi">
           <div><b>Shayan Mousavi, PhD</b><span>Senior AI Engineer and tech lead at Sanofi R&amp;D, Toronto</span></div>
         </div>
-        <h1 class="display" id="hero-title">AI that accelerates scientific discovery.</h1>
+        <h1 class="display" id="hero-title">Agentic AI for accelerated scientific discovery.</h1>
         <p class="lead">I build AI agents and machine learning systems for drug and materials discovery, and I make them hold up outside the notebook. A PhD in applied AI for materials science, then autonomous labs at the National Research Council, now agentic platforms in pharma R&amp;D.</p>
         <div class="actions">
           <a class="btn btn-primary" href="#work">See selected work</a>
@@ -286,7 +286,8 @@ fs.writeFileSync(`${R}/index.html`, head({
         </div>
         <ul class="hero-proof">
           <li><b>Best Invention 2025</b>, Clean Energy Innovation Awards</li>
-          <li><b>4 papers</b> on AI for spectroscopy and materials</li>
+          <li><b>+20% efficiency</b>, lithium refining now in industry</li>
+          <li><b>~$60M programme</b>, AI technical vision at the NRC</li>
           <li><b>In production</b> at Sanofi, GxP and non-GxP</li>
         </ul>
       </div>
@@ -307,21 +308,42 @@ ${capabilitiesSection(tags)}
     </div>
   </section>
 
-  <section id="harnesses" aria-labelledby="harness-title">
+  <section id="harnesses" class="band-dark" aria-labelledby="harness-title">
     <div class="wrap">
       <div class="sec-head">
         <h2 class="h2" id="harness-title">Harnesses and loop engineering</h2>
         <div class="body"><p>At Sanofi I build cross-product harnesses that put agents to work across the whole lifecycle of life sciences tools, from the backlog to production, where there is little room for mistakes. Each one is written once and reused across products and teams. The ones I can share are open source.</p></div>
       </div>
-      ${LIFECYCLE}
-      <div class="repos">${repo({ ...REPOS.scrumscribe, featured: true })}
-          <a class="repo dash-card" href="/harnesses/">
-            <span class="repo-kind">Dashboard</span>
-            <span class="repo-name">Harness dashboard</span>
-            <p>Every harness mapped to its lifecycle stage, open source and internal, with how I build the loop and the rules I keep when mistakes are expensive.</p>
-            <span class="link">Open the dashboard</span>
-          </a>
+      <div class="agent-demo">
+        <div class="term" data-term aria-label="A ScrumScribe session in Claude Code">
+          <div class="term-bar"><i></i><i></i><i></i><span>Claude Code: scrumscribe</span></div>
+          <div class="term-body">
+            <p class="t-cmd" data-line><span class="t-prompt">&gt;</span> /scrumscribe:po Finance wants to export invoices without asking engineering</p>
+            <p data-line><span class="t-ok">&#10003;</span> <b>Discover</b> read Jira, Confluence and the repo, every fact source-linked <span class="t-file">context.md</span></p>
+            <p data-line><span class="t-ok">&#10003;</span> <b>Gap check</b> question bank marked Known, Inferred or Missing <span class="t-file">gaps.md</span></p>
+            <p data-line><span class="t-ok">&#10003;</span> <b>Ask</b> at most five questions per round, multiple choice <span class="t-file">answers.md</span></p>
+            <p data-line><span class="t-ok">&#10003;</span> <b>Draft</b> lean stories, test and eval tickets, red-team review <span class="t-file">draft/</span></p>
+            <p data-line><span class="t-ok">&#10003;</span> <b>Approval 1</b> Product Owner approved the package</p>
+            <p data-line><span class="t-wait">&#9679;</span> <b>Approval 2</b> waiting for the Scrum Master</p>
+            <p class="t-hook" data-line><span class="t-gate">hook</span> creating a Jira issue changes data. Ask a human first. <span class="t-cursor" aria-hidden="true"></span></p>
+          </div>
+        </div>
+        <div class="agent-facts">
+          <span class="repo-kind">Open source: ScrumScribe</span>
+          <h3 class="agent-h">A Product Owner talks. The harness writes the backlog, with approvals.</h3>
+          <ul>
+            <li>Six read-only helper agents draft; only the orchestrator can write.</li>
+            <li>Nothing is posted until two people approve it.</li>
+            <li>A hook asks a human before any tool that can change Jira or Confluence.</li>
+            <li>Built on open Agent Skills, so it runs in Claude Code, Cursor and Codex.</li>
+          </ul>
+          <div class="actions">
+            <a class="btn btn-light" href="${GH}/scrumscribe">View on GitHub</a>
+            <a class="btn btn-ghost-dark" href="/harnesses/">Open the harness dashboard</a>
+          </div>
+        </div>
       </div>
+      ${LIFECYCLE}
     </div>
   </section>
 

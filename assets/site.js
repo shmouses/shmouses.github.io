@@ -68,3 +68,56 @@
   });
   reset.addEventListener("click", function () { state.stage = null; state.status = "all"; apply(); });
 })();
+
+/* Live agent: the hero loop steps through design, make, test, learn, then asks the scientist.
+   The ScrumScribe terminal replays its session once when scrolled into view.
+   Both rest in their final state under reduced motion. */
+(function () {
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var steps = document.querySelectorAll(".loop [data-step]");
+  var s1 = document.querySelector("[data-agent-status]");
+  var s2 = document.querySelector("[data-agent-status2]");
+  var human = document.querySelector("[data-human]");
+  if (steps.length && s1 && s2 && !reduce) {
+    var lines = [
+      ["proposing candidates", "from the model"],
+      ["sending the batch", "to the robots"],
+      ["reading assays", "and spectra"],
+      ["updating the model", "with new data"],
+      ["asking the scientist", "to approve"]
+    ];
+    var i = 0;
+    var tick = function () {
+      Array.prototype.forEach.call(steps, function (g) { g.classList.toggle("is-active", Number(g.getAttribute("data-step")) === i); });
+      if (human) {
+        human.classList.toggle("is-active", i === 4);
+        if (human.nextElementSibling) human.nextElementSibling.classList.toggle("is-active", i === 4);
+      }
+      s1.textContent = lines[i][0];
+      s2.textContent = lines[i][1];
+      i = (i + 1) % lines.length;
+    };
+    var timer = null;
+    var start = function () { if (!timer) { tick(); timer = setInterval(tick, 1900); } };
+    var stop = function () { clearInterval(timer); timer = null; };
+    var fig = document.querySelector(".loop");
+    if ("IntersectionObserver" in window && fig) {
+      new IntersectionObserver(function (en) { en[0].isIntersecting ? start() : stop(); }, { threshold: 0.3 }).observe(fig);
+    } else start();
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); });
+  }
+
+  var term = document.querySelector("[data-term]");
+  if (term && !reduce && "IntersectionObserver" in window) {
+    term.setAttribute("data-ready", "");
+    var tl = term.querySelectorAll("[data-line]");
+    var io = new IntersectionObserver(function (en) {
+      if (!en[0].isIntersecting) return;
+      io.disconnect();
+      Array.prototype.forEach.call(tl, function (l, n) { setTimeout(function () { l.classList.add("is-on"); }, 250 + n * 520); });
+    }, { threshold: 0.35 });
+    io.observe(term);
+  }
+})();
