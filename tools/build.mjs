@@ -197,24 +197,66 @@ const ICON_AGENT = '<svg viewBox="0 0 44 44" fill="none" stroke="#0a7656" stroke
 const ICON_SCI = '<svg viewBox="0 0 44 44" fill="none" stroke="#2747c9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="10" fill="#e5e9fa" stroke="none"/><circle cx="14" cy="14" r="2.2"/><circle cx="30" cy="14" r="2.2"/><circle cx="14" cy="30" r="2.2"/><circle cx="30" cy="30" r="2.2"/><circle cx="22" cy="22" r="2.6"/><path d="M16 16l4 4M28 16l-4 4M16 28l4-4M28 28l-4-4M14 16.2v11.6M30 16.2v11.6M16.2 14h11.6M16.2 30h11.6"/></svg>';
 const ICON_PROD = '<svg viewBox="0 0 44 44" fill="none" stroke="#0e1714" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="10" fill="#eceff0" stroke="none"/><path d="M22 10l10 4v7.5c0 6.4-4.3 11.3-10 13.5-5.7-2.2-10-7.1-10-13.5V14z"/><path d="M17.5 22.5l3.2 3.2 6-6.4"/></svg>';
 
-const caseHtml = ({ org, role, when, title, body, result, resultKind = '', link, t }) => `
+/* Each case: results is a list of [text, 'bio' | 'mat'], links a list of [url, label],
+   methods and stack are tag lists (methods are tinted by the case's accent). */
+const caseHtml = ({ org, role, when, title, body, results, links = [], accent = 'bio', methods, stack }) => `
         <article class="case">
           <div class="case-when"><b>${org}</b>${role}<br>${when}</div>
-          <div><h3>${title}</h3><p>${body}</p></div>
+          <div><h3>${title}</h3>${body.map((p) => `<p>${p}</p>`).join('')}</div>
           <div class="case-out">
-            <div class="result${resultKind ? ' ' + resultKind : ''}">${result}</div>
-            ${tags(t)}
-            ${link ? `<a class="link" href="${link[0]}">${link[1]}</a>` : ''}
+            ${results.map(([r, k]) => `<div class="result${k === 'mat' ? ' mat' : ''}">${r}</div>`).join('\n            ')}
+            ${links.map(([u, l]) => `<a class="link" href="${u}">${l}</a>`).join('\n            ')}
+          </div>
+          <div class="case-tags">
+            <div><span class="tag-h">Methods</span>${tags(methods.map((m) => [m, accent]))}</div>
+            <div><span class="tag-h">Stack and domain</span>${tags(stack)}</div>
           </div>
         </article>`;
 
 const CASES = [
-  { org: 'Sanofi', role: 'Senior Data and AI Engineer, tech lead', when: '2025 to now', title: 'A multi-agent platform for scientific data', body: 'I lead a team of three GenAI engineers building an orchestrator-and-specialist platform for bulk ingestion and analysis of scientific data. Hybrid retrieval, graph databases and domain ontologies do the semantic triage. An observability stack tracks drift, token cost and latency, and human-in-the-loop fallbacks are written into the GxP controls. I also moved an active-learning discovery platform from experimental models into a product with real APIs and routing.', result: 'Deployed in pharma R&amp;D under GxP controls', t: [['Agentic RAG', 'bio'], 'AWS', 'Terraform', 'OpenSearch', 'FastAPI'] },
-  { org: 'National Research Council Canada', role: 'Program Technical Lead in AI', when: '2024 to 2025', title: 'AutoMatOOr and the Digital Fabric', body: 'I set the AI strategy for the Materials for Clean Fuels programme and architected the Digital Fabric, an ecosystem that connects autonomous AI systems to laboratory hardware across institutions. As product owner and lead developer I built AutoMatOOr, an agentic orchestrator that runs the design, make, test, analyze loop end to end.', result: 'AI technical vision for a ~$60M national programme', resultKind: 'mat', link: [`${GH}/AutoMatOOr`, 'AutoMatOOr on GitHub'], t: [['Self-driving labs', 'mat'], 'Agents', 'Federated AI'] },
-  { org: 'National Research Council Canada', role: 'Lead Applied AI Scientist', when: '2024 to 2025', title: 'RE.Inform.ED and SokeGraph', body: 'RE.Inform.ED is an agentic RAG system that reads scientific literature and extracts structured knowledge, built as product owner and lead developer to remove the human bottleneck in evidence review. SokeGraph, which I co-developed, uses language models to build domain knowledge graphs so researchers can query by concept instead of keyword.', result: 'SokeGraph: Best Invention of the Year, Clean Energy Innovation Excellence Awards 2025', t: [['Knowledge graphs', 'bio'], 'LLMs', 'Information extraction'] },
-  { org: 'Natural Resources Canada', role: 'AI Researcher, Bayesian ML', when: '2022 to 2024', title: 'Human-in-the-loop active learning for lithium', body: 'A Bayesian active learning workflow that folds expert feedback into the model, for mineral composition spaces too sparse to search by brute force. It showed a lithium process could tolerate impurities 20 times beyond current standards, and it redesigned a high-throughput refinement step.', result: '+20% efficiency, now running in an industry partner&rsquo;s operations', resultKind: 'mat', link: [`${GH}/HITL_Adaptive_Active_Learning_Lithium`, 'Code on GitHub'], t: [['Active learning', 'mat'], 'Bayesian optimisation', 'NSGA-II'] },
-  { org: 'McMaster, CCEM, Canadian Light Source', role: 'PhD research', when: '2019 to 2022', title: 'Deep learning for spectroscopy and imaging', body: 'EELSpecNet, a U-shaped convolutional network for pixel-wise deconvolution of electron energy-loss spectra. Super-resolution of diffraction-limited hyperspectral images at a synchrotron infrared beamline. And a Bayesian MCMC tool that tracks peak evolution in in-situ X-ray diffraction in real time.', result: 'EELSpecNet published in Scientific Reports', resultKind: 'mat', link: [`${GH}/EELSpecNet`, 'EELSpecNet on GitHub'], t: [['Computer vision', 'mat'], 'Hyperspectral', 'Bayesian MCMC'] },
+  {
+    org: 'Sanofi', role: 'Senior Data and AI Engineer, tech lead', when: '2025 to now', accent: 'bio',
+    title: 'A multi-agent platform for scientific data',
+    body: [
+      'I lead a team of three GenAI engineers building an orchestrator-and-specialist platform for bulk ingestion and analysis of scientific data, on Amazon Bedrock and Bedrock AgentCore. Hybrid retrieval, graph databases and domain ontologies do the semantic triage.',
+      'An observability stack tracks drift, token cost and latency, and human-in-the-loop fallbacks are designed in for both GxP and non-GxP use. I also moved an active-learning discovery platform from experimental models into a product with real APIs and routing, and I advise the wider product portfolio through architecture decision records.',
+    ],
+    results: [['Deployed in pharma R&amp;D, in GxP and non-GxP settings', 'bio']],
+    methods: ['Multi-agent orchestration', 'Agentic RAG', 'Hybrid search', 'Knowledge graphs', 'Domain ontologies', 'LLM observability', 'Human in the loop', 'Active learning', 'GxP and non-GxP'],
+    stack: ['Amazon Bedrock', 'Bedrock AgentCore', 'AWS', 'Terraform', 'Pinecone', 'OpenSearch', 'Graph databases', 'FastAPI', 'CI/CD', 'Containers', 'Architecture decision records'],
+  },
+  {
+    org: 'National Research Council Canada', role: 'Program Technical Lead in AI; Lead Applied AI Scientist', when: '2024 to 2025', accent: 'mat',
+    title: 'The Digital Fabric: AutoMatOOr, RE.Inform.ED and SokeGraph',
+    body: [
+      'I set the AI strategy for the Materials for Clean Fuels programme and architected the Digital Fabric, an ecosystem that connects autonomous AI systems to laboratory hardware across institutions.',
+      'Inside it I was product owner and lead developer for two systems. AutoMatOOr is an agentic orchestrator that runs the design, make, test, analyze loop end to end. RE.Inform.ED is an agentic RAG system that reads scientific literature and returns structured knowledge, removing the human bottleneck in evidence review. I co-developed SokeGraph, which uses language models to build domain knowledge graphs so researchers can query by concept instead of keyword, and built Bayesian ML, active learning and NSGA-II workflows for battery material processes.',
+    ],
+    results: [['AI technical vision for a ~$60M national programme', 'mat'], ['SokeGraph: Best Invention of the Year, Clean Energy Innovation Excellence Awards 2025', 'bio']],
+    links: [[`${GH}/AutoMatOOr`, 'AutoMatOOr on GitHub']],
+    methods: ['Self-driving labs', 'Agentic orchestration', 'Design, make, test, analyze', 'Agentic RAG', 'Knowledge graphs', 'Information extraction', 'Federated AI', 'Bayesian ML', 'Active learning', 'NSGA-II'],
+    stack: ['LLMs', 'Lab hardware integration', 'Python', 'Clean fuels', 'Battery materials'],
+  },
+  {
+    org: 'Natural Resources Canada', role: 'AI Researcher, Bayesian ML', when: '2022 to 2024', accent: 'mat',
+    title: 'Human-in-the-loop active learning for lithium',
+    body: ['A Bayesian active learning workflow that folds expert feedback into the model, for mineral composition spaces too sparse to search by brute force. It showed a lithium process could tolerate impurities 20 times beyond current standards, and an active-learning redesign of a high-throughput refinement step is now in industrial use.'],
+    results: [['+20% efficiency, now running in an industry partner&rsquo;s operations', 'mat'], ['Impurity tolerance 20 times beyond current standards', 'mat']],
+    links: [[`${GH}/HITL_Adaptive_Active_Learning_Lithium`, 'Active learning code'], [`${GH}/AI-enabled-HTE-Li-Production`, 'High-throughput code']],
+    methods: ['Bayesian active learning', 'Bayesian optimisation', 'Human in the loop', 'High-throughput experimentation', 'Process optimisation'],
+    stack: ['Python', 'Jupyter', 'Lithium carbonate', 'Battery materials', 'Mineral processing', 'CO&#8322; capture'],
+  },
+  {
+    org: 'McMaster, CCEM, Canadian Light Source', role: 'PhD and MSc research', when: '2017 to 2022', accent: 'mat',
+    title: 'Deep learning for spectroscopy and imaging',
+    body: ['EELSpecNet, a U-shaped convolutional network for pixel-wise deconvolution of electron energy-loss spectra. Super-resolution of diffraction-limited hyperspectral images at a synchrotron infrared beamline. A Bayesian MCMC tool that tracks peak evolution in in-situ X-ray diffraction in real time. And SPDFEM, a finite element calculator for 3D electromagnetic fields.'],
+    results: [['EELSpecNet published in Scientific Reports', 'mat']],
+    links: [[`${GH}/EELSpecNet`, 'EELSpecNet on GitHub'], [`${GH}/SPDFEM`, 'SPDFEM on GitHub']],
+    methods: ['Computer vision', 'Deep learning', 'U-shaped CNN', 'Spectral deconvolution', 'Super-resolution', 'Hyperspectral imaging', 'Bayesian MCMC', 'Probabilistic ML', 'Finite element method'],
+    stack: ['TensorFlow', 'Python', 'Quasar', 'Electron microscopy', 'EELS', 'Synchrotron infrared', 'In-situ XRD'],
+  },
 ];
+
 
 const personLd = `
 <script type="application/ld+json">
@@ -244,7 +286,7 @@ fs.writeFileSync(`${R}/index.html`, head({
         <ul class="hero-proof">
           <li><b>Best Invention 2025</b>, Clean Energy Innovation Awards</li>
           <li><b>4 papers</b> on AI for spectroscopy and materials</li>
-          <li><b>In production</b> under GxP at Sanofi</li>
+          <li><b>In production</b> at Sanofi, GxP and non-GxP</li>
         </ul>
       </div>
 ${LOOP}
@@ -260,7 +302,7 @@ ${LOOP}
       <div class="focus">
         <article>${ICON_AGENT}<h3 class="h3">Agents for scientific discovery</h3><p>Orchestrator-and-specialist agents that read the literature, plan experiments and drive lab hardware through the design, make, test, learn loop.</p>${tags([['Agentic RAG', 'bio'], 'Self-driving labs', 'Knowledge graphs'])}</article>
         <article>${ICON_SCI}<h3 class="h3">Machine learning for the physical sciences</h3><p>Bayesian optimisation and active learning where data is scarce and every experiment costs money, plus deep learning for spectroscopy and scientific imaging.</p>${tags([['Active learning', 'mat'], 'Bayesian ML', 'Computer vision'])}</article>
-        <article>${ICON_PROD}<h3 class="h3">Production AI for life sciences</h3><p>The cloud infrastructure, evaluation and observability that let an autonomous system be trusted inside regulated R&amp;D.</p>${tags(['AWS and Terraform', 'LLM observability', 'GxP'])}</article>
+        <article>${ICON_PROD}<h3 class="h3">Production AI for life sciences</h3><p>The cloud infrastructure, evaluation and observability that let an autonomous system be trusted inside regulated R&amp;D.</p>${tags(['Amazon Bedrock', 'AWS and Terraform', 'LLM observability', 'GxP and non-GxP'])}</article>
       </div>
     </div>
   </section>
@@ -269,7 +311,7 @@ ${LOOP}
     <div class="wrap">
       <div class="sec-head">
         <h2 class="h2" id="work-title">Selected work</h2>
-        <div class="body"><p>Five systems, most recent first: from electron microscopes and synchrotron beamlines to self-driving labs and pharma R&amp;D.</p></div>
+        <div class="body"><p>Four chapters, most recent first: from electron microscopes and synchrotron beamlines to self-driving labs and pharma R&amp;D.</p></div>
       </div>
       <div class="cases">${CASES.map(caseHtml).join('')}
       </div>
@@ -547,7 +589,7 @@ fs.writeFileSync(`${R}/about/index.html`, head({
     <div class="about-grid">
       <div class="body">
         <h2>Now</h2>
-        <p>I am a Senior Data and AI Engineer and tech lead for R&amp;D AI products at Sanofi in Toronto. I lead a team of three GenAI engineers taking multi-agent systems for scientific data from proof of concept into production.</p>
+        <p>I am a Senior Data and AI Engineer and tech lead for R&amp;D AI products at Sanofi in Toronto. I lead a team of three GenAI engineers taking multi-agent systems for scientific data from proof of concept into production, on Amazon Bedrock and Bedrock AgentCore, for both GxP and non-GxP use.</p>
         <p>The work covers three areas that usually need three different people. Agentic architecture and retrieval: orchestrator-and-specialist workflows and semantic literature intelligence, built on hybrid search, vector databases such as Pinecone and OpenSearch, and domain ontologies. Infrastructure: the AWS foundation in Terraform and the CI/CD pipelines that make large language models deployable and GxP-compliant. Governance and observability: grounding checks, drift detection, latency and token budgets, and end-to-end tracing that catches hallucinations before users do.</p>
 
         <h2>Autonomous research at the NRC</h2>

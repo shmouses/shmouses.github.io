@@ -178,6 +178,10 @@ main > section + section { border-top: 1px solid var(--rule); }
 .case-when b { display: block; color: var(--ink); font-size: 16px; font-weight: 600; margin-bottom: 4px; }
 .case h3 { font-family: var(--serif); font-size: clamp(24px, 2.2vw, 30px); font-weight: 500; letter-spacing: -.015em; line-height: 1.15; margin-bottom: 12px; }
 .case p { margin: 0; color: var(--muted); font-size: 16px; }
+.case p + p { margin-top: 12px; }
+.case-tags { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 36px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.tag-h { display: block; margin-bottom: 8px; color: var(--faint); font-size: 13px; font-weight: 600; }
+@media (max-width: 760px) { .case-tags { grid-template-columns: 1fr; } }
 .case-out { display: flex; flex-direction: column; gap: 14px; }
 .case-out .result { padding: 14px 16px; border-radius: 8px; background: var(--bio-soft); color: var(--bio-ink); font-size: 14.5px; font-weight: 500; line-height: 1.45; }
 .case-out .result.mat { background: var(--mat-soft); color: var(--mat); }
