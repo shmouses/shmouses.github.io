@@ -331,6 +331,17 @@ main > section + section { border-top: 1px solid var(--rule); }
   .rag-step { grid-template-columns: 1fr; gap: 4px; }
 }
 
+.rag-ask { margin-top: 10px; padding-top: 14px; border-top: 1px dashed var(--rule); }
+.rag-ask .tag-h { display: flex; align-items: center; gap: 8px; }
+.rag-live { padding: 0 7px; border-radius: 999px; background: var(--bio-soft); color: var(--bio-ink); font: 600 11px var(--mono); letter-spacing: .02em; }
+.rag-live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--bio); box-shadow: 0 0 8px var(--bio); vertical-align: 1px; animation: t-blink 1.6s ease-in-out infinite; }
+.rag-ask-row { display: flex; gap: 8px; }
+.rag-ask input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--rule-strong); border-radius: 12px; background: rgba(255, 255, 255, .03); color: var(--ink); font: 400 15px var(--sans); }
+.rag-ask input::placeholder { color: var(--faint); }
+.rag-ask input:focus { outline: none; border-color: var(--bio); box-shadow: 0 0 0 3px var(--bio-soft); }
+.rag-ask .btn { min-height: 48px; padding: 0 18px; flex: none; }
+.rag-ask .btn:disabled { opacity: .6; cursor: progress; transform: none; }
+
 /* ---------- Case studies ---------- */
 
 .cases { display: grid; gap: 18px; }

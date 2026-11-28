@@ -1,0 +1,29 @@
+name = "shmouses-rag"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers AI, for query and document embeddings (vector half of hybrid search).
+[ai]
+binding = "AI"
+
+# Per-visitor limit: 5 questions a minute per IP.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+# Daily request cap and 7-day answer cache. Create it once with:
+#   npx wrangler kv namespace create USAGE
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "USAGE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+ALLOWED_ORIGINS = "https://shmouses.github.io"
+DAILY_LIMIT = "150"
+MODEL = "claude-opus-5-5"
+
+# The Anthropic API key is a secret, never stored here. Set it with:
+#   npx wrangler secret put ANTHROPIC_API_KEY

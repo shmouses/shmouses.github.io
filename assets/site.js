@@ -212,6 +212,8 @@
   }
 
   Array.prototype.forEach.call(buttons, function (b) { b.addEventListener("click", function () { play(b.getAttribute("data-run")); }); });
+  /* A live question cancels any replay in progress, and stops the autoplay from starting later. */
+  root.addEventListener("rag:cancel", function () { timers.forEach(clearTimeout); timers = []; started = true; light(null); });
   root.addEventListener("mouseover", function (e) {
     var c = e.target.closest && e.target.closest("[data-ev]");
     Array.prototype.forEach.call(root.querySelectorAll(".rag-evidence li"), function (li) { li.classList.toggle("is-hot", !!c && li.id === "rag-ev-" + c.getAttribute("data-ev")); });
@@ -223,4 +225,92 @@
     var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); start(); } }, { threshold: 0.3 });
     io.observe(root);
   } else start();
+})();
+
+/* Live mode for the grounded RAG demo: shown only when the page names a deployed endpoint.
+   Sends the visitor's question to the worker and renders its trace, cited answer and evidence
+   with the same components as the replays. */
+(function () {
+  "use strict";
+  var root = document.querySelector("[data-rag]");
+  if (!root) return;
+  var endpoint = root.getAttribute("data-endpoint");
+  var form = root.querySelector("[data-rag-ask]");
+  if (!endpoint || !form) return;
+  var DATA = JSON.parse(document.getElementById("rag-data").textContent);
+  var trace = root.querySelector("[data-trace]");
+  var answer = root.querySelector("[data-answer]");
+  var arch = document.querySelector(".rag-arch");
+  var input = form.querySelector("input");
+  var submit = form.querySelector("button");
+  var seq = 0;
+  Array.prototype.forEach.call(root.querySelectorAll("[data-run]"), function (b) { b.addEventListener("click", function () { seq++; submit.disabled = false; submit.textContent = "Ask"; }); });
+  form.hidden = false;
+  root.querySelector("[data-note-replay]").hidden = true;
+  root.querySelector("[data-note-live]").hidden = false;
+
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+  var chip = function (id) { return '<span class="rag-src" title="' + esc(DATA.labels[id] || id) + '">' + esc(DATA.labels[id] || id) + "</span>"; };
+  var light = function (stage) {
+    if (!arch) return;
+    Array.prototype.forEach.call(arch.querySelectorAll("[data-stage]"), function (n) { n.classList.toggle("is-active", !!stage && n.getAttribute("data-stage") === stage); });
+  };
+  var step = function (label, html, warn) {
+    var li = document.createElement("li");
+    li.className = "rag-step" + (warn ? " warn" : "");
+    li.innerHTML = '<span class="rag-step-h">' + label + '</span><div class="rag-step-b">' + html + "</div>";
+    trace.appendChild(li);
+    return li;
+  };
+
+  function render(r) {
+    trace.innerHTML = "";
+    step("Retrieve", "Keyword " + (r.retrieval.keyword.length ? r.retrieval.keyword.map(chip).join(" ") : "<em>no matches</em>") + "<br>Vector " + (r.retrieval.vector.length ? r.retrieval.vector.map(chip).join(" ") : "<em>unavailable</em>"));
+    step("Fuse", "Reciprocal rank fusion kept " + r.retrieval.fused.map(chip).join(" "));
+    step("Answer", "Claude answered from those sources only, citing sentence by sentence" + (r.cached ? " <em>(served from the 7-day cache)</em>" : ""));
+    var w = r.check.withheld || [];
+    step("Verify", r.check.grounded + " of " + Math.max(r.check.claims, r.check.grounded) + " claims cited" + (w.length ? "; " + w.length + " uncited claim" + (w.length > 1 ? "s" : "") + " withheld:<ul class=\"rag-claims\">" + w.map(function (t) { return '<li class="no"><span class="rag-mark">&#10005;</span>' + esc(t) + "</li>"; }).join("") + "</ul>" : ""), w.length > 0);
+    if (r.abstained) step("Abstain", "The sources do not answer this, so the system says so instead of guessing", true);
+    light(r.abstained ? "loop" : "answer");
+    setTimeout(function () { light(null); }, 2600);
+
+    var html = "";
+    if (r.abstained) html += '<p class="rag-abstain"><b>' + esc(r.note || "The sources do not answer this question.") + "</b>" + (r.segments.length ? " What they do support:" : "") + "</p>";
+    if (r.segments.length) {
+      html += '<p class="rag-text">' + r.segments.map(function (s) {
+        return esc(s.text) + s.cite.map(function (n) { return ' <a class="rag-cite" href="#rag-ev-' + n + '" data-ev="' + n + '">[' + n + "]</a>"; }).join("");
+      }).join("") + "</p>";
+    }
+    if (r.evidence.length) {
+      html += '<ol class="rag-evidence">' + r.evidence.map(function (e) {
+        var body = e.licence === "paraphrase" ? '<p class="rag-para"><span>Paraphrased</span> ' + esc(e.quote.replace(/^Paraphrase:\s*/, "")) + "</p>" : "<q>" + esc(e.quote) + "</q>";
+        return '<li id="rag-ev-' + e.n + '"><span class="rag-ev-n">[' + e.n + "]</span><div>" + body + '<a href="' + esc(e.source) + '">' + esc(e.title) + '</a><span class="rag-ev-meta">' + esc(e.venue) + ", " + esc(e.licence) + "</span></div></li>";
+      }).join("") + "</ol>";
+    }
+    html += '<p class="rag-score">Live answer from ' + esc(r.model || "Claude") + ": " + r.check.grounded + " claim" + (r.check.grounded === 1 ? "" : "s") + " grounded" + (w.length ? ", " + w.length + " withheld" : "") + "</p>";
+    answer.innerHTML = html;
+    answer.hidden = false;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = input.value.replace(/\s+/g, " ").trim();
+    if (q.length < 8) { input.focus(); return; }
+    root.dispatchEvent(new Event("rag:cancel"));
+    var mine = ++seq;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-run]"), function (b) { b.setAttribute("aria-pressed", "false"); });
+    trace.innerHTML = ""; answer.hidden = true; answer.innerHTML = "";
+    submit.disabled = true; submit.textContent = "Thinking";
+    light("retrieve");
+    var pending = step("Running", "Retrieving from the corpus and asking Claude. This takes a few seconds.");
+    fetch(endpoint + "/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) })
+      .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+      .then(function (r) {
+        if (mine !== seq) return; // a preset was chosen while this was in flight
+        if (!r.ok) { pending.remove(); step("Stopped", esc(r.body.error || "The live demo is unavailable right now. The preset replays still work."), true); light(null); return; }
+        render(r.body);
+      })
+      .catch(function () { if (mine !== seq) return; pending.remove(); step("Stopped", "Could not reach the live demo. The preset replays still work.", true); light(null); })
+      .then(function () { submit.disabled = false; submit.textContent = "Ask"; });
+  });
 })();

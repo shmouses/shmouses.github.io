@@ -5,6 +5,15 @@
    Sources: S1, S3, S4 are CC BY 4.0 (quoted with attribution); S2 carries arXiv's standard
    licence, so its evidence is paraphrased. */
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/* Live endpoint: the deployed worker's URL, read from rag-worker/ENDPOINT when that file exists.
+   Without it the demo stays in replay mode and the question box is not shown. */
+const ENDPOINT_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../rag-worker/ENDPOINT');
+export const RAG_ENDPOINT = fs.existsSync(ENDPOINT_FILE) ? fs.readFileSync(ENDPOINT_FILE, 'utf8').trim().replace(/\/+$/, '') : '';
+
 const f = (n) => Math.round(n * 10) / 10;
 
 /* ---------- Architecture ---------- */
@@ -104,13 +113,19 @@ const RUNS = [
 ];
 
 export function ragDemo(tags) {
-  const data = JSON.stringify({ sources: SOURCES, runs: RUNS }).replace(/</g, '\\u003c');
+  const LABELS = { S1: 'Digital Discovery 2025', S2: 'Digital Discovery 2024', S3: 'Scientific Reports 2022', S4: 'Nature Communications 2026', P1: 'Sanofi', P2: 'NRC', P3: 'NRCan', P4: 'PhD', P5: 'Harnesses' };
+  const data = JSON.stringify({ sources: SOURCES, runs: RUNS, labels: LABELS }).replace(/</g, '\\u003c');
   return `
-          <div class="rag-demo" data-rag>
+          <div class="rag-demo" data-rag data-endpoint="${RAG_ENDPOINT}">
             <div class="rag-qs" role="group" aria-label="Choose a question">
               <span class="tag-h">Ask the corpus</span>
               ${RUNS.map((r, i) => `<button type="button" class="rag-q" data-run="${r.id}" aria-pressed="${i === 0}">${r.q}${r.abstain ? '<span class="rag-q-note">not in the sources</span>' : ''}</button>`).join('\n              ')}
-              <p class="rag-note">A replay of precomputed runs over four of my open-access paper abstracts. No model is called from this page; the pipeline and its checks are the ones I build.</p>
+              <form class="rag-ask" data-rag-ask hidden>
+                <label class="tag-h" for="rag-input">Or ask your own question <span class="rag-live">live</span></label>
+                <div class="rag-ask-row"><input id="rag-input" name="q" type="text" maxlength="300" minlength="8" required placeholder="What did Shayan build at NRC?" autocomplete="off"><button type="submit" class="btn btn-primary">Ask</button></div>
+              </form>
+              <p class="rag-note" data-note-replay>The preset questions replay recorded runs over four of my open-access paper abstracts. The pipeline and its checks are the ones I build.</p>
+              <p class="rag-note" data-note-live hidden>Presets replay recorded runs. Your own question runs live: hybrid retrieval over four of my open-access papers and the work described on this site, Claude answering with a citation on every sentence, and a check that withholds anything uncited. Questions are rate-limited and not stored beyond a 7-day answer cache.</p>
             </div>
             <div class="rag-run" aria-live="polite">
               <ol class="rag-trace" data-trace></ol>
