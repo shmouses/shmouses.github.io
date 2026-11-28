@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capabilitiesSection } from './figures.mjs';
+import { hero } from './hero.mjs';
 const R = process.argv[2] || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://shmouses.github.io';
 const LI = 'https://www.linkedin.com/in/shayan-mousavi-ai';
@@ -197,40 +198,7 @@ const hcard = (h) => `
 
 /* ---------------- Home ---------------- */
 
-const LOOP = `
-        <figure class="loop" aria-labelledby="loop-cap">
-          <svg viewBox="0 0 480 480" role="img" aria-label="A closed discovery loop: design molecules and materials, make them with robots, test them, learn from the results, with an AI agent at the centre and a scientist approving each step.">
-            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker></defs>
-            <circle class="ring" cx="240" cy="240" r="160"/>
-            <circle class="pulse" cx="240" cy="240" r="160" transform="rotate(-90 240 240)" pathLength="1136"/>
-            <path class="arc" d="M331.8 108.9A160 160 0 0 1 371.1 148.2"/>
-            <path class="arc" d="M371.1 331.8A160 160 0 0 1 331.8 371.1"/>
-            <path class="arc" d="M148.2 371.1A160 160 0 0 1 108.9 331.8"/>
-            <path class="arc" d="M108.9 148.2A160 160 0 0 1 148.2 108.9"/>
-
-            <g class="st" data-step="0" transform="translate(240 80)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
-              <g class="ic bio" transform="translate(-66 -12)"><path d="M12 1l9.5 5.5v11L12 23l-9.5-5.5v-11z"/><path d="M12 6.5l4.8 2.8v5.5L12 17.5l-4.8-2.7V9.3z"/></g>
-              <text x="-34" y="-3">Design</text><text class="s" x="-34" y="14">drugs, materials</text></g>
-            <g class="st" data-step="1" transform="translate(400 240)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
-              <g class="ic mat" transform="translate(-66 -12)"><path d="M8.5 2h7M9.5 2v7L3.5 20a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3l-6-11V2"/><path d="M6 15h12"/></g>
-              <text x="-34" y="-3">Make</text><text class="s" x="-34" y="14">robots, synthesis</text></g>
-            <g class="st" data-step="2" transform="translate(240 400)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
-              <g class="ic mat" transform="translate(-66 -12)"><path d="M2 22h20M4 22V12M9.3 22V5M14.6 22v-8M20 22V9"/></g>
-              <text x="-34" y="-3">Test</text><text class="s" x="-34" y="14">assays, spectra</text></g>
-            <g class="st" data-step="3" transform="translate(80 240)"><rect x="-80" y="-28" width="160" height="56" rx="12"/>
-              <g class="ic bio" transform="translate(-66 -12)"><circle cx="4" cy="5" r="2.4"/><circle cx="4" cy="19" r="2.4"/><circle cx="20" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M6.2 6.2l3.6 4.4M6.2 17.8l3.6-4.4M14.4 12h3.2"/></g>
-              <text x="-34" y="-3">Learn</text><text class="s" x="-34" y="14">Bayesian models</text></g>
-
-            <circle class="hub" cx="240" cy="232" r="60"/>
-            <text class="hub-t" x="240" y="226" text-anchor="middle">AI agent</text>
-            <text class="hub-s" x="240" y="246" text-anchor="middle" data-agent-status>plans, calls tools,</text>
-            <text class="hub-s" x="240" y="261" text-anchor="middle" data-agent-status2>picks the next step</text>
-            <path class="hub-link" d="M240 292v12"/>
-            <rect class="human" data-human x="178" y="304" width="124" height="26" rx="13"/>
-            <text class="human-t" x="240" y="321" text-anchor="middle">Scientist approves</text>
-          </svg>
-          <figcaption id="loop-cap"><span><i class="sw-bio"></i>Drug discovery</span><span><i class="sw-mat"></i>Materials discovery</span></figcaption>
-        </figure>`;
+const LOOP = hero();
 
 
 /* Each case: results is a list of [text, 'bio' | 'mat'], links a list of [url, label],

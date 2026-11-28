@@ -199,31 +199,65 @@ main > section + section { border-top: 1px solid var(--rule); }
 /* Hero loop: a live agent */
 .loop { position: relative; margin: 0; padding: 18px; border-radius: 22px; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(150deg, rgba(var(--bio-rgb), .55), rgba(var(--rule-rgb), .7) 40%, rgba(var(--rule-rgb), .7) 60%, rgba(var(--mat-rgb), .55)) border-box; border: 1px solid transparent; box-shadow: 0 40px 80px -40px rgba(var(--shadow-rgb), calc(.8 * var(--shadow-k))), 0 0 80px -30px rgba(var(--bio-rgb), .35); }
 .loop svg { width: 100%; height: auto; }
-.loop .ring { fill: none; stroke: var(--rule-strong); stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; }
-.loop .arc { fill: none; stroke: var(--muted); stroke-width: 1.6; marker-end: url(#arrow); }
-.loop .arrowhead { fill: var(--muted); }
-.loop .pulse { fill: none; stroke: var(--bio); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 36 1100; animation: orbit 6s linear infinite; filter: drop-shadow(0 0 4px rgba(var(--bio-rgb), .8)); }
-.loop .st rect { fill: var(--surface-2); stroke: var(--rule-strong); transition: fill .35s var(--ease), stroke .35s var(--ease); }
-.loop .st text { fill: var(--ink); font: 600 14px var(--sans); transition: fill .35s; }
-.loop .st .s { fill: var(--muted); font: 400 12px var(--sans); }
-.loop .st.is-active rect { fill: var(--active-fill); stroke: var(--bio); stroke-width: 1.6; }
-.loop .st.is-active text { fill: var(--bio-ink); }
-.loop .ic { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.loop .ic.bio { stroke: var(--bio); }
-.loop .ic.mat { stroke: var(--mat); }
-.loop .hub { fill: var(--bio); filter: drop-shadow(0 0 18px rgba(var(--bio-rgb), .45)); }
-.loop .hub-t { fill: var(--on-accent); font: 700 15px var(--sans); }
-.loop .hub-s { fill: var(--hub-sub); font: 500 11.5px var(--sans); }
-.loop .hub-link { stroke: var(--bio); stroke-width: 1.6; }
-.loop .human { fill: var(--surface-2); stroke: var(--bio); transition: fill .35s var(--ease); }
-.loop .human-t { fill: var(--bio-ink); font: 600 11.5px var(--sans); transition: fill .35s; }
-.loop .human.is-active { fill: var(--amber); stroke: var(--amber); }
-.loop .human-t.is-active { fill: var(--on-amber); }
+/* Hero figure (tools/hero.mjs): emerald = agent, cobalt = models, neutral = lab, amber = human. */
+.hv svg text { font-family: var(--sans); }
+.hv .hv-t { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.hv .hv-t.sm { font-size: 12px; }
+.hv .hv-s { fill: var(--muted); font-size: 10.5px; }
+.hv .hv-n { fill: var(--faint); font-family: var(--mono); font-size: 10px; }
+.hv .hv-gt { fill: var(--amber); font-size: 10.5px; font-weight: 600; transition: fill .35s var(--ease); }
+.hv .hv-ring { fill: none; stroke: var(--rule-strong); stroke-width: 1.4; stroke-dasharray: 2 6; stroke-linecap: round; }
+.hv .hv-orbit { fill: none; stroke: var(--bio); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 34 1000; animation: hv-orbit 7s linear infinite; filter: drop-shadow(0 0 4px rgba(var(--bio-rgb), calc(.8 * var(--glow-k)))); }
+@keyframes hv-orbit { to { stroke-dashoffset: -1034; } }
+.hv .hv-arc { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.hv .hv-head { fill: var(--muted); }
+.hv .hv-wire { fill: none; stroke: var(--rule-strong); stroke-width: 1.3; stroke-dasharray: 3 4; }
+.hv .hv-pulse { fill: none; stroke: var(--mat); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 10 100; stroke-dashoffset: 10; animation: hv-pulse 2.8s var(--ease) infinite; }
+@keyframes hv-pulse { 0% { stroke-dashoffset: 10; opacity: 0; } 15%, 85% { opacity: 1; } 100% { stroke-dashoffset: -90; opacity: 0; } }
+.hv .hv-infra { fill: rgba(var(--lift-rgb), .03); stroke: var(--rule-strong); stroke-dasharray: 4 3; }
+.hv .hv-infra.model { fill: rgba(var(--mat-rgb), .07); stroke: rgba(var(--mat-rgb), .45); }
+.hv .hv-node { fill: var(--surface-2); stroke: var(--rule-strong); transition: fill .35s var(--ease), stroke .35s var(--ease); }
+.hv .k-model .hv-node { stroke: rgba(var(--mat-rgb), .5); }
+.hv .hv-st.is-active .hv-node { fill: var(--active-fill); stroke: var(--bio); stroke-width: 1.6; }
+.hv .hv-axis { stroke: var(--rule-strong); }
+.hv .hv-line { fill: none; stroke: var(--mat); stroke-width: 1.6; }
+.hv .hv-line.alt { stroke: var(--muted); stroke-dasharray: 3 3; }
+.hv .k-lab .hv-line, .hv .hv-glyph { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hv .hv-tick { stroke: var(--muted); stroke-width: 1.2; }
+.hv .hv-joint { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.4; }
+.hv .hv-vial { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+.hv .hv-liq { fill: rgba(var(--mat-rgb), .45); }
+.hv .hv-mol { fill: none; stroke: var(--mat); stroke-width: 1.5; stroke-linejoin: round; }
+.hv .hv-el-o { fill: var(--el-O); }
+.hv .hv-el-n { fill: var(--mat); }
+.hv .hv-bond { fill: none; stroke: var(--rule-strong); stroke-width: 1; }
+.hv .hv-at-a { fill: var(--el-Li); }
+.hv .hv-at-b { fill: var(--el-F); }
+.hv .hv-dist { fill: rgba(var(--mat-rgb), .2); stroke: var(--mat); stroke-width: 1.4; }
+.hv .hv-dist.alt { fill: rgba(var(--lift-rgb), .05); stroke: var(--muted); stroke-dasharray: 3 2; }
+.hv .hv-band { fill: rgba(var(--mat-rgb), .2); }
+.hv .hv-dot { fill: var(--ink-2); }
+.hv .hv-next { stroke: var(--bio); stroke-width: 1.3; stroke-dasharray: 3 3; }
+.hv .hv-q { fill: var(--bio); }
+.hv .hv-shield path { fill: var(--gate-fill); stroke: var(--amber); stroke-width: 1.3; stroke-linejoin: round; transition: fill .35s var(--ease); }
+.hv .hv-shield .tick { fill: none; stroke: var(--amber); stroke-width: 1.5; stroke-linecap: round; }
+.hv .hv-gate.is-active .hv-shield path:first-child { fill: var(--amber); filter: drop-shadow(0 0 8px rgba(var(--amber-rgb), calc(.7 * var(--glow-k)))); }
+.hv .hv-gate.is-active .tick { stroke: var(--on-amber); }
+.hv .hv-gate.is-active .hv-gt { fill: var(--amber-strong); }
+.hv .hv-harness { fill: var(--faint); font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.1px; }
+.hv .hv-hand { transform-box: view-box; transform-origin: 240px 240px; transform: rotate(var(--a, 30deg)); transition: transform .8s var(--ease); }
+.hv .hv-hand line { stroke: var(--bio); stroke-width: 2; stroke-linecap: round; }
+.hv .hv-hand circle { fill: var(--bio); filter: drop-shadow(0 0 6px rgba(var(--bio-rgb), calc(.8 * var(--glow-k)))); }
+.hv .hv-hub { fill: var(--bio); filter: drop-shadow(0 0 16px rgba(var(--bio-rgb), calc(.45 * var(--glow-k)))); }
+.hv .hv-hub-t { fill: var(--on-accent); font-size: 14px; font-weight: 700; }
+.hv .hv-hub-s { fill: var(--hub-sub); font-size: 10px; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .hv .hv-orbit, .hv .hv-pulse { animation: none; opacity: 0; } .hv .hv-hand { transition: none; } }
 .loop figcaption { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; padding: 10px 4px 2px; color: var(--muted); font-size: 13.5px; }
 .loop figcaption i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .sw-bio { background: var(--bio); }
 .sw-mat { background: var(--mat); }
-@keyframes orbit { to { stroke-dashoffset: -1136; } }
+.sw-lab { background: var(--muted); }
+.sw-gate { background: var(--amber); }
 
 /* ---------- What I build: bento ---------- */
 

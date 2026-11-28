@@ -76,33 +76,31 @@
   "use strict";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var steps = document.querySelectorAll(".loop [data-step]");
+  /* Hero loop: each [data-order] element is one state (a step or the human sign-off). The active one
+     lights up, the agent's hand turns to its data-angle, and the hub shows its data-status. */
+  var fig = document.querySelector(".loop");
+  var states = fig ? Array.prototype.slice.call(fig.querySelectorAll("[data-order]")) : [];
+  states.sort(function (a, b) { return a.getAttribute("data-order") - b.getAttribute("data-order"); });
   var s1 = document.querySelector("[data-agent-status]");
   var s2 = document.querySelector("[data-agent-status2]");
-  var human = document.querySelector("[data-human]");
-  if (steps.length && s1 && s2 && !reduce) {
-    var lines = [
-      ["proposing candidates", "from the model"],
-      ["sending the batch", "to the robots"],
-      ["reading assays", "and spectra"],
-      ["updating the model", "with new data"],
-      ["asking the scientist", "to approve"]
-    ];
-    var i = 0;
+  var hand = fig && fig.querySelector(".hv-hand");
+  if (states.length && s1 && s2 && !reduce) {
+    var i = 0, angle = null;
     var tick = function () {
-      Array.prototype.forEach.call(steps, function (g) { g.classList.toggle("is-active", Number(g.getAttribute("data-step")) === i); });
-      if (human) {
-        human.classList.toggle("is-active", i === 4);
-        if (human.nextElementSibling) human.nextElementSibling.classList.toggle("is-active", i === 4);
-      }
-      s1.textContent = lines[i][0];
-      s2.textContent = lines[i][1];
-      i = (i + 1) % lines.length;
+      var cur = states[i];
+      states.forEach(function (el) { el.classList.toggle("is-active", el === cur); });
+      var target = Number(cur.getAttribute("data-angle"));
+      if (angle === null) angle = target;
+      else angle += (((target - angle) % 360) + 360) % 360; // always turn forward
+      if (hand) hand.style.setProperty("--a", angle + "deg");
+      var lines = (cur.getAttribute("data-status") || "|").split("|");
+      s1.textContent = lines[0];
+      s2.textContent = lines[1];
+      i = (i + 1) % states.length;
     };
     var timer = null;
-    var start = function () { if (!timer) { tick(); timer = setInterval(tick, 1900); } };
+    var start = function () { if (!timer) { tick(); timer = setInterval(tick, 2000); } };
     var stop = function () { clearInterval(timer); timer = null; };
-    var fig = document.querySelector(".loop");
     if ("IntersectionObserver" in window && fig) {
       new IntersectionObserver(function (en) { en[0].isIntersecting ? start() : stop(); }, { threshold: 0.3 }).observe(fig);
     } else start();
