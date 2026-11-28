@@ -18,7 +18,7 @@ simple = { limit = 5, period = 60 }
 # then paste the id it prints below.
 [[kv_namespaces]]
 binding = "USAGE"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "79c1b245e3074b0fbb4e9fab717c6ac2"
 
 [vars]
 ALLOWED_ORIGINS = "https://shmouses.github.io"

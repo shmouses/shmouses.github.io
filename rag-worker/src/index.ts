@@ -100,7 +100,10 @@ async function answer(env: Env, question: string) {
   const order = fuse([kw, vec].filter((l) => l.length), 4);
   const fallbackOrder = order.length ? order : CORPUS.slice(0, 4).map((d) => d.id);
 
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 45_000 });
+  // Secrets pasted or piped on Windows can carry a trailing newline or a byte-order mark,
+  // which are invalid in an HTTP header; strip them.
+  const apiKey = (env.ANTHROPIC_API_KEY ?? "").replace(/^﻿/, "").trim();
+  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 45_000 });
   const results = fallbackOrder.map((id) => {
     const d = DOCS.get(id)!;
     return {
@@ -173,6 +176,13 @@ export default {
       if (env.USAGE) await env.USAGE.put(cacheKey, JSON.stringify(result), { expirationTtl: 60 * 60 * 24 * 7 });
       return json(result, 200, headers);
     } catch (err) {
+      console.error("answer failed", err instanceof Error ? `${err.name}: ${err.message}\n${err.stack ?? ""}` : String(err));
+      if (err instanceof TypeError && /header/i.test(err.message)) {
+        // Diagnose a malformed key without logging it: shape only, never characters of the key.
+        const k = (env.ANTHROPIC_API_KEY ?? "").replace(/^﻿/, "").trim();
+        const bad = [...k].map((ch, i) => ({ i, code: ch.charCodeAt(0) })).filter(({ code }) => !/[A-Za-z0-9_-]/.test(String.fromCharCode(code)));
+        console.error("key shape", JSON.stringify({ length: k.length, startsSkAnt: k.startsWith("sk-ant-"), invalid: bad.slice(0, 8) }));
+      }
       if (err instanceof Anthropic.AuthenticationError) return json({ error: "The demo is not configured yet." }, 503, headers);
       if (err instanceof Anthropic.RateLimitError) return json({ error: "The model is busy. Try again in a moment.", code: "busy" }, 503, headers);
       if (err instanceof Anthropic.APIError) return json({ error: `Model error (${err.status}).` }, 502, headers);
