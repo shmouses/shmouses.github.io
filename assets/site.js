@@ -314,3 +314,25 @@
       .then(function () { submit.disabled = false; submit.textContent = "Ask"; });
   });
 })();
+
+/* Theme switcher: System follows the OS setting; Light and Dark are remembered. */
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll("[data-theme-set]");
+  if (!buttons.length) return;
+  function current() { return root.getAttribute("data-theme") || "system"; }
+  function sync() {
+    var c = current();
+    Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-set") === c)); });
+  }
+  Array.prototype.forEach.call(buttons, function (b) {
+    b.addEventListener("click", function () {
+      var v = b.getAttribute("data-theme-set");
+      if (v === "system") { root.removeAttribute("data-theme"); try { localStorage.removeItem("theme"); } catch (e) {} }
+      else { root.setAttribute("data-theme", v); try { localStorage.setItem("theme", v); } catch (e) {} }
+      sync();
+    });
+  });
+  sync();
+})();
