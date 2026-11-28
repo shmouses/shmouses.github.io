@@ -11,7 +11,7 @@ const X = 'https://x.com/ShayanMousavi9';
 const FONTS = '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">';
 const cur = (path, p) => (path === p || (p !== '/' && path.startsWith(p)) ? ' aria-current="page"' : '');
 
-const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0e1714"/><path d="M16 6.5l8.2 4.75v9.5L16 25.5l-8.2-4.75v-9.5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="16" r="2.6" fill="#3fd19f"/><path d="M16 16V6.5M16 16l8.2 4.75M16 16l-8.2 4.75" stroke="#3fd19f" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="8" fill="#0f1916" stroke="#2e403a"/><path d="M16 6.5l8.2 4.75v9.5L16 25.5l-8.2-4.75v-9.5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="16" r="2.6" fill="#3fd19f"/><path d="M16 16V6.5M16 16l8.2 4.75M16 16l-8.2 4.75" stroke="#3fd19f" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const GHI = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>';
 
 const head = ({ title, desc, path, type = 'website', extra = '' }) => `<!DOCTYPE html>
@@ -22,7 +22,7 @@ const head = ({ title, desc, path, type = 'website', extra = '' }) => `<!DOCTYPE
 <title>${title}</title>
 <meta name="description" content="${desc}">
 <link rel="canonical" href="${SITE}${path}">
-<meta name="theme-color" content="#f5f7f4">
+<meta name="theme-color" content="#0a110f">
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="Shayan Mousavi">
 <meta property="og:title" content="${title}">
@@ -162,7 +162,7 @@ const hcard = (h) => `
 const LOOP = `
         <figure class="loop" aria-labelledby="loop-cap">
           <svg viewBox="0 0 480 480" role="img" aria-label="A closed discovery loop: design molecules and materials, make them with robots, test them, learn from the results, with an AI agent at the centre and a scientist approving each step.">
-            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0e1714"/></marker></defs>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker></defs>
             <circle class="ring" cx="240" cy="240" r="160"/>
             <circle class="pulse" cx="240" cy="240" r="160" transform="rotate(-90 240 240)" pathLength="1136"/>
             <path class="arc" d="M331.8 108.9A160 160 0 0 1 371.1 148.2"/>
@@ -187,16 +187,13 @@ const LOOP = `
             <text class="hub-t" x="240" y="226" text-anchor="middle">AI agent</text>
             <text class="hub-s" x="240" y="246" text-anchor="middle" data-agent-status>plans, calls tools,</text>
             <text class="hub-s" x="240" y="261" text-anchor="middle" data-agent-status2>picks the next step</text>
-            <path d="M240 292v12" stroke="#0a7656" stroke-width="1.6"/>
+            <path class="hub-link" d="M240 292v12"/>
             <rect class="human" data-human x="178" y="304" width="124" height="26" rx="13"/>
             <text class="human-t" x="240" y="321" text-anchor="middle">Scientist approves</text>
           </svg>
-          <figcaption id="loop-cap"><span><i style="background:#0a7656"></i>Drug discovery</span><span><i style="background:#2747c9"></i>Materials discovery</span></figcaption>
+          <figcaption id="loop-cap"><span><i class="sw-bio"></i>Drug discovery</span><span><i class="sw-mat"></i>Materials discovery</span></figcaption>
         </figure>`;
 
-const ICON_AGENT = '<svg viewBox="0 0 44 44" fill="none" stroke="#0a7656" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="10" fill="#e1f0e9" stroke="none"/><circle cx="22" cy="22" r="4.5"/><circle cx="11" cy="12" r="2.5"/><circle cx="33" cy="12" r="2.5"/><circle cx="11" cy="32" r="2.5"/><circle cx="33" cy="32" r="2.5"/><path d="M13 13.8l5.6 5M31 13.8l-5.6 5M13 30.2l5.6-5M31 30.2l-5.6-5"/></svg>';
-const ICON_SCI = '<svg viewBox="0 0 44 44" fill="none" stroke="#2747c9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="10" fill="#e5e9fa" stroke="none"/><circle cx="14" cy="14" r="2.2"/><circle cx="30" cy="14" r="2.2"/><circle cx="14" cy="30" r="2.2"/><circle cx="30" cy="30" r="2.2"/><circle cx="22" cy="22" r="2.6"/><path d="M16 16l4 4M28 16l-4 4M16 28l4-4M28 28l-4-4M14 16.2v11.6M30 16.2v11.6M16.2 14h11.6M16.2 30h11.6"/></svg>';
-const ICON_PROD = '<svg viewBox="0 0 44 44" fill="none" stroke="#0e1714" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="10" fill="#eceff0" stroke="none"/><path d="M22 10l10 4v7.5c0 6.4-4.3 11.3-10 13.5-5.7-2.2-10-7.1-10-13.5V14z"/><path d="M17.5 22.5l3.2 3.2 6-6.4"/></svg>';
 
 /* Each case: results is a list of [text, 'bio' | 'mat'], links a list of [url, label],
    methods and stack are tag lists (methods are tinted by the case's accent). */

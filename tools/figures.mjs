@@ -22,11 +22,11 @@ function agentsFig() {
     s += `<line class="wire" x1="272" y1="${y}" x2="306" y2="${y}"/>`;
   });
   ys.forEach((y, i) => {
-    s += box(172, y - 16, 100, 32, 'node-box') + text(222, y + 4, specs[i]);
+    s += box(172, y - 16, 100, 32, 'node-box spec s' + i) + text(222, y + 4, specs[i]);
     s += box(306, y - 14, 86, 28, 'tool-box', 14) + text(349, y + 4, tools[i], 'lbl-s');
   });
   s += box(18, 80, 102, 48, 'hub-box', 10) + text(69, 101, 'Orchestrator', 'lbl-w') + text(69, 117, 'plans, delegates', 'lbl-ws');
-  s += `<line class="wire bio" x1="69" y1="128" x2="69" y2="156"/>` + box(22, 156, 94, 26, 'gate-box', 13) + text(69, 173, 'Human review', 'lbl-g');
+  s += `<line class="wire" x1="69" y1="128" x2="69" y2="156"/>` + box(22, 156, 94, 26, 'gate-box', 13) + text(69, 173, 'Human review', 'lbl-g amb');
   return svg('An orchestrator agent delegates to literature, planning, lab and analysis agents, each with its own tools, and a human review gate', s);
 }
 
@@ -60,7 +60,7 @@ function gnnFig() {
   s += box(200, 52, 104, 116, 'net-box', 12);
   const cols = [222, 252, 282], rows = [80, 100, 120, 140];
   for (let i = 0; i < 2; i++) for (const a of rows) for (const b of rows) s += `<line class="net-w" x1="${cols[i]}" y1="${a}" x2="${cols[i + 1]}" y2="${b}"/>`;
-  cols.forEach((x) => rows.forEach((y) => { s += `<circle class="net-n" cx="${x}" cy="${y}" r="4.2"/>`; }));
+  cols.forEach((x, ci) => rows.forEach((y) => { s += `<circle class="net-n c${ci}" cx="${x}" cy="${y}" r="4.2"/>`; }));
   s += text(252, 68, 'message passing', 'lbl-s') + text(252, 186, 'graph neural network', 'lbl');
   // output: property with uncertainty
   s += `<line class="wire" x1="304" y1="110" x2="320" y2="110"/>`;
@@ -111,9 +111,9 @@ function gpFig() {
   s += X.map((x, i) => `<circle class="gp-obs" cx="${f(px(x))}" cy="${f(py(Y[i]))}" r="4"/>`).join('');
   s += `<line class="axis" x1="${L}" y1="${B1}" x2="${R}" y2="${B1}"/><line class="axis" x1="${L}" y1="${B2}" x2="${R}" y2="${B2}"/><path class="gp-ei" d="${ei}"/>`;
   const X0 = f(px(nx.x));
-  s += `<line class="gp-next" x1="${X0}" y1="${T1 - 6}" x2="${X0}" y2="${B2}"/><circle class="gp-next-dot" cx="${X0}" cy="${f(pe(nx.ei))}" r="4.5"/>`;
+  s += `<line class="gp-next" x1="${X0}" y1="${T1 - 6}" x2="${X0}" y2="${B2}"/><circle class="gp-ring" cx="${X0}" cy="${f(pe(nx.ei))}" r="4.5"/><circle class="gp-next-dot" cx="${X0}" cy="${f(pe(nx.ei))}" r="4.5"/>`;
   const right = nx.x > 0.6;
-  s += box(right ? X0 - 104 : X0 + 6, T1 - 14, 98, 22, 'gate-box', 11) + text(right ? X0 - 55 : X0 + 55, T1 + 1, 'next experiment', 'lbl-g');
+  s += box(right ? X0 - 104 : X0 + 6, T1 - 14, 98, 22, 'next-box', 11) + text(right ? X0 - 55 : X0 + 55, T1 + 1, 'next experiment', 'lbl-g');
   s += text(L, B1 + 14, 'model &#177; 2&#963; and measurements', 'lbl-s', 'start') + text(L, B2 + 15, 'expected improvement', 'lbl-s', 'start');
   return svg('Bayesian active learning: a Gaussian process fitted to five measurements with its uncertainty band, and an expected-improvement curve whose peak marks the next experiment', s);
 }
@@ -128,19 +128,26 @@ function prodFig() {
     s += box(xs[i], y, w, h, i === 4 ? 'hub-box' : 'node-box', 10) + text(xs[i] + w / 2, y + 27, t, i === 4 ? 'lbl-w' : 'lbl');
     s += text(xs[i] + w / 2, y + h + 16, sub, 'lbl-s');
   });
-  const gate = (x, t) => `<g class="shield" transform="translate(${x - 9} 36)"><path d="M9 1l8 3v5.5c0 4.3-3.4 7.5-8 9-4.6-1.5-8-4.7-8-9V4z"/><path class="tick" d="M5.5 10l2.6 2.6L13 7.5"/></g>` + text(x, 30, t, 'lbl-gs');
+  const gate = (x, t) => `<g class="shield" transform="translate(${x - 9} 36)"><path d="M9 1l8 3v5.5c0 4.3-3.4 7.5-8 9-4.6-1.5-8-4.7-8-9V4z"/><path class="tick" d="M5.5 10l2.6 2.6L13 7.5"/></g>` + text(x, 30, t, 'lbl-gs amb');
   s += gate(xs[1] + w + 5, 'evals') + gate(xs[2] + w + 5, 'GxP review') + gate(xs[3] + w + 5, 'approval');
   s += `<path class="wire dash" d="M${xs[4] + w / 2} ${y + h + 26}C${xs[4] + w / 2} 206 ${xs[0] + w / 2} 206 ${xs[0] + w / 2} ${y + h + 26}" marker-end="url(#fb-arrow)"/>`;
   s += text(200, 214, 'monitoring feeds the next iteration', 'lbl-s');
-  const defs = '<defs><marker id="fb-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56635e"/></marker></defs>';
+  const defs = '<defs><marker id="fb-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker></defs>';
   return svg('A notebook becomes an API, passes CI/CD with evaluation and GxP gates, deploys to AWS and Bedrock, and monitoring feeds back into the next iteration', defs + s);
 }
 
+const IC = {
+  agents: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="M6 6.4l3.7 3.4M18 6.4l-3.7 3.4M6 17.6l3.7-3.4M18 17.6l-3.7-3.4"/></svg>',
+  gnn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 4.6v9.3l-8 4.6-8-4.6V7.1z"/><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8V2.5M13.9 13.1l6.1 3.3M10.1 13.1L4 16.4"/></svg>',
+  bo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-1 4-9 7-9s3 6 6 6 3-7 5-9"/><path d="M3 21h18"/><circle cx="16" cy="14" r="1.6"/></svg>',
+  prod: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3.2v6.1c0 5-3.4 8.7-8 9.7-4.6-1-8-4.7-8-9.7V5.7z"/><path d="M8.5 12l2.4 2.4L15.6 9.6"/></svg>',
+};
+
 const CAPS = [
-  { fig: agentsFig, title: 'Agents for scientific discovery', body: 'Orchestrator-and-specialist agents that read the literature, plan experiments and drive lab hardware. A person approves every step that matters.', where: [['Sanofi', '#case-sanofi'], ['NRC', '#case-nrc']], tags: [['Multi-agent orchestration', 'bio'], 'Agentic RAG', 'Self-driving labs'] },
-  { fig: gnnFig, title: 'Graph models for molecules and materials', body: 'Molecules and crystals as graphs, and message-passing networks that predict their properties with an honest uncertainty. The model layer a discovery loop calls.', where: [['Sanofi', '#case-sanofi'], ['NRC', '#case-nrc']], tags: [['Graph neural networks', 'mat'], 'Molecular graphs', 'Crystal graphs'] },
-  { fig: gpFig, title: 'Bayesian active learning', body: 'Gaussian-process models choose the next experiment by weighing what looks best against what is still uncertain, with expert feedback folded in. It raised a lithium refining process&rsquo;s efficiency by 20%.', where: [['NRCan', '#case-nrcan'], ['NRC', '#case-nrc'], ['Sanofi', '#case-sanofi']], tags: [['Bayesian optimisation', 'mat'], 'Gaussian processes', 'Human in the loop'] },
-  { fig: prodFig, title: 'Production AI for regulated R&amp;D', body: 'From notebook to monitored service: APIs, CI/CD and Terraform on AWS and Bedrock, with evaluations and GxP review as gates, and monitoring that feeds the next iteration.', where: [['Sanofi', '#case-sanofi']], tags: [['Amazon Bedrock', 'bio'], 'LLM observability', 'GxP and non-GxP'] },
+  { key: 'agents', cls: 't-agents', ic: 'agents', fig: agentsFig, title: 'Agents for scientific discovery', body: 'Orchestrator-and-specialist agents that read the literature, plan experiments and drive lab hardware. A person approves every step that matters.', where: [['Sanofi', '#case-sanofi'], ['NRC', '#case-nrc']], tags: [['Multi-agent orchestration', 'bio'], 'Agentic RAG', 'Self-driving labs', 'Bedrock AgentCore'] },
+  { key: 'bo', cls: 't-bo', ic: 'bo', mat: true, fig: gpFig, title: 'Bayesian active learning', body: 'Gaussian processes choose the next experiment by weighing what looks best against what is still uncertain, with expert feedback folded in. It lifted a lithium refining process by 20%.', where: [['NRCan', '#case-nrcan'], ['NRC', '#case-nrc'], ['Sanofi', '#case-sanofi']], tags: [['Bayesian optimisation', 'mat'], 'Gaussian processes', 'Human in the loop'] },
+  { key: 'gnn', cls: 't-gnn', ic: 'gnn', mat: true, fig: gnnFig, title: 'Graph models for molecules and materials', body: 'Molecules and crystals as graphs, and message-passing networks that predict their properties with an honest uncertainty: the model layer a discovery loop calls.', where: [['Sanofi', '#case-sanofi'], ['NRC', '#case-nrc']], tags: [['Graph neural networks', 'mat'], 'Molecular graphs', 'Crystal graphs'] },
+  { key: 'prod', cls: 't-prod', ic: 'prod', fig: prodFig, title: 'Production AI for regulated R&amp;D', body: 'From notebook to monitored service: APIs, CI/CD and Terraform on AWS and Bedrock, with evaluations, GxP review and approval as gates, and monitoring that feeds the next iteration.', where: [['Sanofi', '#case-sanofi']], tags: [['Amazon Bedrock', 'bio'], 'Terraform', 'LLM observability', 'GxP and non-GxP'] },
 ];
 
 export function capabilitiesSection(tags) {
@@ -149,17 +156,20 @@ export function capabilitiesSection(tags) {
     <div class="wrap">
       <div class="sec-head">
         <h2 class="h2" id="build-title">What I build</h2>
-        <div class="body"><p>Four kinds of system, from the model that scores a molecule to the platform that keeps it running. Each one links to the work where I built it.</p></div>
+        <div class="body"><p>Four kinds of system, from the model that scores a molecule to the platform that keeps it running. Each tile links to the work where I built it.</p></div>
       </div>
-      <div class="caps">${CAPS.map((c) => `
-        <article class="cap">
-          <figure class="cap-fig">${c.fig()}</figure>
-          <div class="cap-body">
-            <h3 class="h3">${c.title}</h3>
-            <p>${c.body}</p>
-            ${tags(c.tags)}
-            <p class="cap-where">Built at ${c.where.map(([t, h]) => `<a href="${h}">${t}</a>`).join(', ')}</p>
+      <div class="bento">${CAPS.map((c) => `
+        <article class="tile ${c.cls}" data-spot>
+          <div class="tile-head">
+            <span class="tile-ic${c.mat ? ' mat' : ''}">${IC[c.ic]}</span>
+            <ul class="tile-where" aria-label="Built at">${c.where.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul>
           </div>
+          <div class="tile-text">
+            <h3>${c.title}</h3>
+            <p>${c.body}</p>
+          </div>
+          <figure class="tile-fig">${c.fig()}</figure>
+          <div class="tile-foot">${tags(c.tags)}</div>
         </article>`).join('')}
       </div>
     </div>

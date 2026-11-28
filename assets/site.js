@@ -121,3 +121,16 @@
     io.observe(term);
   }
 })();
+
+/* Bento tiles: a soft spotlight follows the pointer. Pointer devices only. */
+(function () {
+  "use strict";
+  if (!window.matchMedia("(hover: hover)").matches) return;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-spot]"), function (el) {
+    el.addEventListener("pointermove", function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      el.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+  });
+})();

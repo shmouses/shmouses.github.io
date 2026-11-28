@@ -47,10 +47,11 @@ Any static server from the repo root, for example `npx serve .`
 
 ## Design notes
 
-Cool lab-paper ground (`#f5f7f4`) with green-black ink. Two accents that carry meaning:
-emerald for life sciences and the primary action, cobalt for materials and compute.
-Newsreader for headings, IBM Plex Sans for interface and body.
+One dark design system for every page ("lab at night"): green-black ground with a faint grid and
+soft emerald and cobalt light at the top. Emerald marks life sciences and the primary action, cobalt
+marks materials and compute, amber marks anything waiting on a human approval. Newsreader for
+headings, IBM Plex Sans for interface and body, Plex Mono for code and the agent terminal.
 
-The hero figure is the design, make, test, learn loop with an AI agent at the centre and a
-scientist approving each step: the kind of system the site is about. Motion is limited to one
-hero entrance and the pulse running round the loop; reduced-motion users get neither.
+The hero loop runs like a live agent (design, make, test, learn, then the scientist approves).
+"What I build" is a bento grid whose figures come from `tools/figures.mjs`; the harness band replays a
+ScrumScribe session. All motion pauses off-screen and rests under reduced motion.
