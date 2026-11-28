@@ -562,6 +562,41 @@ fs.writeFileSync(`${R}/writing/index.html`, head({
 </main>
 ` + foot);
 
+/* ---------------- Study notes: AWS ML Engineer Associate ----------------
+   Each module is a self-contained page at study/aws-ml-engineer/module-N/index.html (not generated here).
+   To add one: drop the page in its folder, add an entry below, run the build. */
+
+const STUDY = '/study/aws-ml-engineer/';
+const MODULES = [
+  { n: 1, slug: 'module-1', title: 'Ingest and store', task: 'Task 1.1',
+    desc: 'S3, EFS or FSx; storage classes and lifecycle cost; Kinesis, Firehose, MSK and Flink; Parquet and partitions; Glue catalog; encryption and replication; vector stores and Feature Store ingestion.' },
+  { n: 2, slug: 'module-2', title: 'Data preparation and features', task: 'Tasks 1.2, 1.3',
+    desc: 'Class imbalance, EDA, cleaning, scaling and encoding, target leakage, Data Wrangler, Feature Store, Clarify bias metrics, PII masking and data prep for RAG and fine-tuning.' },
+];
+
+fs.writeFileSync(`${R}${STUDY}index.html`, head({
+  title: 'AWS ML Engineer Associate study notes: Shayan Mousavi',
+  desc: 'Visual study notes for the AWS Certified Machine Learning Engineer – Associate (MLA-C02) exam: flowcharts, cheatsheets, interactive tools and practice questions, one module per topic.',
+  path: STUDY
+}) + `
+<main id="main">
+  <div class="wrap page-body">
+    <header class="page-head" data-enter>
+      <h1 class="display">AWS ML Engineer Associate, visually</h1>
+      <p class="lead">My study notes for the AWS Certified Machine Learning Engineer – Associate (MLA-C02) exam. Each module has a one-screen cheatsheet, flowcharts for the decisions the exam tests, small interactive tools, and practice questions with explanations.</p>
+    </header>
+    <div class="posts">${MODULES.map((m) => `
+      <a class="post" href="${STUDY}${m.slug}/">
+        <span class="post-meta" style="text-align:left">Module ${m.n}</span>
+        <div><h3>${m.title}</h3><p>${m.desc}</p></div>
+        <span class="post-meta">${m.task}</span>
+      </a>`).join('')}
+    </div>
+    <p class="lead" style="font-size:15px;margin:32px 0 64px">Independent notes built from the public exam guide and AWS documentation. Not affiliated with or endorsed by AWS. More modules as I work through the exam domains.</p>
+  </div>
+</main>
+` + foot);
+
 /* Article: keep the body text exactly, rewrap it. */
 const artPath = `${R}/writing/openai-protein-design/index.html`;
 const old = fs.readFileSync(artPath, 'utf8');
@@ -654,7 +689,7 @@ fs.writeFileSync(`${R}/404.html`, head({ title: 'Page not found: Shayan Mousavi'
 
 fs.writeFileSync(`${R}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', '/harnesses/', '/open-source/', '/writing/', '/writing/openai-protein-design/', '/about/'].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
+${['/', '/harnesses/', '/open-source/', '/writing/', '/writing/openai-protein-design/', '/about/', STUDY, ...MODULES.map((m) => `${STUDY}${m.slug}/`)].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
 </urlset>
 `);
 console.log('ok');
