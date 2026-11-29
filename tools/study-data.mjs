@@ -59,6 +59,8 @@ export const CERTS = [
         desc: 'Class imbalance, EDA, cleaning, scaling and encoding, target leakage, Data Wrangler, Feature Store, Clarify bias metrics, PII masking and data prep for RAG and fine-tuning.' },
       { n: 3, slug: 'module-3', title: 'Algorithms and training', tasks: ['2.1', '2.2'], added: '2026-11-28',
         desc: 'Problem framing, SageMaker built-in algorithms, training jobs, rare classes and PR-AUC, validation splits, MLflow tracking, Script Mode, distributed training, Spot and training security, plus AI services and foundation-model choices.' },
+      { n: 4, slug: 'module-4', title: 'Tuning and evaluation', tasks: ['2.3'], added: '2026-11-28',
+        desc: 'Automatic Model Tuning strategies and warm start, metrics for rare classes, choosing a threshold from costs or capacity, comparing models, training diagnostics, SHAP, post-training bias metrics, Model Registry approval, and evaluating generative AI and RAG.' },
     ],
   },
 ];

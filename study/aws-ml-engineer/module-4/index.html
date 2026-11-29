@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--site:theme--><script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><!--/site:theme-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Module 4: Tuning and evaluation, visually</title>
+<meta name="description" content="Visual study notes for AWS MLA-C02 Task 2.3: hyperparameter tuning with AMT, metrics for rare classes, threshold selection, model comparison, SHAP, post-training bias metrics, Model Registry approval, and evaluating generative AI and RAG.">
+<link rel="canonical" href="https://shmouses.github.io/study/aws-ml-engineer/module-4/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E9EEF1; --surface:#FFFFFF; --sunk:#DCE4E9; --ink:#14222B; --muted:#55656F; --line:#C3CED5;
+  --accent:#0E6F86; --accent-bg:#D7ECF1;
+  --hot:#C2364F; --hot-bg:#F8E1E6; --warm:#A86C08; --warm-bg:#F6EBD3;
+  --cool:#16867F; --cool-bg:#D9EFEC; --cold:#2C55A8; --cold-bg:#DFE6F5;
+  --good:#1E7A44; --good-bg:#DCF0E3; --bad:#B3261E; --bad-bg:#F8DEDC;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E171C; --surface:#16232A; --sunk:#1D2D35; --ink:#DDE7EC; --muted:#95A6B0; --line:#2C3E48;
+    --accent:#4DBFD6; --accent-bg:#13343D;
+    --hot:#F07B92; --hot-bg:#3A1C24; --warm:#E8B04C; --warm-bg:#352914;
+    --cool:#4CCBBF; --cool-bg:#123430; --cold:#8BA9F0; --cold-bg:#1C2643;
+    --good:#5FCB8A; --good-bg:#153424; --bad:#F2867D; --bad-bg:#3B1A18;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E171C; --surface:#16232A; --sunk:#1D2D35; --ink:#DDE7EC; --muted:#95A6B0; --line:#2C3E48;
+  --accent:#4DBFD6; --accent-bg:#13343D;
+  --hot:#F07B92; --hot-bg:#3A1C24; --warm:#E8B04C; --warm-bg:#352914;
+  --cool:#4CCBBF; --cool-bg:#123430; --cold:#8BA9F0; --cold-bg:#1C2643;
+  --good:#5FCB8A; --good-bg:#153424; --bad:#F2867D; --bad-bg:#3B1A18;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+img,svg{max-width:100%}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* nav */
+nav.chips{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.chips ul{list-style:none;margin:0 auto;padding:10px 16px;display:flex;gap:6px;overflow-x:auto;max-width:820px;scrollbar-width:none}
+nav.chips ul::-webkit-scrollbar{display:none}
+nav.chips a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:14px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+nav.chips a:hover{border-color:var(--accent)}
+
+main{max-width:760px;margin:0 auto;padding:0 18px 80px}
+header.hero{max-width:760px;margin:0 auto;padding:36px 18px 8px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0}
+h1{font-size:clamp(38px,10vw,64px);font-stretch:72%;font-weight:850;letter-spacing:-.01em}
+.lede{font-size:18px;color:var(--muted);max-width:60ch;margin:14px 0 22px}
+h2{font-size:clamp(28px,7vw,40px);font-stretch:78%;font-weight:800;margin:0 0 10px}
+h3{font-size:21px;font-stretch:88%;font-weight:750;margin:30px 0 8px}
+section{padding-top:52px}
+.secnum{font-family:var(--display);font-stretch:70%;font-weight:600;color:var(--muted);font-size:17px;display:block;margin-bottom:4px}
+p{margin:0 0 14px;max-width:68ch}
+.muted{color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 5px;border-radius:4px}
+
+/* thermal strip, the signature element */
+.thermal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0 6px;border-radius:10px;overflow:hidden}
+.thermal span{height:46px;display:flex;align-items:flex-end;padding:5px 6px;font-size:11px;line-height:1.15;color:#fff;font-weight:700}
+.thermal-legend{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.t1{background:#C2364F}.t2{background:#B5508A}.t3{background:#B7770C}.t4{background:#8E8A2A}.t5{background:#16867F}.t6{background:#2C6FA8}.t7{background:#2C3F8F}
+
+/* diagrams */
+figure{margin:18px 0 24px}
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.diagram svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:68ch}
+svg text{font-family:var(--body);fill:var(--ink)}
+svg .lb{font-size:11.5px;font-weight:700}
+svg .sb{font-size:9.6px;fill:var(--muted)}
+svg .tg{font-size:9.5px;font-weight:700}
+svg .bx{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+svg .bq{fill:var(--sunk);stroke:var(--line);stroke-width:1.2}
+svg .ba{fill:var(--accent-bg);stroke:var(--accent);stroke-width:1.3}
+svg .bh{fill:var(--hot-bg);stroke:var(--hot);stroke-width:1.3}
+svg .bw{fill:var(--warm-bg);stroke:var(--warm);stroke-width:1.3}
+svg .bc{fill:var(--cool-bg);stroke:var(--cool);stroke-width:1.3}
+svg .bk{fill:var(--cold-bg);stroke:var(--cold);stroke-width:1.3}
+svg .ar{stroke:var(--muted);stroke-width:1.4;fill:none;marker-end:url(#ah)}
+svg .ad{stroke:var(--muted);stroke-width:1.3;fill:none;stroke-dasharray:4 3;marker-end:url(#ah)}
+svg .ln{stroke:var(--muted);stroke-width:1.4;fill:none}
+svg .ahp{fill:var(--muted)}
+svg .yes{fill:var(--good);font-size:10px;font-weight:700}
+svg .no{fill:var(--bad);font-size:10px;font-weight:700}
+svg .fhot{fill:var(--hot)} svg .fwarm{fill:var(--warm)} svg .fcool{fill:var(--cool)} svg .fcold{fill:var(--cold)} svg .facc{fill:var(--accent)}
+svg .axis{stroke:var(--line);stroke-width:1}
+svg .grid{stroke:var(--line);stroke-width:.8;stroke-dasharray:2 3}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:14px 0 22px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-stretch:85%;font-weight:750;font-size:15px;background:var(--sunk)}
+tr:last-child td{border-bottom:0}
+
+/* storage class ladder */
+.ladder{list-style:none;margin:16px 0 22px;padding:0;display:grid;gap:8px}
+.ladder li{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:10px 12px}
+.ladder .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ladder strong{font-family:var(--display);font-stretch:85%;font-size:17px}
+.ladder .price{font-variant-numeric:tabular-nums;font-weight:700;color:var(--c)}
+.bar{height:8px;border-radius:4px;background:var(--sunk);margin:8px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:4px}
+.ladder .facts{font-size:13.5px;color:var(--muted)}
+
+/* callouts */
+.note,.extra,.pitfall{border-radius:12px;padding:13px 15px;margin:16px 0;font-size:15.5px}
+.note{background:var(--accent-bg);border:1px solid var(--accent)}
+.extra{background:var(--surface);border:1.5px dashed var(--cold)}
+.pitfall{background:var(--hot-bg);border:1px solid var(--hot)}
+.note b:first-child,.extra b:first-child,.pitfall b:first-child{display:block;font-family:var(--display);font-stretch:85%;font-size:16px;margin-bottom:3px}
+.extra ul,.pitfall ul,.note ul{margin:4px 0 0;padding-left:20px}
+
+/* interactive tools */
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0}
+.tool h3{margin-top:0}
+.q-label{font-weight:700;font-size:15px;margin:12px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:inherit;font-size:14.5px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 12px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.result{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--accent-bg);font-size:15.5px}
+.result strong{font-family:var(--display);font-stretch:85%;font-size:19px;display:block}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.inputs label{font-size:14px;font-weight:700;display:grid;gap:4px}
+.inputs input{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+
+/* columnar grid */
+.fgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:12px 0;font-size:12px;overflow-x:auto}
+.fgrid div{padding:6px 4px;background:var(--sunk);border-radius:4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .25s,color .25s}
+.fgrid .h{background:transparent;font-weight:700}
+.fgrid .on{background:var(--hot);color:#fff}
+.fgrid.pq .on{background:var(--cool);color:#fff}
+.meter{font-weight:700}
+
+/* partitions */
+.parts{display:grid;gap:12px;margin:16px 0}
+@media(min-width:620px){.parts{grid-template-columns:repeat(3,1fr)}}
+.part{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.part h4{margin:0 0 2px;font-family:var(--display);font-stretch:85%;font-size:17px}
+.part .verdict{font-size:13px;font-weight:700}
+.part .viz{display:grid;gap:2px;margin:10px 0;height:96px}
+.part p{font-size:14px;margin:0}
+.viz.many{grid-template-columns:repeat(16,1fr)}
+.viz.many i{background:var(--hot);opacity:.75;border-radius:1px}
+.viz.few{grid-template-columns:1fr 1fr;gap:4px}
+.viz.few i{background:var(--warm);border-radius:4px;opacity:.8}
+.viz.just{grid-template-columns:repeat(6,1fr);gap:4px}
+.viz.just i{background:var(--sunk);border-radius:4px}
+.viz.just i.hit{background:var(--cool)}
+.bad{color:var(--bad)} .good{color:var(--good)}
+
+/* steps */
+ol.cascade{list-style:none;counter-reset:s;padding:0;margin:16px 0}
+ol.cascade li{counter-increment:s;position:relative;padding:10px 12px 10px 48px;margin-bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:15.5px}
+ol.cascade li::before{content:counter(s);position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font-weight:700;font-size:14px;display:grid;place-items:center}
+@media(min-width:620px){ol.cascade li:nth-child(2){margin-left:18px}ol.cascade li:nth-child(3){margin-left:36px}ol.cascade li:nth-child(4){margin-left:54px}ol.cascade li:nth-child(5){margin-left:72px}ol.cascade li:nth-child(6){margin-left:90px}ol.cascade li:nth-child(7){margin-left:108px}}
+ol.cascade li b{font-family:var(--display);font-stretch:88%}
+ol.cascade li.twist::before{content:"!";background:var(--hot)}
+
+/* quiz */
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.score{font-family:var(--display);font-stretch:80%;font-size:22px;font-weight:800}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.qcard .stem{font-weight:700;margin-bottom:10px}
+.qcard .tag{font-size:12.5px;color:var(--muted);display:block;margin-bottom:6px}
+.qcard .opts{display:grid;gap:6px}
+.qcard .opts button{font:inherit;font-size:15px;text-align:left;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.qcard .opts button.right{background:var(--good-bg);border-color:var(--good)}
+.qcard .opts button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.qcard .opts button:disabled{cursor:default}
+.qcard .why{margin-top:10px;font-size:14.5px;padding:10px 12px;border-radius:9px;background:var(--sunk);display:none}
+.qcard.done .why{display:block}
+
+ul.flags{padding-left:20px}
+ul.flags li{margin-bottom:9px}
+
+/* version banner */
+.version{background:var(--warm-bg);border:1.5px solid var(--warm);border-radius:12px;padding:13px 15px;margin:18px 0 0;font-size:15.5px}
+.version b:first-child{display:block;font-family:var(--display);font-stretch:85%;font-size:17px;margin-bottom:3px}
+
+/* cheatsheet */
+.cheat{display:grid;gap:12px;margin-top:14px}
+@media(min-width:680px){.cheat{grid-template-columns:1fr 1fr}.cheat .wide{grid-column:1/-1}}
+.cs{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cs h3{margin:0 0 8px;font-size:18px}
+.cs table{min-width:0;font-size:13.8px}
+.cs td,.cs th{padding:5px 6px}
+.cs td:first-child{color:var(--muted)}
+.cs ul{margin:0;padding-left:18px;font-size:14.2px}
+.cs ul li{margin-bottom:4px}
+.cs .k{font-weight:700;font-variant-numeric:tabular-nums}
+.dom{display:grid;gap:6px;font-size:14px}
+.dom div{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:center}
+.dom .b{height:10px;border-radius:5px;background:var(--sunk);overflow:hidden;grid-column:1/-1;margin-top:-2px}
+.dom .b i{display:block;height:100%;background:var(--accent)}
+.dom .pct{text-align:right;font-weight:700}
+
+/* coverage map */
+.cov td:last-child{white-space:nowrap;font-weight:700}
+.full{color:var(--good)} .part-c{color:var(--warm)} .miss{color:var(--bad)}
+
+/* review answers */
+details.rq{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0}
+details.rq summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none}
+details.rq summary::-webkit-details-marker{display:none}
+details.rq summary::before{content:"+";display:inline-block;width:20px;color:var(--accent);font-weight:800}
+details.rq[open] summary::before{content:"−"}
+details.rq .ans{padding:0 14px 12px 34px;font-size:15.5px}
+details.rq .ans p{margin:0 0 8px}
+details.rq .ans ul{margin:0 0 8px;padding-left:18px}
+
+@media print{
+  nav.chips,#drill,.tool,footer{display:none}
+  body{background:#fff;font-size:12.5px}
+  section{padding-top:18px;break-inside:avoid-page}
+  .cs,.diagram{break-inside:avoid}
+}
+footer{max-width:760px;margin:0 auto;padding:0 18px 40px;font-size:13.5px;color:var(--muted)}
+
+/* ch2 additions */
+.swipe{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0 6px}
+@media(min-width:620px){.swipe{grid-template-columns:200px 1fr;align-items:center}}
+.rawcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.rawcard div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.rawcard div:last-child{border-bottom:0}
+.rawcard span:first-child{color:var(--muted)}
+.chipcloud{display:flex;flex-wrap:wrap;gap:6px}
+.chipcloud span{font-size:13px;padding:5px 9px;border-radius:999px;border:1.3px solid var(--c);background:var(--cb);color:var(--ink);white-space:nowrap}
+.fam{--c:var(--hot);--cb:var(--hot-bg)} .fam2{--c:var(--warm);--cb:var(--warm-bg)} .fam3{--c:var(--cool);--cb:var(--cool-bg)} .fam4{--c:var(--cold);--cb:var(--cold-bg)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.waffle{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;margin:12px 0 4px;max-width:520px}
+.waffle i{aspect-ratio:1;border-radius:1.5px;background:var(--sunk)}
+.waffle i.f{background:var(--hot)}
+
+.calc .outrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:12px}
+.calc .m{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.calc .m b{display:block;font-family:var(--display);font-stretch:80%;font-size:22px}
+.calc .m span{font-size:12.5px;color:var(--muted)}
+.calc .m.alert b{color:var(--bad)}
+
+.clockwrap{display:grid;gap:12px;align-items:center}
+@media(min-width:560px){.clockwrap{grid-template-columns:180px 1fr}}
+.clockwrap svg{max-width:180px;margin:0 auto;display:block}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+
+.scen{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--hot);border-radius:12px;padding:12px 14px;margin:12px 0}
+.scen h4{margin:0 0 6px;font-family:var(--display);font-stretch:85%;font-size:17px}
+.scen p{font-size:15px;margin:0 0 8px}
+.scen ol{margin:0 0 8px;padding-left:20px;font-size:15px}
+.scen details summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.scen details div{margin-top:8px;font-size:15px;padding:10px 12px;background:var(--sunk);border-radius:9px}
+pre.code{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-size:12.8px;line-height:1.5}
+pre.code code{background:none;padding:0}
+
+/* site bar */
+.sitebar{max-width:760px;margin:0 auto;padding:14px 18px 0;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;color:var(--muted)}
+.sitebar a{color:var(--muted);text-decoration:none}
+.sitebar a:hover{color:var(--accent);text-decoration:underline}
+
+/* module 3 additions */
+.stairs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-items:end;margin:10px 0 6px;max-width:620px}
+.stairs span{display:flex;align-items:flex-end;padding:6px 7px;border-radius:8px 8px 3px 3px;color:#fff;font-size:11.5px;line-height:1.15;font-weight:700}
+.st1{height:44px;background:#16867F}.st2{height:62px;background:#2C6FA8}.st3{height:80px;background:#8E8A2A}.st4{height:98px;background:#B7770C}.st5{height:116px;background:#C2364F}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bars .row{display:grid;grid-template-columns:120px 1fr 64px;gap:8px;align-items:center;font-size:14px}
+.bars .track{height:14px;border-radius:7px;background:var(--sunk);overflow:hidden}
+.bars .fill{height:100%;border-radius:7px;transition:width .25s}
+.bars .val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.cs{min-width:0}
+.cs td,.tw td code{overflow-wrap:anywhere}
+
+/* module 4 additions */
+.cgrid{display:grid;grid-template-columns:96px 1fr 1fr;gap:4px;max-width:520px;margin:12px 0 4px}
+.cg-h{font-size:12.5px;color:var(--muted);font-weight:700;display:flex;align-items:flex-end;padding:2px 4px}
+.cg-r{align-items:center}
+.cg{border-radius:10px;padding:10px;font-size:12.5px;line-height:1.25;color:var(--ink);border:1.5px solid var(--c);background:var(--cb);min-height:62px}
+.cg b{display:block;font-family:var(--display);font-stretch:80%;font-size:22px;color:var(--c)}
+.tp{--c:var(--cool);--cb:var(--cool-bg)} .fn{--c:var(--hot);--cb:var(--hot-bg)} .fp{--c:var(--warm);--cb:var(--warm-bg)} .tn{--c:var(--cold);--cb:var(--cold-bg)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ahp" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+</svg>
+
+<!--study-bar--><style>.sitebar{align-items:center;row-gap:4px}.sitebar .sb-sp{flex:1 1 auto}.sitebar .sb-act{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 4px;color:var(--muted)}.sitebar .sb-act svg{width:16px;height:16px}</style>
+<nav class="sitebar" aria-label="Breadcrumb"><a href="https://shmouses.github.io/">Shayan Mousavi</a><span aria-hidden="true">/</span><a href="https://shmouses.github.io/study/">Study notes</a><span aria-hidden="true">/</span><a href="https://shmouses.github.io/study/aws-ml-engineer/">AWS ML Engineer Associate</a><span class="sb-sp"></span><a class="sb-act" href="https://shmouses.github.io/study/aws-ml-engineer/module-4/" download="aws-mla-module-4.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg>Download</a></nav><!--/study-bar-->
+<header class="hero">
+  <h1>Tune it, measure it honestly, then decide where to draw the line</h1>
+  <p class="lede">Module 4 of a visual study guide for the AWS Certified Machine Learning Engineer – Associate (MLA‑C02) exam: hyperparameter tuning, metrics for rare classes, choosing a decision threshold, comparing models, explaining and checking them for bias, evaluating generative AI, and registering the winner for approval.</p>
+  <div class="cgrid" aria-label="Confusion matrix: the four outcomes every metric is built from">
+    <span class="cg-h"></span><span class="cg-h">Predicted fraud</span><span class="cg-h">Predicted legit</span>
+    <span class="cg-h cg-r">Actually fraud</span><span class="cg tp"><b>TP</b>caught</span><span class="cg fn"><b>FN</b>missed: money lost</span>
+    <span class="cg-h cg-r">Actually legit</span><span class="cg fp"><b>FP</b>false alarm: angry customer</span><span class="cg tn"><b>TN</b>left alone</span>
+  </div>
+</header>
+
+<nav class="chips" aria-label="Sections">
+  <ul>
+    <li><a href="#cheat">Cheatsheet</a></li>
+    <li><a href="#map">Map</a></li>
+    <li><a href="#tuning">Tuning</a></li>
+    <li><a href="#metrics">Metrics</a></li>
+    <li><a href="#threshold">Threshold</a></li>
+    <li><a href="#compare">Comparing</a></li>
+    <li><a href="#diagnose">Diagnostics</a></li>
+    <li><a href="#explain">Explaining</a></li>
+    <li><a href="#fairness">Fairness</a></li>
+    <li><a href="#registry">Registry</a></li>
+    <li><a href="#roi">Is it worth it</a></li>
+    <li><a href="#project">Project</a></li>
+    <li><a href="#gaps">Deep dives</a></li>
+    <li><a href="#review">Self‑check</a></li>
+    <li><a href="#drill">Exam drill</a></li>
+    <li><a href="#notes">Common traps</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<div class="version" role="note"><b>Exam version</b>These notes follow MLA‑C02 (the English MLA‑C01 exam ended on September 28, 2026). This module covers Task 2.3 (analyze and evaluate ML and AI performance), hyperparameter optimization from Task 2.2, and model versioning from Task 3.3. Two tools the exam still names, SageMaker Debugger and SageMaker Clarify, are now closed to new customers; the sections below cover both the names and the current replacements.</div>
+
+<!-- CHEATSHEET -->
+<section id="cheat" style="padding-top:34px">
+  <span class="secnum">Cheatsheet</span>
+  <h2>Everything to recall on one screen</h2>
+  <p class="muted">Each line maps an exam phrase to the answer it usually points to.</p>
+  <div class="cheat">
+    <div class="cs wide">
+      <h3>If the question says… pick</h3>
+      <div class="tw" style="margin:0;border:0"><table>
+        <tr><td>“Tune hyperparameters, learn from earlier trials”</td><td><b>AMT, Bayesian</b> strategy</td></tr>
+        <tr><td>“Run as many trials in parallel as possible”</td><td><b>Random</b> search</td></tr>
+        <tr><td>“Deep learning; stop weak trials after a few epochs”</td><td><b>Hyperband</b> (set early stopping to OFF)</td></tr>
+        <tr><td>“Try every combination of a few categorical values”</td><td><b>Grid</b> search (categorical only)</td></tr>
+        <tr><td>“Continue a previous tuning job”</td><td><b>Warm start</b>, IDENTICAL_DATA_AND_ALGORITHM</td></tr>
+        <tr><td>“Re‑tune on new data, reuse what was learned”</td><td><b>Warm start</b>, TRANSFER_LEARNING</td></tr>
+        <tr><td>“Learning rate range spans 0.0001 to 0.1”</td><td><b>Logarithmic</b> scaling</td></tr>
+        <tr><td>“Stop poor training jobs early to save cost”</td><td>Tuner <b>early stopping = Auto</b></td></tr>
+        <tr><td>“Rare positive class; one summary number”</td><td><b>PR‑AUC</b> (not accuracy, not ROC‑AUC alone)</td></tr>
+        <tr><td>“Missing a positive is very costly”</td><td>Prioritize <b>recall</b>; lower the threshold</td></tr>
+        <tr><td>“False alarms are very costly”</td><td>Prioritize <b>precision</b>; raise the threshold</td></tr>
+        <tr><td>“Balance precision and recall in one number”</td><td><b>F1</b></td></tr>
+        <tr><td>“Reviewers can handle only N alerts a day”</td><td>Set the threshold by <b>capacity</b> (top N scores)</td></tr>
+        <tr><td>“Different costs for FP and FN”</td><td>Choose the threshold that <b>minimizes expected cost</b></td></tr>
+        <tr><td>“Predict a number; penalize big errors more”</td><td><b>RMSE</b> (MAE if outliers shouldn’t dominate)</td></tr>
+        <tr><td>“Multi‑class with rare classes that matter”</td><td><b>Macro</b>‑averaged F1</td></tr>
+        <tr><td>“Why did the model flag this one transaction?”</td><td><b>SHAP</b> local explanation</td></tr>
+        <tr><td>“Do two groups get flagged at different rates?”</td><td><b>DPPL</b> / <b>DI</b> (post‑training)</td></tr>
+        <tr><td>“Do two groups get different recall?”</td><td><b>RD</b>, recall difference</td></tr>
+        <tr><td>“Bias in labels before training”</td><td><b>CI</b>, <b>DPL</b> (pre‑training)</td></tr>
+        <tr><td>“Detect overfitting or vanishing gradients during training”</td><td><b>Debugger</b> rules (exam name); today <b>TensorBoard / MLflow + CloudWatch</b></td></tr>
+        <tr><td>“Version models, require sign‑off before deploy”</td><td><b>Model Registry</b>, PendingManualApproval → Approved</td></tr>
+        <tr><td>“Deploy automatically when a model is approved”</td><td><b>EventBridge</b> rule on the approval change</td></tr>
+        <tr><td>“Document intended use, risks and metrics”</td><td><b>SageMaker Model Cards</b></td></tr>
+        <tr><td>“New model sees real traffic, users see old one”</td><td><b>Shadow test</b></td></tr>
+        <tr><td>“Score a translation or summary against a reference”</td><td><b>BLEU</b> (translation), <b>ROUGE</b> (summaries), <b>BERTScore</b> (meaning)</td></tr>
+        <tr><td>“Grade LLM answers at scale without people”</td><td><b>LLM‑as‑a‑judge</b> (Bedrock Evaluations)</td></tr>
+        <tr><td>“Check RAG answers stay true to retrieved text”</td><td><b>Faithfulness</b>, Bedrock Knowledge Base evaluation</td></tr>
+      </table></div>
+    </div>
+
+    <div class="cs">
+      <h3>Formulas</h3>
+      <ul>
+        <li>Precision <span class="k">TP / (TP + FP)</span></li>
+        <li>Recall (TPR) <span class="k">TP / (TP + FN)</span></li>
+        <li>F1 <span class="k">2PR / (P + R)</span></li>
+        <li>False‑positive rate <span class="k">FP / (FP + TN)</span></li>
+        <li>Specificity <span class="k">TN / (TN + FP)</span></li>
+        <li>Accuracy <span class="k">(TP + TN) / all</span></li>
+        <li>DPPL <span class="k">q̂a − q̂d</span>; DI <span class="k">q̂d / q̂a</span> (1 = parity)</li>
+        <li>Expected cost <span class="k">FN × cost_FN + FP × cost_FP</span></li>
+      </ul>
+    </div>
+
+    <div class="cs">
+      <h3>Tuning in one breath</h3>
+      <ul>
+        <li>Built‑in XGBoost tunes on <code>validation:auc</code>, <code>f1</code>, <code>logloss</code> and others, <b>not</b> <code>aucpr</code></li>
+        <li>Its learning rate is <code>eta</code></li>
+        <li>High parallelism makes Bayesian behave like random</li>
+        <li>Warm start: up to 5 parents, same objective metric</li>
+        <li>Up to 500 training jobs per tuning job, parents included</li>
+      </ul>
+    </div>
+
+    <div class="cs">
+      <h3>Governance in one breath</h3>
+      <ul>
+        <li>Registry statuses: <b>PendingManualApproval</b>, <b>Approved</b>, <b>Rejected</b></li>
+        <li>Attach metrics, bias and explainability reports to the model version</li>
+        <li>Clarify and Debugger: closed to new customers. Bias metrics with pandas/scikit‑learn, explanations with the SHAP library</li>
+        <li>Profiler support ends June 30, 2027</li>
+      </ul>
+    </div>
+
+    <div class="cs">
+      <h3>MLA‑C02 tasks this module covers</h3>
+      <div class="dom">
+        <div><span>2.3 Analyze and evaluate performance</span><span class="pct">main</span><span class="b"><i style="width:100%"></i></span></div>
+        <div><span>2.2.3 Hyperparameter optimization</span><span class="pct">one skill</span><span class="b"><i style="width:30%"></i></span></div>
+        <div><span>3.3.6 Model versions for audit</span><span class="pct">one skill</span><span class="b"><i style="width:30%"></i></span></div>
+      </div>
+      <p class="muted" style="font-size:13.5px;margin:10px 0 0">Mostly Domain 2, ML Model and FM Development (24%).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 1 MAP -->
+<section id="map">
+  <span class="secnum">1</span>
+  <h2>The module on one page</h2>
+  <p>A trained model is a candidate, not a product. This is the path from candidate to approved version.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 450" role="img" aria-label="From tuning to approval">
+        <rect class="bw" x="60" y="6" width="220" height="42" rx="9"/><text class="lb" x="170" y="24" text-anchor="middle">Tune hyperparameters</text><text class="sb" x="170" y="39" text-anchor="middle">AMT: Bayesian, random, Hyperband, grid</text>
+        <path class="ar" d="M170,48 V64"/>
+        <rect class="bc" x="60" y="66" width="220" height="42" rx="9"/><text class="lb" x="170" y="84" text-anchor="middle">Evaluate on held‑out data</text><text class="sb" x="170" y="99" text-anchor="middle">PR‑AUC, precision, recall, F1</text>
+        <path class="ar" d="M170,108 V124"/>
+        <rect class="bh" x="60" y="126" width="220" height="42" rx="9"/><text class="lb" x="170" y="144" text-anchor="middle">Pick the decision threshold</text><text class="sb" x="170" y="159" text-anchor="middle">costs, capacity or a precision target</text>
+        <path class="ar" d="M170,168 V184"/>
+        <rect class="bq" x="60" y="186" width="220" height="42" rx="9"/><text class="lb" x="170" y="204" text-anchor="middle">Compare candidates</text><text class="sb" x="170" y="219" text-anchor="middle">metrics, spread, latency, cost</text>
+        <path class="ar" d="M120,228 L84,252"/><path class="ar" d="M220,228 L256,252"/>
+        <rect class="bk" x="6" y="254" width="156" height="50" rx="9"/><text class="lb" x="84" y="274" text-anchor="middle">Explain it</text><text class="sb" x="84" y="290" text-anchor="middle">feature importance, SHAP</text>
+        <rect class="bk" x="178" y="254" width="156" height="50" rx="9"/><text class="lb" x="256" y="274" text-anchor="middle">Check fairness</text><text class="sb" x="256" y="290" text-anchor="middle">DPPL, DI, recall gap</text>
+        <path class="ar" d="M84,304 L150,330"/><path class="ar" d="M256,304 L190,330"/>
+        <rect class="ba" x="60" y="332" width="220" height="42" rx="9"/><text class="lb" x="170" y="350" text-anchor="middle">Register a model version</text><text class="sb" x="170" y="365" text-anchor="middle">metrics + reports, PendingManualApproval</text>
+        <path class="ar" d="M170,374 V390"/>
+        <rect class="bc" x="60" y="392" width="220" height="42" rx="9"/><text class="lb" x="170" y="410" text-anchor="middle">Human approval</text><text class="sb" x="170" y="425" text-anchor="middle">Approved triggers deployment</text>
+      </svg>
+    </div>
+  </figure>
+</section>
+
+<!-- 2 TUNING -->
+<section id="tuning">
+  <span class="secnum">2</span>
+  <h2>Automatic Model Tuning (AMT)</h2>
+  <p>AMT launches many training jobs with different hyperparameters inside ranges you set, watches one objective metric, and reports the best job. Your choices: the strategy, the ranges, the objective, and the budget.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 310" role="img" aria-label="Choosing a tuning strategy">
+        <rect class="bq" x="6" y="6" width="200" height="50" rx="10"/><text class="lb" x="106" y="27" text-anchor="middle">Only a few categorical values,</text><text class="lb" x="106" y="43" text-anchor="middle">and you want every combination?</text>
+        <path class="ar" d="M206,31 H232"/><text class="yes" x="219" y="25" text-anchor="middle">Yes</text>
+        <rect class="bx" x="234" y="6" width="100" height="50" rx="10"/><text class="lb" x="284" y="27" text-anchor="middle">Grid</text><text class="sb" x="284" y="43" text-anchor="middle">categorical only</text>
+        <path class="ar" d="M106,56 V80"/><text class="no" x="116" y="72">No</text>
+        <rect class="bq" x="6" y="82" width="200" height="50" rx="10"/><text class="lb" x="106" y="103" text-anchor="middle">Iterative training that reports</text><text class="lb" x="106" y="119" text-anchor="middle">a metric every epoch?</text>
+        <path class="ar" d="M206,107 H232"/><text class="yes" x="219" y="101" text-anchor="middle">Yes</text>
+        <rect class="bh" x="234" y="82" width="100" height="50" rx="10"/><text class="lb" x="284" y="103" text-anchor="middle">Hyperband</text><text class="sb" x="284" y="119" text-anchor="middle">drops weak trials</text>
+        <path class="ar" d="M106,132 V156"/><text class="no" x="116" y="148">No</text>
+        <rect class="bq" x="6" y="158" width="200" height="50" rx="10"/><text class="lb" x="106" y="179" text-anchor="middle">Need to run most trials</text><text class="lb" x="106" y="195" text-anchor="middle">at the same time?</text>
+        <path class="ar" d="M206,183 H232"/><text class="yes" x="219" y="177" text-anchor="middle">Yes</text>
+        <rect class="bw" x="234" y="158" width="100" height="50" rx="10"/><text class="lb" x="284" y="179" text-anchor="middle">Random</text><text class="sb" x="284" y="195" text-anchor="middle">fully parallel</text>
+        <path class="ar" d="M106,208 V232"/><text class="no" x="116" y="224">No</text>
+        <rect class="bc" x="6" y="234" width="200" height="50" rx="10"/><text class="lb" x="106" y="255" text-anchor="middle">Bayesian (default)</text><text class="sb" x="106" y="271" text-anchor="middle">learns from each finished trial</text>
+        <text class="sb" x="6" y="302">Bayesian needs trials to finish before it can learn: keep parallelism low.</text>
+      </svg>
+    </div>
+  </figure>
+
+  <h3>Ranges and scaling</h3>
+  <div class="tw"><table>
+    <tr><th>Range type</th><th>Example</th><th>Scaling</th></tr>
+    <tr><td><code>ContinuousParameter</code></td><td><code>eta</code> 0.01–0.5</td><td><b>Logarithmic</b> when the range spans orders of magnitude</td></tr>
+    <tr><td><code>IntegerParameter</code></td><td><code>max_depth</code> 3–10</td><td><b>Linear</b></td></tr>
+    <tr><td><code>CategoricalParameter</code></td><td>optimizer in {adam, sgd}</td><td>n/a</td></tr>
+    <tr><td>Values close to 1</td><td>momentum 0.9–0.999</td><td><b>ReverseLogarithmic</b></td></tr>
+  </table></div>
+
+  <div class="tool calc" id="gridcalc">
+    <h3>Why grid search explodes</h3>
+    <p class="muted" style="font-size:15px">Values tried per hyperparameter, if each were a grid.</p>
+    <div class="inputs">
+      <label>Hyperparameters <input type="number" id="gP" min="1" max="10" value="5"></label>
+      <label>Values each <input type="number" id="gV" min="2" max="20" value="6"></label>
+      <label>Minutes per job <input type="number" id="gM" min="1" value="12"></label>
+    </div>
+    <div class="outrow" id="gridOut" aria-live="polite"></div>
+  </div>
+
+  <h3>Built‑in XGBoost: what you can tune toward</h3>
+  <div class="tw"><table>
+    <tr><th>Objective metrics</th><th>Most influential hyperparameters</th></tr>
+    <tr><td><code>validation:auc</code>, <code>f1</code>, <code>accuracy</code>, <code>error</code>, <code>logloss</code>, <code>rmse</code>, <code>mae</code>, <code>map</code>, <code>ndcg</code> and others. <b><code>aucpr</code> is not on the list.</b></td><td><code>alpha</code>, <code>min_child_weight</code>, <code>subsample</code>, <code>eta</code>, <code>num_round</code></td></tr>
+  </table></div>
+  <div class="note"><b>Tuning on a rare class</b>With the built‑in XGBoost, tune on <code>validation:f1</code> or <code>validation:auc</code>, then compare finalists on PR‑AUC with your own evaluation step. To tune directly on PR‑AUC, use Script Mode, print the metric, and capture it with a <code>metric_definitions</code> regex.</div>
+
+  <h3>Warm start</h3>
+  <div class="tw"><table>
+    <tr><th>Type</th><th>Data and algorithm</th><th>Use it to</th></tr>
+    <tr><td><b>IDENTICAL_DATA_AND_ALGORITHM</b></td><td>Must match the parents</td><td>Continue a search: more jobs, narrower ranges</td></tr>
+    <tr><td><b>TRANSFER_LEARNING</b></td><td>Can change (new data, new image version)</td><td>Re‑tune on a fresh data snapshot</td></tr>
+  </table></div>
+  <p>Limits: up to 5 parent jobs, all finished; the same objective metric; parameter types can’t change; parents’ jobs count toward the 500‑job cap.</p>
+</section>
+
+<!-- 3 METRICS -->
+<section id="metrics">
+  <span class="secnum">3</span>
+  <h2>Metrics built from four numbers</h2>
+  <p>Every classification metric comes from the confusion matrix. Type any four counts to see how they move.</p>
+  <div class="tool calc" id="cmcalc">
+    <h3>Confusion‑matrix calculator</h3>
+    <div class="inputs">
+      <label>TP (caught) <input type="number" id="cTP" min="0" value="40"></label>
+      <label>FN (missed) <input type="number" id="cFN" min="0" value="10"></label>
+      <label>FP (false alarms) <input type="number" id="cFP" min="0" value="360"></label>
+      <label>TN (left alone) <input type="number" id="cTN" min="0" value="9590"></label>
+    </div>
+    <div class="outrow" id="cmOut" aria-live="polite"></div>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Metric</th><th>Question it answers</th><th>Watch out</th></tr>
+    <tr><td><b>Precision</b></td><td>Of the flags, how many were real?</td><td>Can be high while missing most positives</td></tr>
+    <tr><td><b>Recall</b></td><td>Of the real positives, how many did we flag?</td><td>Flag everything and it reaches 100%</td></tr>
+    <tr><td><b>F1</b></td><td>One number that needs both</td><td>Weights precision and recall equally; use F‑beta to favour one</td></tr>
+    <tr><td><b>ROC‑AUC</b></td><td>How well are positives ranked above negatives, overall?</td><td>Flattering when negatives vastly outnumber positives</td></tr>
+    <tr><td><b>PR‑AUC</b></td><td>Precision across all recall levels</td><td>Baseline equals the positive rate (0.005 here), not 0.5</td></tr>
+    <tr><td><b>Accuracy</b></td><td>Share of all predictions that were right</td><td>Meaningless for rare classes</td></tr>
+  </table></div>
+</section>
+
+<!-- 4 THRESHOLD -->
+<section id="threshold">
+  <span class="secnum">4</span>
+  <h2>The threshold is a business decision</h2>
+  <p>A classifier outputs a score. Where you cut that score decides who gets flagged. 0.5 is just a default; the right cut comes from costs, review capacity or a policy limit.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 214" role="img" aria-label="Four ways to choose a threshold">
+        <rect class="bh" x="6" y="6" width="160" height="96" rx="9"/><text class="lb" x="86" y="26" text-anchor="middle">Minimize cost</text><text class="sb" x="86" y="44" text-anchor="middle">price each FN and FP;</text><text class="sb" x="86" y="57" text-anchor="middle">pick the cut with the</text><text class="sb" x="86" y="70" text-anchor="middle">lowest total</text><text class="sb" x="86" y="88" text-anchor="middle">best when costs are known</text>
+        <rect class="bw" x="174" y="6" width="160" height="96" rx="9"/><text class="lb" x="254" y="26" text-anchor="middle">Fit review capacity</text><text class="sb" x="254" y="44" text-anchor="middle">team reviews N a day:</text><text class="sb" x="254" y="57" text-anchor="middle">flag the top N scores</text><text class="sb" x="254" y="88" text-anchor="middle">best when people review</text>
+        <rect class="bc" x="6" y="110" width="160" height="96" rx="9"/><text class="lb" x="86" y="130" text-anchor="middle">Precision target</text><text class="sb" x="86" y="148" text-anchor="middle">“9 in 10 flags must</text><text class="sb" x="86" y="161" text-anchor="middle">be real”: lowest cut</text><text class="sb" x="86" y="174" text-anchor="middle">that reaches it</text><text class="sb" x="86" y="192" text-anchor="middle">best for auto‑declines</text>
+        <rect class="bk" x="174" y="110" width="160" height="96" rx="9"/><text class="lb" x="254" y="130" text-anchor="middle">Cap on false alarms</text><text class="sb" x="254" y="148" text-anchor="middle">“block under 1% of</text><text class="sb" x="254" y="161" text-anchor="middle">good customers”: max</text><text class="sb" x="254" y="174" text-anchor="middle">recall within the cap</text><text class="sb" x="254" y="192" text-anchor="middle">best for policy limits</text>
+      </svg>
+    </div>
+  </figure>
+
+  <div class="tool calc" id="thr">
+    <h3>Threshold explorer</h3>
+    <p class="muted" style="font-size:15px">Simulated scores for 100,000 transactions with 500 frauds. Move the threshold and set your costs.</p>
+    <label class="q-label" for="tSlider">Threshold: <span id="tVal">0.50</span></label>
+    <input type="range" id="tSlider" min="0.01" max="0.99" step="0.01" value="0.5">
+    <svg id="prChart" viewBox="0 0 340 150" role="img" aria-label="Precision and recall against threshold" style="width:100%;max-width:520px;display:block;margin:10px auto 0"></svg>
+    <div class="inputs" style="margin-top:8px">
+      <label>Cost of a missed fraud ($) <input type="number" id="cfn" min="0" value="180"></label>
+      <label>Cost of a false alarm ($) <input type="number" id="cfp" min="0" step="0.5" value="4"></label>
+      <label>Review capacity (alerts) <input type="number" id="cap" min="1" value="600"></label>
+    </div>
+    <div class="outrow" id="thrOut" aria-live="polite"></div>
+    <div class="result" id="thrBest" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 5 COMPARE -->
+<section id="compare">
+  <span class="secnum">5</span>
+  <h2>Comparing candidates fairly</h2>
+  <p>Compare models on the same data split and the same evaluation code, then look past the headline metric.</p>
+  <div class="tw"><table>
+    <tr><th>Check</th><th>Why</th></tr>
+    <tr><td><b>Primary metric</b> on held‑out data (PR‑AUC here)</td><td>The number you’ll defend</td></tr>
+    <tr><td><b>Spread</b> across folds or random seeds</td><td>If the spread is bigger than the gap between two models, they’re tied</td></tr>
+    <tr><td><b>Training vs validation gap</b></td><td>A large gap signals overfitting</td></tr>
+    <tr><td><b>Metric at your chosen threshold</b></td><td>Two models with equal PR‑AUC can differ where you operate</td></tr>
+    <tr><td><b>Latency and cost</b> per prediction</td><td>Real‑time fraud has a tight time budget</td></tr>
+    <tr><td><b>Explainability and fairness</b></td><td>Regulated decisions need both</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <tr><th>Candidate</th><th>PR‑AUC (± seeds)</th><th>Recall @ 600 alerts</th><th>p99 latency</th><th>Verdict</th></tr>
+    <tr><td>XGBoost, tuned</td><td>0.71 ± 0.01</td><td>74%</td><td>8 ms</td><td><b>Ship</b></td></tr>
+    <tr><td>XGBoost, default</td><td>0.66 ± 0.02</td><td>69%</td><td>8 ms</td><td>Baseline</td></tr>
+    <tr><td>Neural network</td><td>0.70 ± 0.03</td><td>73%</td><td>21 ms</td><td>Tied on quality, slower, harder to explain</td></tr>
+    <tr><td>Linear Learner</td><td>0.55 ± 0.01</td><td>58%</td><td>3 ms</td><td>Too weak</td></tr>
+  </table></div>
+  <p class="muted" style="font-size:14px">Illustrative numbers. Log every candidate in MLflow (or SageMaker Experiments, its Studio Classic predecessor) so the table can be regenerated from the runs.</p>
+</section>
+
+<!-- 6 DIAGNOSE -->
+<section id="diagnose">
+  <span class="secnum">6</span>
+  <h2>Diagnosing training from its curves</h2>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 252" role="img" aria-label="Four loss-curve shapes and what they mean">
+        <g id="curves"></g>
+      </svg>
+    </div>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Debugger rule (exam name)</th><th>What it detects</th><th>Usual fix</th></tr>
+    <tr><td><b>LossNotDecreasing</b></td><td>Loss flat or stuck</td><td>Check learning rate and data</td></tr>
+    <tr><td><b>Overfit</b></td><td>Validation worsens while training improves</td><td>Early stopping, regularization</td></tr>
+    <tr><td><b>Overtraining</b></td><td>Training continues long after the best point</td><td>Early stopping</td></tr>
+    <tr><td><b>VanishingGradient</b> / <b>ExplodingTensor</b></td><td>Gradients near zero, or values blow up</td><td>Activations, initialization, gradient clipping, lower LR</td></tr>
+    <tr><td><b>ClassImbalance</b></td><td>Skewed labels during training</td><td>Weights, resampling</td></tr>
+  </table></div>
+  <div class="extra"><b>Current tools</b>SageMaker Debugger is closed to new customers, and SageMaker Profiler support ends June 30, 2027. AWS points to MLflow or TensorBoard for training metrics, TensorBoard for gradients and weights, the PyTorch or TensorFlow profiler for GPU kernels, and CloudWatch metrics and alarms for CPU, GPU, memory and disk. GPU utilization stuck low usually means the data pipeline can’t keep up.</div>
+</section>
+
+<!-- 7 EXPLAIN -->
+<section id="explain">
+  <span class="secnum">7</span>
+  <h2>Explaining what the model learned</h2>
+  <div class="tw"><table>
+    <tr><th>XGBoost importance type</th><th>Measures</th><th>Watch out</th></tr>
+    <tr><td><b>gain</b></td><td>Average loss reduction when a feature is used</td><td>The most useful default</td></tr>
+    <tr><td><b>cover</b></td><td>How many rows the feature’s splits affect</td><td>Breadth, not strength</td></tr>
+    <tr><td><b>weight</b></td><td>How often the feature is used to split</td><td>Favors features with many distinct values</td></tr>
+  </table></div>
+  <p>Built‑in importance is global and has no direction. <b>SHAP</b> values explain single predictions: each feature pushes the score up or down from a baseline, and the pushes add up to the prediction.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 262" role="img" aria-label="SHAP waterfall for one transaction">
+        <text class="lb" x="6" y="14">Why this transaction scored 0.33 (log‑odds view)</text>
+        <g id="shap"></g>
+      </svg>
+    </div>
+    <figcaption>Illustrative values. Average SHAP magnitudes across many rows give a global ranking with direction. Clarify ran SHAP under the hood; with Clarify closed to new customers, use the SHAP library directly.</figcaption>
+  </figure>
+  <div class="pitfall"><b>Low importance is not proof of fairness</b>Dropping a protected attribute, or seeing it rank low, doesn’t mean the model ignores it: zip code, merchant mix or transaction times can stand in for it. Measure outcomes by group (section 8).</div>
+</section>
+
+<!-- 8 FAIRNESS -->
+<section id="fairness">
+  <span class="secnum">8</span>
+  <h2>Post‑training fairness</h2>
+  <p>Pre‑training metrics (Module 2) look at the labels. Post‑training metrics look at the model’s predictions by group. First decide the <b>favorable outcome</b>: here, not being flagged.</p>
+  <div class="tw"><table>
+    <tr><th>Metric</th><th>Compares across groups</th></tr>
+    <tr><td><b>DPPL</b></td><td>Share predicted positive (difference)</td></tr>
+    <tr><td><b>DI</b> Disparate impact</td><td>Share predicted positive (ratio); 1 = parity, and many teams investigate below 0.8</td></tr>
+    <tr><td><b>RD</b> Recall difference</td><td>True‑positive rate</td></tr>
+    <tr><td><b>AD</b> Accuracy difference</td><td>Accuracy</td></tr>
+    <tr><td><b>DAR</b> Difference in acceptance rates</td><td>Precision</td></tr>
+    <tr><td><b>SD</b> Specificity difference</td><td>True‑negative rate</td></tr>
+    <tr><td><b>TE</b> Treatment equality</td><td>Ratio of false positives to false negatives</td></tr>
+    <tr><td><b>CDDPL</b>, <b>FT</b>, <b>GE</b></td><td>Disparity within subgroups, counterfactual fliptest, generalized entropy</td></tr>
+  </table></div>
+  <div class="tool calc" id="faircalc">
+    <h3>DPPL, DI and recall gap</h3>
+    <div class="inputs">
+      <label>Group a: rows <input type="number" id="fa" min="1" value="8000"></label>
+      <label>Group a: flagged <input type="number" id="fafl" min="0" value="240"></label>
+      <label>Group a: recall % <input type="number" id="far" min="0" max="100" value="78"></label>
+      <label>Group d: rows <input type="number" id="fd" min="1" value="2000"></label>
+      <label>Group d: flagged <input type="number" id="fdfl" min="0" value="110"></label>
+      <label>Group d: recall % <input type="number" id="fdr" min="0" max="100" value="66"></label>
+    </div>
+    <div class="outrow" id="fairOut" aria-live="polite"></div>
+  </div>
+  <div class="extra"><b>After Clarify</b>Clarify is closed to new customers; existing customers keep it. The metrics are published formulas, so compute them with pandas and scikit‑learn from labels and predictions per group, and log the results to MLflow next to the model.</div>
+</section>
+
+<!-- 9 REGISTRY -->
+<section id="registry">
+  <span class="secnum">9</span>
+  <h2>Model Registry and approval</h2>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 300" role="img" aria-label="Model Registry approval workflow">
+        <rect class="bq" x="60" y="6" width="220" height="42" rx="9"/><text class="lb" x="170" y="24" text-anchor="middle">Model package group</text><text class="sb" x="170" y="39" text-anchor="middle">one per use case, e.g. card‑fraud</text>
+        <path class="ar" d="M170,48 V64"/>
+        <rect class="ba" x="40" y="66" width="260" height="56" rx="9"/><text class="lb" x="170" y="86" text-anchor="middle">New model version</text><text class="sb" x="170" y="102" text-anchor="middle">artifact, image, metrics, bias and explanation</text><text class="sb" x="170" y="114" text-anchor="middle">reports; status PendingManualApproval</text>
+        <path class="ar" d="M170,122 V140"/>
+        <rect class="bw" x="90" y="142" width="160" height="36" rx="9"/><text class="lb" x="170" y="165" text-anchor="middle">Reviewer decides</text>
+        <path class="ar" d="M120,178 L70,204"/><path class="ar" d="M220,178 L270,204"/>
+        <rect class="bc" x="6" y="206" width="150" height="50" rx="9"/><text class="lb" x="81" y="226" text-anchor="middle">Approved</text><text class="sb" x="81" y="242" text-anchor="middle">EventBridge → deploy</text>
+        <rect class="bh" x="184" y="206" width="150" height="50" rx="9"/><text class="lb" x="259" y="226" text-anchor="middle">Rejected</text><text class="sb" x="259" y="242" text-anchor="middle">reason recorded</text>
+        <text class="sb" x="170" y="280" text-anchor="middle">Roll back = redeploy an earlier Approved version.</text><text class="sb" x="170" y="294" text-anchor="middle">Model Cards record intended use, risks and evaluation.</text>
+      </svg>
+    </div>
+  </figure>
+  <ul class="flags">
+    <li>Register with the SDK (<code>model.register(...)</code>) or <code>CreateModelPackage</code>; a pipeline step can register automatically.</li>
+    <li>Attach the evaluation report through <code>ModelMetrics</code> so the reviewer sees numbers, not a promise.</li>
+    <li>Approval can be manual, or automated in a pipeline when metrics clear a bar; either way, the status change is what deployment listens for.</li>
+    <li>Share model versions across accounts (for example, dev to prod) with resource policies.</li>
+  </ul>
+</section>
+
+<!-- 10 ROI -->
+<section id="roi">
+  <span class="secnum">10</span>
+  <h2>Is the model worth running?</h2>
+  <p>Price the outcomes at your chosen threshold. Example: 300 fraud attempts a day averaging $180, 80% caught, 2,000 false alarms a day at $1.50 of friction each, and $4,000 a month for training, hosting and monitoring.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 262" role="img" aria-label="Monthly value waterfall: 1,296,000 dollars prevented, minus 90,000 friction, minus 4,000 platform, equals 1,202,000 net">
+        <line class="axis" x1="10" y1="220" x2="334" y2="220"/>
+        <rect x="20" y="40" width="60" height="180" rx="3" class="fcool"/><text class="lb" x="50" y="34" text-anchor="middle">$1,296k</text>
+        <line class="grid" x1="80" y1="40" x2="100" y2="40"/>
+        <rect x="100" y="40" width="60" height="12.5" rx="2" class="fwarm"/><text class="lb" x="130" y="34" text-anchor="middle">−$90k</text>
+        <line class="grid" x1="160" y1="52.5" x2="180" y2="52.5"/>
+        <rect x="180" y="52.5" width="60" height="3" rx="1" class="fhot"/><text class="lb" x="210" y="46" text-anchor="middle">−$4k</text>
+        <line class="grid" x1="240" y1="55.5" x2="260" y2="55.5"/>
+        <rect x="260" y="55.5" width="60" height="164.5" rx="3" class="fcold"/><text class="lb" x="290" y="49" text-anchor="middle">$1,202k</text>
+        <text class="sb" x="50" y="234" text-anchor="middle">Fraud</text><text class="sb" x="50" y="246" text-anchor="middle">prevented</text>
+        <text class="sb" x="130" y="234" text-anchor="middle">Customer</text><text class="sb" x="130" y="246" text-anchor="middle">friction</text>
+        <text class="sb" x="210" y="234" text-anchor="middle">Platform</text><text class="sb" x="210" y="246" text-anchor="middle">cost</text>
+        <text class="sb" x="290" y="234" text-anchor="middle">Net per</text><text class="sb" x="290" y="246" text-anchor="middle">month</text>
+      </svg>
+    </div>
+    <figcaption>300 × 0.8 × $180 × 30 = $1,296,000; 2,000 × $1.50 × 30 = $90,000. Re‑run it at a few thresholds: the best threshold maximizes net value, which is the same as minimizing expected cost.</figcaption>
+  </figure>
+</section>
+
+<!-- 11 PROJECT -->
+<section id="project">
+  <span class="secnum">11</span>
+  <h2>Hands‑on project: decide like an engineer</h2>
+  <p>Three situations you will meet when tuning and evaluating for real. Pick an answer, then open the reasoning.</p>
+
+  <div class="scen"><h4>1. A Bayesian search that didn’t learn</h4>
+    <p>A tuning job uses the Bayesian strategy with max_jobs=24 and max_parallel_jobs=24. The results look no better than random.</p>
+    <ol type="a"><li>Raise max_jobs to 200</li><li>Lower max_parallel_jobs (for example to 3–4), or switch to random search on purpose</li><li>Switch to grid search</li></ol>
+    <details><summary>Suggested answer</summary><div><b>b.</b> Bayesian search chooses each trial from finished ones. Launch all 24 at once and none has finished, so every trial is effectively random. Fewer parallel jobs let it learn; if wall‑clock time matters more, use random search deliberately.</div></details>
+  </div>
+
+  <div class="scen"><h4>2. The objective metric that doesn’t exist</h4>
+    <p>A tuning job on the built‑in XGBoost sets <code>objective_metric_name='validation:aucpr'</code> and fails immediately.</p>
+    <ol type="a"><li>Rename it to validation:pr_auc</li><li>Tune on validation:f1 or validation:auc and compare finalists on PR‑AUC yourself, or use Script Mode and emit PR‑AUC with a metric_definitions regex</li><li>Remove the objective metric</li></ol>
+    <details><summary>Suggested answer</summary><div><b>b.</b> Built‑in algorithms can only be tuned on the metrics they publish, and the built‑in XGBoost list doesn’t include <code>aucpr</code>. Script Mode lets you print any metric and capture it from the logs.</div></details>
+  </div>
+
+  <div class="scen"><h4>3. More alerts than people</h4>
+    <p>At the default 0.5 threshold the model raises 2,300 alerts a day. The review team can handle 600.</p>
+    <ol type="a"><li>Hire more reviewers before launch</li><li>Set the threshold so about 600 transactions a day score above it, and report precision and recall at that point</li><li>Keep 0.5 and review a random 600</li></ol>
+    <details><summary>Suggested answer</summary><div><b>b.</b> Capacity is a constraint, so the threshold follows from it. Ranking by score and reviewing the top 600 catches far more fraud than a random sample of the 2,300.</div></details>
+  </div>
+
+  <h3>The build, step by step</h3>
+  <ol class="cascade">
+    <li><b>Tune</b> the Module 3 XGBoost with AMT: Bayesian, 30 jobs, 3 in parallel, objective <code>validation:f1</code>, <code>eta</code> on a log scale, early stopping Auto.</li>
+    <li><b>Evaluate</b> the top 3 on the untouched test set: PR‑AUC, plus precision and recall at several thresholds.</li>
+    <li><b>Pick the threshold</b> twice, by cost and by a 600‑alert capacity, and compare the two.</li>
+    <li><b>Explain</b> with SHAP: a global summary and three individual flagged transactions.</li>
+    <li><b>Check fairness</b> with pandas: DPPL, DI and recall gap across age bands at the chosen threshold.</li>
+    <li><b>Register</b> the winner with its metrics and reports as PendingManualApproval, and write a Model Card.</li>
+    <li><b>Approve</b> it and confirm an EventBridge rule sees the status change.</li>
+    <li class="twist"><b>Is the winner really better?</b> Retrain the top two configurations with three random seeds each. If the seed‑to‑seed spread is larger than the gap between them, call it a tie and pick on latency and explainability.</li>
+  </ol>
+</section>
+
+<!-- 12 GAPS -->
+<section id="gaps">
+  <span class="secnum">12</span>
+  <h2>The rest of the exam guide for this module</h2>
+  <p>Every skill MLA‑C02 lists for Task 2.3, plus related skills from 2.2 and 3.3, where each is covered, then a short lesson for each one the sections above don’t fully reach.</p>
+  <div class="tw"><table class="cov">
+    <tr><th>Skill in the exam guide</th><th>Where</th></tr>
+    <tr><td>2.2.3 Hyperparameter optimization (AMT)</td><td>Section 2</td></tr>
+    <tr><td>2.3.1 Reproducible experiments (MLflow, Bedrock evaluations, Prompt Management)</td><td>Section 5, Module 3, deep dive 6</td></tr>
+    <tr><td>2.3.2 Performance baselines and drift detection</td><td>Deep dive 2</td></tr>
+    <tr><td>2.3.3 Shadow variants vs production variants</td><td>Deep dive 3</td></tr>
+    <tr><td>2.3.4 Explain model outputs</td><td>Section 7</td></tr>
+    <tr><td>2.3.5 Debug convergence</td><td>Section 6</td></tr>
+    <tr><td>2.3.6 Evaluation for traditional ML and GenAI</td><td>Sections 3–4, deep dives 1 and 4</td></tr>
+    <tr><td>2.3.7 Human evaluation, human‑in‑the‑loop</td><td>Deep dive 5</td></tr>
+    <tr><td>2.3.8 BLEU, ROUGE, BERTScore, semantic similarity</td><td>Deep dive 4</td></tr>
+    <tr><td>2.3.9 AI evaluation, bias detection, LLM‑as‑a‑judge</td><td>Section 8, deep dive 6</td></tr>
+    <tr><td>2.3.10 RAG monitoring and retrieval accuracy</td><td>Deep dive 7</td></tr>
+    <tr><td>3.3.6 Model versions (Model Registry, MLflow)</td><td>Section 9</td></tr>
+  </table></div>
+
+  <h3>Deep dive 1: regression and multi‑class metrics</h3>
+  <div class="tw"><table>
+    <tr><th>Metric</th><th>Meaning</th><th>Use when</th></tr>
+    <tr><td><b>MAE</b></td><td>Average absolute error</td><td>Errors should count linearly; outliers shouldn’t dominate</td></tr>
+    <tr><td><b>RMSE</b></td><td>Square root of average squared error</td><td>Big errors are much worse than small ones</td></tr>
+    <tr><td><b>R²</b></td><td>Share of variance explained</td><td>Comparing to predicting the mean</td></tr>
+    <tr><td><b>MAPE</b></td><td>Average percentage error</td><td>Scale‑free reporting; breaks near zero</td></tr>
+    <tr><td><b>Macro F1</b></td><td>Average of per‑class F1</td><td>Every class matters equally, including rare ones</td></tr>
+    <tr><td><b>Micro / weighted F1</b></td><td>Pooled, or weighted by class size</td><td>Overall performance dominated by big classes</td></tr>
+  </table></div>
+
+  <h3>Deep dive 2: baselines and drift</h3>
+  <ul class="flags">
+    <li><b>Baselines to beat:</b> the current production model, a simple rule (“flag above $2,000 at night”), and a simple model. A new model must beat all three on the same data.</li>
+    <li><b>Monitoring baseline:</b> statistics of the training data (and of the model’s quality) captured before launch, so live data can be compared with it. SageMaker Model Monitor creates these baselines and schedules the comparisons.</li>
+    <li><b>Data drift:</b> inputs change (new merchants, new devices). <b>Concept drift:</b> the link between inputs and labels changes (fraudsters change tactics). Detect data drift with distribution tests such as KS or PSI; concept drift needs fresh labels.</li>
+  </ul>
+
+  <h3>Deep dive 3: shadow tests vs A/B tests</h3>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 200" role="img" aria-label="Shadow testing compared with A/B testing">
+        <text class="lb" x="84" y="14" text-anchor="middle">Shadow test</text><text class="lb" x="256" y="14" text-anchor="middle">A/B test</text>
+        <rect class="bx" x="34" y="24" width="100" height="30" rx="7"/><text class="sb" x="84" y="43" text-anchor="middle">all requests</text>
+        <path class="ar" d="M64,54 L44,80"/><path class="ad" d="M104,54 L124,80"/>
+        <rect class="bc" x="6" y="82" width="76" height="44" rx="7"/><text class="sb" x="44" y="100" text-anchor="middle">production</text><text class="sb" x="44" y="113" text-anchor="middle">answers user</text>
+        <rect class="bk" x="86" y="82" width="76" height="44" rx="7"/><text class="sb" x="124" y="100" text-anchor="middle">shadow: copy,</text><text class="sb" x="124" y="113" text-anchor="middle">output logged</text>
+        <rect class="bx" x="206" y="24" width="100" height="30" rx="7"/><text class="sb" x="256" y="43" text-anchor="middle">requests split</text>
+        <path class="ar" d="M236,54 L216,80"/><path class="ar" d="M276,54 L296,80"/>
+        <rect class="bc" x="178" y="82" width="76" height="44" rx="7"/><text class="sb" x="216" y="100" text-anchor="middle">variant A</text><text class="sb" x="216" y="113" text-anchor="middle">90% of users</text>
+        <rect class="bw" x="258" y="82" width="76" height="44" rx="7"/><text class="sb" x="296" y="100" text-anchor="middle">variant B</text><text class="sb" x="296" y="113" text-anchor="middle">10% of users</text>
+        <text class="sb" x="84" y="150" text-anchor="middle">no user risk; compare</text><text class="sb" x="84" y="163" text-anchor="middle">latency, errors, outputs</text>
+        <text class="sb" x="256" y="150" text-anchor="middle">real outcomes; measures</text><text class="sb" x="256" y="163" text-anchor="middle">business impact</text>
+        <text class="sb" x="170" y="192" text-anchor="middle">Usual order: offline evaluation → shadow → A/B or canary → full rollout.</text>
+      </svg>
+    </div>
+  </figure>
+
+  <h3>Deep dive 4: metrics for generated text</h3>
+  <div class="tw"><table>
+    <tr><th>Metric</th><th>Compares</th><th>Typical use</th></tr>
+    <tr><td><b>BLEU</b></td><td>n‑gram precision against reference text</td><td>Machine translation</td></tr>
+    <tr><td><b>ROUGE</b> (‑1, ‑2, ‑L)</td><td>n‑gram and longest‑sequence recall against a reference</td><td>Summarization</td></tr>
+    <tr><td><b>BERTScore</b></td><td>Similarity of contextual embeddings</td><td>Paraphrases: same meaning, different words</td></tr>
+    <tr><td><b>Semantic similarity</b></td><td>Cosine similarity of sentence embeddings</td><td>Answer matches the reference in meaning</td></tr>
+    <tr><td><b>Perplexity</b></td><td>How surprised a model is by text</td><td>Language‑model fit, not answer quality</td></tr>
+    <tr><td><b>Exact match / F1</b></td><td>Token overlap with a short answer</td><td>Extractive question answering</td></tr>
+  </table></div>
+  <p>Reference‑based scores reward word overlap, so a correct answer worded differently can score low. Pair them with meaning‑based scores, a judge model or people.</p>
+
+  <h3>Deep dive 5: people in the loop</h3>
+  <ul class="flags">
+    <li><b>Bedrock model evaluation with human workers:</b> your team or AWS‑managed reviewers rate or compare model outputs.</li>
+    <li><b>Amazon Augmented AI (A2I):</b> sends low‑confidence predictions to human reviewers in production.</li>
+    <li><b>SageMaker Ground Truth:</b> labeling and rating jobs for building evaluation sets.</li>
+    <li>Give reviewers a rubric and measure agreement between them; disagreement means the rubric is unclear.</li>
+  </ul>
+
+  <h3>Deep dive 6: evaluating foundation models</h3>
+  <div class="tw"><table>
+    <tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr>
+    <tr><td><b>Automatic metrics</b> (programmatic)</td><td>Cheap, repeatable</td><td>Misses meaning and tone</td></tr>
+    <tr><td><b>LLM‑as‑a‑judge</b></td><td>Scales; grades correctness, helpfulness, harmfulness</td><td>Judge can be biased; spot‑check with people</td></tr>
+    <tr><td><b>Human evaluation</b></td><td>Best for nuance and brand fit</td><td>Slow and costly</td></tr>
+  </table></div>
+  <p>On AWS: <b>Amazon Bedrock Evaluations</b> (automatic, LLM‑as‑a‑judge and human jobs), the open‑source <b>fmeval</b> library for SageMaker‑hosted models, and <b>Bedrock Prompt Management</b> to version the prompts you evaluate. Responsible‑AI checks (toxicity, harmfulness, bias, refusals) belong in the same evaluation set.</p>
+
+  <h3>Deep dive 7: evaluating and monitoring RAG</h3>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 190" role="img" aria-label="RAG evaluation splits into retrieval and generation">
+        <rect class="bx" x="110" y="6" width="120" height="30" rx="7"/><text class="lb" x="170" y="26" text-anchor="middle">Question</text>
+        <path class="ar" d="M140,36 L84,62"/><path class="ar" d="M200,36 L256,62"/>
+        <rect class="bk" x="6" y="64" width="156" height="92" rx="9"/><text class="lb" x="84" y="84" text-anchor="middle">Retrieval</text><text class="sb" x="84" y="102" text-anchor="middle">context relevance</text><text class="sb" x="84" y="115" text-anchor="middle">context coverage</text><text class="sb" x="84" y="128" text-anchor="middle">recall@k, MRR</text><text class="sb" x="84" y="146" text-anchor="middle">fix: chunking, embeddings</text>
+        <rect class="bw" x="178" y="64" width="156" height="92" rx="9"/><text class="lb" x="256" y="84" text-anchor="middle">Generation</text><text class="sb" x="256" y="102" text-anchor="middle">faithfulness (grounded)</text><text class="sb" x="256" y="115" text-anchor="middle">correctness, completeness</text><text class="sb" x="256" y="128" text-anchor="middle">citation precision</text><text class="sb" x="256" y="146" text-anchor="middle">fix: prompt, model</text>
+        <text class="sb" x="170" y="178" text-anchor="middle">Bedrock KB evaluation: retrieve‑only or retrieve‑and‑generate</text>
+      </svg>
+    </div>
+    <figcaption>Evaluate retrieval separately: if the right passage never arrives, no generator can answer well.</figcaption>
+  </figure>
+</section>
+
+<!-- 13 REVIEW -->
+<section id="review">
+  <span class="secnum">13</span>
+  <h2>Self‑check questions</h2>
+  <p>Answer each one aloud first, then open it to check.</p>
+  <details class="rq"><summary>1. How does Bayesian tuning differ from random and grid search, and when is each better?</summary><div class="ans">
+    <p>Bayesian search models how hyperparameters relate to the objective and picks each new trial from finished results, so it needs fewer jobs but runs more sequentially. Random search samples independently, so it parallelizes fully. Grid search tries every combination of categorical values and only suits small spaces. Hyperband suits iterative training that reports metrics per epoch, stopping weak trials early.</p>
+  </div></details>
+  <details class="rq"><summary>2. Why can’t you rely on accuracy for fraud, and what replaces it?</summary><div class="ans">
+    <p>With 0.5% fraud, predicting “legit” for everything scores 99.5% accuracy and catches nothing, because true negatives dominate the formula. Use precision, recall, F1 and PR‑AUC, and always look at the confusion matrix at your chosen threshold.</p>
+  </div></details>
+  <details class="rq"><summary>3. What do you give up when you raise the threshold?</summary><div class="ans">
+    <p>Fewer transactions get flagged, so precision usually rises and false alarms fall, but more fraud slips through, so recall drops. Lowering it does the reverse. Where to sit depends on the cost of a missed fraud versus a false alarm, and on how many alerts people can review.</p>
+  </div></details>
+  <details class="rq"><summary>4. Name three ways to choose a threshold.</summary><div class="ans"><ul>
+    <li>Minimize expected cost: FN × cost of a miss + FP × cost of a false alarm.</li>
+    <li>Fit review capacity: flag the top N scores a day.</li>
+    <li>Meet a target: a minimum precision, or a maximum false‑positive rate, then maximize recall within it.</li>
+  </ul></div></details>
+  <details class="rq"><summary>5. When would you use warm start, and which type?</summary><div class="ans">
+    <p>To continue a search with more jobs or narrower ranges on the same data and algorithm, use IDENTICAL_DATA_AND_ALGORITHM. To re‑tune after the data or algorithm version changes, use TRANSFER_LEARNING. Both need the same objective metric and allow up to 5 finished parent jobs.</p>
+  </div></details>
+  <details class="rq"><summary>6. How do feature importance and SHAP differ?</summary><div class="ans">
+    <p>Built‑in importance (gain, cover, weight) ranks features globally with no direction. SHAP assigns each feature a signed contribution for each prediction, so you can explain one decision and, by averaging, get a global view with direction.</p>
+  </div></details>
+  <details class="rq"><summary>7. What do DPPL and DI measure, and how do they relate?</summary><div class="ans">
+    <p>Both compare how often each group receives positive predictions. DPPL is the difference between the groups’ rates; DI is the ratio of the disadvantaged group’s rate to the advantaged group’s. DPPL = 0 and DI = 1 both mean demographic parity. Pair them with recall difference, since equal flag rates can still hide unequal error rates.</p>
+  </div></details>
+  <details class="rq"><summary>8. How does a model move from registered to deployed?</summary><div class="ans">
+    <p>It’s registered as a version in a model package group with its artifact, image, metrics and reports, status PendingManualApproval. A reviewer or an automated check sets it to Approved or Rejected. An EventBridge rule on the approval change starts the deployment pipeline. Earlier Approved versions stay available for rollback.</p>
+  </div></details>
+  <details class="rq"><summary>9. How do you tell if two candidate models are really different?</summary><div class="ans">
+    <p>Evaluate both on the same held‑out data with the same code, repeat across folds or random seeds, and compare the gap with the spread. If the spread is larger, they’re tied; decide on latency, cost, explainability and fairness.</p>
+  </div></details>
+  <details class="rq"><summary>10. How would you evaluate a RAG assistant?</summary><div class="ans">
+    <p>Split it: score retrieval (are the right passages found? context relevance and coverage, recall@k) and generation (is the answer correct, complete and faithful to the retrieved text, with accurate citations?). Use a labeled question set, an LLM judge with human spot checks, and keep running it after launch.</p>
+  </div></details>
+</section>
+
+<!-- 14 DRILL -->
+<section id="drill">
+  <span class="secnum">14</span>
+  <h2>Exam drill</h2>
+  <div class="quiz-head"><p style="margin:0">Scenario questions in the exam’s style. Tap an answer to see why.</p><span class="score" id="score">0 / 0</span></div>
+  <div id="quiz"></div>
+  <button class="btn primary" id="resetQuiz" type="button">Reset the drill</button>
+</section>
+
+<!-- 15. NOTES -->
+<section id="notes">
+  <span class="secnum">15</span>
+  <h2>Common traps and outdated advice</h2>
+  <p>Mistakes that show up often in tutorials and sample code, with the fix.</p>
+  <ul class="flags">
+    <li>The built‑in XGBoost’s tunable metrics don’t include <code>aucpr</code>. Tune on <code>validation:f1</code> or <code>validation:auc</code>, or emit PR‑AUC from Script Mode.</li>
+    <li>The built‑in XGBoost calls its learning rate <code>eta</code>; ranges keyed <code>learning_rate</code> belong to other frameworks.</li>
+    <li>Recommending a log scale for the learning rate means setting <code>scaling_type='Logarithmic'</code>; a plain continuous range samples linearly and wastes trials at the top of the range.</li>
+    <li>Running Bayesian search with parallelism equal to the job count turns it into random search.</li>
+    <li>“Bayesian always wins” is too strong: random search is better when you need full parallelism, and Hyperband beats both for iterative training.</li>
+    <li>Review capacity sets alert volume, not a precision target. If people can review 600 a day, flag the top 600 and then read off precision and recall.</li>
+    <li>Equal or low feature importance for a protected attribute doesn’t show fairness; proxies carry the same information. Measure outcomes by group.</li>
+    <li>SageMaker Clarify and SageMaker Debugger are closed to new customers; existing users keep them. The exam may still name both, so know what they do and their replacements.</li>
+    <li>SageMaker Profiler support ends June 30, 2027. Use the framework profiler with TensorBoard, and CloudWatch.</li>
+    <li>Report metrics from code, on a test set the model never saw during tuning; tuning on the test set quietly turns it into a validation set.</li>
+    <li>SageMaker Experiments is the Studio Classic tool; managed MLflow is the current one. The concepts map one to one.</li>
+  </ul>
+</section>
+
+</main>
+<footer>Independent study notes for the AWS Certified Machine Learning Engineer – Associate (MLA‑C02) exam, built from the public exam guide and AWS documentation. Not affiliated with or endorsed by AWS. Prices are approximate us‑east‑1 list prices and change over time. <a href="https://shmouses.github.io/study/aws-ml-engineer/">All modules</a></footer>
+
+<script>
+(function(){
+  function $(id){return document.getElementById(id)}
+  function fmt(x,d){return isFinite(x)?x.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):'n/a'}
+  function pct(x,d){return isFinite(x)?fmt(x*100,d===undefined?1:d)+'%':'n/a'}
+  var ns='http://www.w3.org/2000/svg';
+  function el(t,a,txt){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;return e}
+  function m(v,label,alert){return '<div class="m'+(alert?' alert':'')+'"><b>'+v+'</b><span>'+label+'</span></div>'}
+
+  /* grid explosion */
+  function grid(){
+    var p=Math.max(1,Math.min(10,+$('gP').value||1)),v=Math.max(2,+$('gV').value||2),mn=Math.max(1,+$('gM').value||1);
+    var jobs=Math.pow(v,p),hrs=jobs*mn/60;
+    $('gridOut').innerHTML=m(fmt(jobs,0),'grid combinations',jobs>500)+m(fmt(hrs,0)+' h','compute time')+m('20–50','typical Bayesian budget');
+  }
+  ['gP','gV','gM'].forEach(function(i){$(i).addEventListener('input',grid)});grid();
+
+  /* confusion matrix */
+  function cm(){
+    var tp=Math.max(0,+$('cTP').value||0),fn=Math.max(0,+$('cFN').value||0),fp=Math.max(0,+$('cFP').value||0),tn=Math.max(0,+$('cTN').value||0);
+    var P=tp/(tp+fp),R=tp/(tp+fn),F=2*P*R/(P+R),A=(tp+tn)/(tp+fn+fp+tn),FPR=fp/(fp+tn);
+    $('cmOut').innerHTML=m(pct(P),'precision',P<.2)+m(pct(R),'recall',R<.5)+m(fmt(F,2),'F1')+m(pct(FPR,2),'false‑positive rate')+m(pct(A),'accuracy');
+  }
+  ['cTP','cFN','cFP','cTN'].forEach(function(i){$(i).addEventListener('input',cm)});cm();
+
+  /* threshold explorer: simulated scores binned into 100 buckets */
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+  var B=100,legit=new Array(B).fill(0),fraud=new Array(B).fill(0),NL=99500,NF=500;
+  for(var i=0;i<NL;i++){var s=Math.pow(rnd(),173)*0.99;legit[Math.min(B-1,Math.floor(s*B))]++}
+  for(var j=0;j<NF;j++){var f=1-Math.pow(rnd(),1.4)*0.99;fraud[Math.min(B-1,Math.floor(f*B))]++}
+  var cL=new Array(B+1).fill(0),cF=new Array(B+1).fill(0);
+  for(var b=B-1;b>=0;b--){cL[b]=cL[b+1]+legit[b];cF[b]=cF[b+1]+fraud[b]}
+  function at(t){var k=Math.round(t*B);return{tp:cF[k],fp:cL[k],fn:NF-cF[k],tn:NL-cL[k]}}
+  function chart(t){
+    var svg=$('prChart');while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var X=function(v){return 30+v*300},Y=function(v){return 125-v*110};
+    svg.appendChild(el('line',{x1:30,y1:125,x2:330,y2:125,class:'axis'}));
+    svg.appendChild(el('line',{x1:30,y1:15,x2:30,y2:125,class:'axis'}));
+    var pp='',rp='';
+    for(var k=1;k<B;k++){var c=at(k/B),p=c.tp+c.fp?c.tp/(c.tp+c.fp):1,r=c.tp/NF;pp+=(k===1?'M':'L')+X(k/B).toFixed(1)+','+Y(p).toFixed(1);rp+=(k===1?'M':'L')+X(k/B).toFixed(1)+','+Y(r).toFixed(1)}
+    svg.appendChild(el('path',{d:pp,fill:'none',stroke:'var(--hot)','stroke-width':2.5}));
+    svg.appendChild(el('path',{d:rp,fill:'none',stroke:'var(--cool)','stroke-width':2.5}));
+    svg.appendChild(el('line',{x1:X(t),y1:15,x2:X(t),y2:125,stroke:'var(--accent)','stroke-width':1.5,'stroke-dasharray':'4 3'}));
+    svg.appendChild(el('text',{x:30,y:142,class:'sb'},'0'));svg.appendChild(el('text',{x:330,y:142,class:'sb','text-anchor':'end'},'threshold 1.0'));
+    svg.appendChild(el('text',{x:24,y:19,class:'sb','text-anchor':'end'},'1'));
+    svg.appendChild(el('text',{x:40,y:12,class:'tg fhot'},'precision'));svg.appendChild(el('text',{x:110,y:12,class:'tg fcool'},'recall'));
+  }
+  function thr(){
+    var t=+$('tSlider').value,cfn=Math.max(0,+$('cfn').value||0),cfp=Math.max(0,+$('cfp').value||0),cap=Math.max(1,+$('cap').value||1);
+    $('tVal').textContent=t.toFixed(2);
+    var c=at(t),P=c.tp+c.fp?c.tp/(c.tp+c.fp):NaN,R=c.tp/NF,cost=c.fn*cfn+c.fp*cfp;
+    $('thrOut').innerHTML=m(fmt(c.tp+c.fp,0),'alerts',c.tp+c.fp>cap)+m(pct(P),'precision')+m(pct(R),'recall')+m('$'+fmt(cost,0),'expected cost');
+    var best=1,bc=Infinity,capT=null;
+    for(var k=1;k<B;k++){var q=at(k/B),cc=q.fn*cfn+q.fp*cfp;if(cc<bc){bc=cc;best=k}if(capT===null&&q.tp+q.fp<=cap)capT=k}
+    var qb=at(best/B),qc=capT!==null?at(capT/B):null;
+    $('thrBest').innerHTML='<strong>Cheapest threshold: '+(best/B).toFixed(2)+'</strong>Expected cost $'+fmt(bc,0)+', recall '+pct(qb.tp/NF)+', '+fmt(qb.tp+qb.fp,0)+' alerts. '+
+      (qc?'To stay within '+fmt(cap,0)+' alerts, use '+(capT/B).toFixed(2)+': recall '+pct(qc.tp/NF)+', precision '+pct(qc.tp/(qc.tp+qc.fp))+'.':'');
+    chart(t);
+  }
+  ['tSlider','cfn','cfp','cap'].forEach(function(i){$(i).addEventListener('input',thr)});thr();
+
+  /* loss-curve small multiples */
+  var g=$('curves'),panels=[
+    {x:6,y:6,t:'Healthy',s:'both fall, then level',tr:'M0,10 C20,50 40,62 140,68',va:'M0,14 C20,52 40,62 140,66',c:'bc'},
+    {x:174,y:6,t:'Overfitting',s:'validation turns up',tr:'M0,10 C30,50 60,64 140,72',va:'M0,14 C30,48 50,52 70,50 S110,40 140,30',c:'bh'},
+    {x:6,y:120,t:'Learning rate too high',s:'jumps around or blows up',tr:'M0,40 L14,22 L28,50 L42,18 L56,56 L70,14 L84,60 L98,10 L112,62 L126,8 L140,64',va:'',c:'bw'},
+    {x:174,y:120,t:'Not learning',s:'flat: LR too low, bad data',tr:'M0,20 C40,22 90,23 140,24',va:'M0,24 C40,26 90,26 140,27',c:'bk'}
+  ];
+  panels.forEach(function(p){
+    var gg=el('g',{transform:'translate('+p.x+','+p.y+')'});
+    gg.appendChild(el('rect',{x:0,y:0,width:160,height:108,rx:9,class:p.c}));
+    gg.appendChild(el('text',{x:80,y:18,class:'lb','text-anchor':'middle'},p.t));
+    var cg=el('g',{transform:'translate(10,26)'});
+    cg.appendChild(el('path',{d:p.tr,fill:'none',stroke:'var(--cool)','stroke-width':2}));
+    if(p.va)cg.appendChild(el('path',{d:p.va,fill:'none',stroke:'var(--hot)','stroke-width':2}));
+    gg.appendChild(cg);
+    gg.appendChild(el('text',{x:80,y:102,class:'sb','text-anchor':'middle'},p.s));
+    g.appendChild(gg);
+  });
+  g.appendChild(el('text',{x:6,y:246,class:'tg fcool'},'training loss'));g.appendChild(el('text',{x:90,y:246,class:'tg fhot'},'validation loss'));
+
+  /* SHAP waterfall (log-odds) */
+  var sv=$('shap'),items=[['Baseline (average)',-5.3,'base'],['Card used 4× in last hour',2.1],['Amount 6× card’s usual',1.4],['Merchant category risk',0.9],['Night‑time purchase',0.6],['Account open 6 years',-0.4]];
+  var X=function(v){return 150+(v+6)*28},y=28,cur=0;
+  items.forEach(function(it,ix){
+    var lbl=it[0],v=it[1],x0,x1;
+    if(it[2]==='base'){x0=X(-6);x1=X(v);cur=v}else{x0=X(cur);x1=X(cur+v);cur+=v}
+    var lo=Math.min(x0,x1),w=Math.max(2,Math.abs(x1-x0));
+    sv.appendChild(el('text',{x:144,y:y+13,class:'sb','text-anchor':'end'},lbl));
+    sv.appendChild(el('rect',{x:lo,y:y,width:w,height:18,rx:3,class:it[2]==='base'?'fcold':(v>0?'fhot':'fcool')}));
+    sv.appendChild(el('text',{x:(v>0||it[2]==='base')?lo+w+4:lo-4,y:y+13,class:'tg','text-anchor':(v>0||it[2]==='base')?'start':'end'},(it[2]==='base'?'':(v>0?'+':''))+v.toFixed(1)));
+    y+=28;
+  });
+  sv.appendChild(el('text',{x:144,y:y+13,class:'lb','text-anchor':'end'},'Prediction'));
+  sv.appendChild(el('rect',{x:X(-6),y:y,width:X(cur)-X(-6),height:18,rx:3,class:'facc'}));
+  sv.appendChild(el('text',{x:X(cur)+4,y:y+13,class:'tg'},'−0.7'));
+  sv.appendChild(el('text',{x:170,y:y+40,class:'sb','text-anchor':'middle'},'−0.7 log‑odds = probability 0.33. Red pushes toward fraud, teal away.'));
+
+  /* fairness */
+  function fair(){
+    var na=Math.max(1,+$('fa').value||1),nd=Math.max(1,+$('fd').value||1),fa=Math.max(0,+$('fafl').value||0),fd=Math.max(0,+$('fdfl').value||0);
+    var ra=(+$('far').value||0)/100,rd=(+$('fdr').value||0)/100;
+    var qa=fa/na,qd=fd/nd,dppl=qa-qd,di=qa?qd/qa:NaN;
+    $('fairOut').innerHTML=m(pct(qa),'flag rate, group a')+m(pct(qd),'flag rate, group d')+m(fmt(dppl*100,1)+' pts','DPPL (a − d)',Math.abs(dppl)>.01)+
+      m(fmt(di,2),'DI (d ÷ a)',di<.8||di>1.25)+m(fmt((ra-rd)*100,0)+' pts','recall difference',Math.abs(ra-rd)>.05);
+  }
+  ['fa','fafl','far','fd','fdfl','fdr'].forEach(function(i){$(i).addEventListener('input',fair)});fair();
+
+  /* quiz */
+  var Q=[
+    {t:'Core',s:'A team wants AMT to use results from finished training jobs to choose the next hyperparameters.',o:['Grid','Random','Bayesian','Manual'],a:2,w:'Bayesian search models the relationship between settings and the objective and picks each trial from finished results.'},
+    {t:'Core',s:'A deep‑learning model reports validation loss every epoch. The team wants to stop unpromising trials early and give more epochs to good ones.',o:['Grid','Hyperband','Random','Bayesian with max_parallel_jobs=1'],a:1,w:'Hyperband uses intermediate results to reallocate resources. Its early stopping is internal, so the tuner’s early stopping must be OFF.'},
+    {t:'Core',s:'Which tuning strategy supports only categorical hyperparameters?',o:['Grid','Random','Bayesian','Hyperband'],a:0,w:'Grid search enumerates combinations of categorical values; the job count is calculated from them.'},
+    {t:'Core',s:'A learning‑rate range spans 0.0001 to 0.1. How should AMT sample it?',o:['Linear','Logarithmic','Reverse logarithmic','Categorical'],a:1,w:'Log scaling spreads trials evenly across orders of magnitude.'},
+    {t:'Core',s:'A finished tuning job found a promising region. The team wants a follow‑up job on the same data and algorithm that builds on it.',o:['New job from scratch','Warm start, IDENTICAL_DATA_AND_ALGORITHM','Warm start, TRANSFER_LEARNING','Grid search'],a:1,w:'Identical data and algorithm continues the search; transfer learning is for changed data or image versions.'},
+    {t:'Core',s:'A Bayesian tuning job runs 20 jobs with 20 in parallel and performs like random search. Why?',o:['Too few jobs','No trials had finished when the others were chosen','Wrong objective','Grid would be required'],a:1,w:'Bayesian search learns from completed trials; full parallelism leaves nothing to learn from.'},
+    {t:'Core',s:'Tuning the built‑in XGBoost with objective validation:aucpr fails. What works?',o:['validation:pr_auc','validation:f1 or validation:auc, then compare finalists on PR‑AUC','Remove the validation channel','Use grid search'],a:1,w:'Built‑ins can only be tuned on metrics they publish; the XGBoost list doesn’t include aucpr. Script Mode can emit any metric.'},
+    {t:'Core',s:'Test set: 1,000 legitimate, 10 fraud. The model flags 60, of which 6 are fraud. What is precision?',o:['60%','10%','6%','94%'],a:1,w:'Precision = 6 / 60 = 10%. Recall is 6 / 10 = 60%.'},
+    {t:'Core',s:'For the same model, what is recall?',o:['10%','60%','94.7%','6%'],a:1,w:'Recall = TP / (TP + FN) = 6 / 10.'},
+    {t:'Core',s:'A model has ROC‑AUC 0.95 on data with 0.3% positives. What should you check before trusting it?',o:['Accuracy','PR‑AUC and precision at the operating threshold','Training loss','Number of trees'],a:1,w:'ROC‑AUC can look strong when negatives dominate; PR‑AUC reflects performance on the rare class.'},
+    {t:'Core',s:'A missed fraud costs $200 and a false alarm $3. How do you set the threshold?',o:['Leave it at 0.5','Choose the threshold that minimizes FN × 200 + FP × 3 on validation data','Maximize accuracy','Maximize precision'],a:1,w:'Expected‑cost minimization turns business costs directly into a threshold.'},
+    {t:'Core',s:'Reviewers can examine 500 alerts a day. The model produces 3,000 at the current threshold.',o:['Randomly sample 500','Raise the threshold so about 500 transactions a day score above it','Lower the threshold','Retrain for higher accuracy'],a:1,w:'Capacity sets the alert volume; ranking by score sends reviewers the most likely fraud.'},
+    {t:'Core',s:'Which metric best summarizes a regression model when large errors are much worse than small ones?',o:['MAE','RMSE','R²','Accuracy'],a:1,w:'RMSE squares errors before averaging, so large errors weigh more.'},
+    {t:'Core',s:'A support agent asks why one specific transaction was declined.',o:['XGBoost gain importance','SHAP values for that prediction','PR‑AUC','Confusion matrix'],a:1,w:'SHAP gives signed per‑feature contributions for a single prediction.'},
+    {t:'Core',s:'The model flags 6% of group d and 3% of group a. What is the disparate impact (d ÷ a)?',o:['0.5','2.0','3 points','1.0'],a:1,w:'DI = 0.06 / 0.03 = 2.0: group d is flagged twice as often. Parity is 1.'},
+    {t:'Core',s:'Two groups are flagged at equal rates, but fraud in group d is caught far less often. Which metric reveals this?',o:['DPPL','Recall difference (RD)','Class imbalance (CI)','DPL'],a:1,w:'Equal flag rates can hide unequal error rates; RD compares true‑positive rates.'},
+    {t:'Core',s:'Validation loss falls, then rises while training loss keeps falling.',o:['Underfitting','Overfitting','Learning rate too low','Data leakage only'],a:1,w:'The classic overfitting shape; use early stopping and regularization.'},
+    {t:'Core',s:'Training loss swings wildly and occasionally becomes NaN.',o:['Learning rate too high','Too few epochs','Class imbalance','Batch size too large'],a:0,w:'Oscillation and blow‑ups point to a learning rate that’s too large, or exploding gradients.'},
+    {t:'Core',s:'A model must not be deployed until a lead signs off; approval should trigger deployment automatically.',o:['S3 versioning','Model Registry with PendingManualApproval and an EventBridge rule on approval','CloudTrail','A tag on the training job'],a:1,w:'Registry status changes emit events that a deployment pipeline can listen for.'},
+    {t:'Extra',s:'A new AWS account needs bias metrics and SHAP explanations for a tabular model.',o:['Start using SageMaker Clarify','Compute bias metrics with pandas/scikit‑learn and use the SHAP library','Use Amazon Macie','Use Bedrock Guardrails'],a:1,w:'Clarify is closed to new customers. Its metrics are published formulas and it used SHAP internally.'},
+    {t:'Gap',s:'A new model should process real production traffic with no effect on users, to compare latency and outputs with the current model.',o:['A/B test at 50%','Shadow test','Canary release','Batch transform'],a:1,w:'Shadow variants receive a copy of requests; only the production variant’s responses reach users.'},
+    {t:'Gap',s:'Score machine‑generated summaries against human reference summaries.',o:['BLEU','ROUGE','Perplexity','RMSE'],a:1,w:'ROUGE measures overlap with reference summaries and is the standard summarization metric.'},
+    {t:'Gap',s:'Answers are correct but worded differently from the references, and BLEU scores them low.',o:['Use accuracy','Use BERTScore or semantic similarity','Lower the threshold','Use ROUGE‑1 only'],a:1,w:'Embedding‑based metrics compare meaning rather than exact words.'},
+    {t:'Gap',s:'Grade thousands of chatbot answers for correctness and harmfulness quickly, with occasional human checks.',o:['LLM‑as‑a‑judge in Bedrock Evaluations','Confusion matrix','Model Monitor data quality','Grid search'],a:0,w:'A judge model scales evaluation; spot‑check it with people.'},
+    {t:'Gap',s:'A RAG assistant gives fluent but wrong answers. Retrieved passages turn out to be unrelated to the questions.',o:['Fix the generator prompt','Improve retrieval: chunking, embeddings, reranking','Raise temperature','Fine‑tune for style'],a:1,w:'Low context relevance is a retrieval problem; no generator can answer from the wrong passages.'}
+  ];
+  var quiz=$('quiz'),answered=0,correct=0;
+  function upd(){$('score').textContent=correct+' / '+answered+(answered===Q.length?' done':'')}
+  function render(){
+    quiz.innerHTML='';answered=0;correct=0;upd();
+    Q.forEach(function(q,qi){
+      var c=document.createElement('div');c.className='qcard';
+      c.innerHTML='<span class="tag">'+(qi+1)+'. '+(q.t==='Core'?'Core topic':q.t==='Gap'?'Exam guide deep dive':'Often tested')+'</span><div class="stem"></div><div class="opts"></div><div class="why"></div>';
+      c.querySelector('.stem').textContent=q.s;c.querySelector('.why').textContent=q.w;
+      var opts=c.querySelector('.opts');
+      q.o.forEach(function(o,oi){
+        var b=document.createElement('button');b.type='button';b.textContent=o;
+        b.addEventListener('click',function(){
+          if(c.classList.contains('done'))return;
+          c.classList.add('done');answered++;
+          if(oi===q.a){correct++;b.classList.add('right')}else{b.classList.add('wrong');opts.children[q.a].classList.add('right')}
+          Array.prototype.forEach.call(opts.children,function(x){x.disabled=true});upd();
+        });
+        opts.appendChild(b);
+      });
+      quiz.appendChild(c);
+    });
+  }
+  $('resetQuiz').addEventListener('click',render);render();
+})();
+</script>
+</body>
+</html>
