@@ -229,7 +229,7 @@ details.rq .ans p{margin:0 0 8px}
 details.rq .ans ul{margin:0 0 8px;padding-left:18px}
 
 @media print{
-  nav.chips,#drill,.tool,footer{display:none}
+  nav.chips,#drill,#cards,#practice,.tool,footer{display:none}
   body{background:#fff;font-size:12.5px}
   section{padding-top:18px;break-inside:avoid-page}
   .cs,.diagram{break-inside:avoid}
@@ -298,6 +298,50 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .cg{border-radius:10px;padding:10px;font-size:12.5px;line-height:1.25;color:var(--ink);border:1.5px solid var(--c);background:var(--cb);min-height:62px}
 .cg b{display:block;font-family:var(--display);font-stretch:80%;font-size:22px;color:var(--c)}
 .tp{--c:var(--cool);--cb:var(--cool-bg)} .fn{--c:var(--hot);--cb:var(--hot-bg)} .fp{--c:var(--warm);--cb:var(--warm-bg)} .tn{--c:var(--cold);--cb:var(--cold-bg)}
+
+/* ===== study kit ===== */
+.obj{counter-reset:o;list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.obj li{counter-increment:o;position:relative;padding:10px 12px 10px 46px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:15.5px}
+.obj li::before{content:counter(o);position:absolute;left:10px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-weight:800;font-size:14px;display:grid;place-items:center}
+.obj li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.walk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.walk .wq{font-size:15.5px;margin:0 0 10px}
+.walk mark{background:var(--warm-bg);color:var(--ink);border-bottom:2px solid var(--warm);padding:0 2px;border-radius:2px}
+.walk ol.wo{margin:0 0 10px;padding-left:22px;font-size:15px}
+.walk details summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.walk .steps{margin-top:10px;display:grid;gap:6px}
+.walk .step{font-size:14.8px;padding:8px 10px;border-radius:8px;background:var(--sunk)}
+.walk .step b{font-family:var(--display);font-stretch:85%}
+.walk .step.x{background:var(--bad-bg)} .walk .step.ok{background:var(--good-bg)}
+/* flashcards */
+.fc-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.fc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.fc-bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin:8px 0 12px}
+.fc-bar i{display:block;height:100%;background:var(--good);transition:width .3s}
+.fc-card{min-height:170px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent-bg);padding:16px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.fc-card .fc-f{font-family:var(--display);font-stretch:85%;font-size:20px;font-weight:750;line-height:1.25}
+.fc-card .fc-b{font-size:15.5px;border-top:1px dashed var(--accent);padding-top:10px}
+.fc-card .fc-t{font-size:12.5px;color:var(--muted)}
+.fc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn.good{background:var(--good);border-color:var(--good);color:var(--surface)}
+.btn.again{background:var(--warm-bg);border-color:var(--warm)}
+/* practice test */
+.pt-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.pt-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);align-items:center}
+.pt-stem{font-weight:700;font-size:16px;margin:10px 0 6px}
+.pt-hint{font-size:13px;color:var(--warm);font-weight:700;margin-bottom:8px}
+.pt-opts{display:grid;gap:8px}
+.pt-opt{display:block;text-align:left;font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.pt-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.pt-opt.right{border-color:var(--good);background:var(--good-bg)}
+.pt-opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.pt-opt.miss{border-color:var(--good);border-style:dashed}
+.pt-opt .why{display:block;font-size:13.8px;color:var(--ink);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.pt-opt:disabled{cursor:default}
+.pt-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pt-sum table{min-width:0}
+.pt-sum .big{font-family:var(--display);font-stretch:80%;font-size:40px;font-weight:850}
+.pt-sum .pass{color:var(--good)} .pt-sum .fail{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -324,6 +368,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
 <nav class="chips" aria-label="Sections">
   <ul>
+    <li><a href="#start">Start here</a></li>
     <li><a href="#cheat">Cheatsheet</a></li>
     <li><a href="#map">Map</a></li>
     <li><a href="#tuning">Tuning</a></li>
@@ -338,7 +383,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <li><a href="#project">Project</a></li>
     <li><a href="#gaps">Deep dives</a></li>
     <li><a href="#review">Self‑check</a></li>
-    <li><a href="#drill">Exam drill</a></li>
+    <li><a href="#read">Reading questions</a></li>
+    <li><a href="#cards">Flashcards</a></li>
+    <li><a href="#practice">Practice test</a></li>
     <li><a href="#notes">Common traps</a></li>
   </ul>
 </nav>
@@ -348,7 +395,25 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="version" role="note"><b>Exam version</b>These notes follow MLA‑C02 (the English MLA‑C01 exam ended on September 28, 2026). This module covers Task 2.3 (analyze and evaluate ML and AI performance), hyperparameter optimization from Task 2.2, and model versioning from Task 3.3. Two tools the exam still names, SageMaker Debugger and SageMaker Clarify, are now closed to new customers; the sections below cover both the names and the current replacements.</div>
 
 <!-- CHEATSHEET -->
-<section id="cheat" style="padding-top:34px">
+<section id="start" style="padding-top:34px">
+  <span class="secnum">Start here</span>
+  <h2>What the exam expects you to do</h2>
+  <p>This module covers hyperparameter tuning from task 2.2 and all of task 2.3 (analyze model performance). After it you should be able to do each of these without notes:</p>
+  <ol class="obj">
+    <li>Pick a tuning strategy, set ranges and scaling, and reuse earlier tuning with warm start.<small>Tuning</small></li>
+    <li>Work out precision, recall, F1 and the rest from a confusion matrix.<small>Metrics</small></li>
+    <li>Set a decision threshold from business costs or review capacity.<small>Threshold</small></li>
+    <li>Compare candidate models fairly against baselines.<small>Comparing</small></li>
+    <li>Read training curves: overfitting, underfitting, learning rate problems.<small>Diagnostics</small></li>
+    <li>Explain one prediction and the model as a whole.<small>Explaining</small></li>
+    <li>Measure fairness in a model’s predictions.<small>Fairness</small></li>
+    <li>Version, approve and roll back models with Model Registry.<small>Registry</small></li>
+    <li>Choose metrics for regression, generated text, foundation models and RAG; shadow vs A/B tests.<small>Deep dives</small></li>
+  </ol>
+  <div class="note"><b>How to use this page</b>Read a section, then run the flashcards. Take the practice test at the end; the results table links each weak topic back to its section. Repeat the flashcards a day later.</div>
+</section>
+
+<section id="cheat">
   <span class="secnum">Cheatsheet</span>
   <h2>Everything to recall on one screen</h2>
   <p class="muted">Each line maps an exam phrase to the answer it usually points to.</p>
@@ -792,7 +857,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <tr><td>3.3.6 Model versions (Model Registry, MLflow)</td><td>Section 9</td></tr>
   </table></div>
 
-  <h3>Deep dive 1: regression and multi‑class metrics</h3>
+  <h3 id="dd1">Deep dive 1: regression and multi‑class metrics</h3>
   <div class="tw"><table>
     <tr><th>Metric</th><th>Meaning</th><th>Use when</th></tr>
     <tr><td><b>MAE</b></td><td>Average absolute error</td><td>Errors should count linearly; outliers shouldn’t dominate</td></tr>
@@ -803,14 +868,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <tr><td><b>Micro / weighted F1</b></td><td>Pooled, or weighted by class size</td><td>Overall performance dominated by big classes</td></tr>
   </table></div>
 
-  <h3>Deep dive 2: baselines and drift</h3>
+  <h3 id="dd2">Deep dive 2: baselines and drift</h3>
   <ul class="flags">
     <li><b>Baselines to beat:</b> the current production model, a simple rule (“flag above $2,000 at night”), and a simple model. A new model must beat all three on the same data.</li>
     <li><b>Monitoring baseline:</b> statistics of the training data (and of the model’s quality) captured before launch, so live data can be compared with it. SageMaker Model Monitor creates these baselines and schedules the comparisons.</li>
     <li><b>Data drift:</b> inputs change (new merchants, new devices). <b>Concept drift:</b> the link between inputs and labels changes (fraudsters change tactics). Detect data drift with distribution tests such as KS or PSI; concept drift needs fresh labels.</li>
   </ul>
 
-  <h3>Deep dive 3: shadow tests vs A/B tests</h3>
+  <h3 id="dd3">Deep dive 3: shadow tests vs A/B tests</h3>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 340 200" role="img" aria-label="Shadow testing compared with A/B testing">
@@ -830,7 +895,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </div>
   </figure>
 
-  <h3>Deep dive 4: metrics for generated text</h3>
+  <h3 id="dd4">Deep dive 4: metrics for generated text</h3>
   <div class="tw"><table>
     <tr><th>Metric</th><th>Compares</th><th>Typical use</th></tr>
     <tr><td><b>BLEU</b></td><td>n‑gram precision against reference text</td><td>Machine translation</td></tr>
@@ -842,7 +907,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </table></div>
   <p>Reference‑based scores reward word overlap, so a correct answer worded differently can score low. Pair them with meaning‑based scores, a judge model or people.</p>
 
-  <h3>Deep dive 5: people in the loop</h3>
+  <h3 id="dd5">Deep dive 5: people in the loop</h3>
   <ul class="flags">
     <li><b>Bedrock model evaluation with human workers:</b> your team or AWS‑managed reviewers rate or compare model outputs.</li>
     <li><b>Amazon Augmented AI (A2I):</b> sends low‑confidence predictions to human reviewers in production.</li>
@@ -850,7 +915,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <li>Give reviewers a rubric and measure agreement between them; disagreement means the rubric is unclear.</li>
   </ul>
 
-  <h3>Deep dive 6: evaluating foundation models</h3>
+  <h3 id="dd6">Deep dive 6: evaluating foundation models</h3>
   <div class="tw"><table>
     <tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr>
     <tr><td><b>Automatic metrics</b> (programmatic)</td><td>Cheap, repeatable</td><td>Misses meaning and tone</td></tr>
@@ -859,7 +924,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </table></div>
   <p>On AWS: <b>Amazon Bedrock Evaluations</b> (automatic, LLM‑as‑a‑judge and human jobs), the open‑source <b>fmeval</b> library for SageMaker‑hosted models, and <b>Bedrock Prompt Management</b> to version the prompts you evaluate. Responsible‑AI checks (toxicity, harmfulness, bias, refusals) belong in the same evaluation set.</p>
 
-  <h3>Deep dive 7: evaluating and monitoring RAG</h3>
+  <h3 id="dd7">Deep dive 7: evaluating and monitoring RAG</h3>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 340 190" role="img" aria-label="RAG evaluation splits into retrieval and generation">
@@ -914,12 +979,76 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </section>
 
 <!-- 14 DRILL -->
-<section id="drill">
-  <span class="secnum">14</span>
-  <h2>Exam drill</h2>
-  <div class="quiz-head"><p style="margin:0">Scenario questions in the exam’s style. Tap an answer to see why.</p><span class="score" id="score">0 / 0</span></div>
-  <div id="quiz"></div>
-  <button class="btn primary" id="resetQuiz" type="button">Reset the drill</button>
+<section id="read">
+  <span class="secnum">Exam skill</span>
+  <h2>How to read an exam question</h2>
+  <p>The answer hides in a few words: who does the work, how fast, how much effort, what must not happen. Find those, then eliminate.</p>
+  <div class="walk">
+    <p class="wq"><b>Walkthrough 1.</b> A <mark>deep‑learning</mark> model reports <mark>validation loss every epoch</mark>. The tuning budget is tight, so the team wants to <mark>stop poor trials early</mark> and give more training to promising ones. Which tuning strategy should they use?</p>
+    <ol class="wo" type="A">
+      <li>Grid search</li>
+      <li>Random search with 200 training jobs</li>
+      <li>Bayesian search with every job running in parallel</li>
+      <li>Hyperband, with the tuner’s own early stopping turned off</li>
+    </ol>
+    <details><summary>Show the reasoning</summary>
+      <div class="steps">
+        <div class="step"><b>Clues:</b> per‑epoch metrics, tight budget, stop bad trials, reallocate to good ones.</div>
+        <div class="step x"><b>A is out:</b> categorical values only, and it tries every combination.</div>
+        <div class="step x"><b>B is out:</b> runs every trial to the end; spends the budget the team wants to save.</div>
+        <div class="step x"><b>C is out:</b> Bayesian learns from finished trials; full parallelism leaves nothing to learn from.</div>
+        <div class="step ok"><b>D:</b> uses intermediate results to stop weak trials and extend strong ones. Its early stopping is built in, so the tuner setting must be off.</div>
+      </div>
+    </details>
+  </div>
+  <div class="walk">
+    <p class="wq"><b>Walkthrough 2.</b> A <mark>missed fraud costs $200</mark> and a <mark>false alarm costs $3</mark> in customer friction. The model outputs a fraud probability. How should the team <mark>choose the decision threshold</mark>?</p>
+    <ol class="wo" type="A">
+      <li>Keep the default of 0.5</li>
+      <li>Pick the threshold with the highest accuracy</li>
+      <li>On validation data, pick the threshold that minimizes 200 × missed frauds + 3 × false alarms</li>
+      <li>Pick the threshold with the highest F1</li>
+    </ol>
+    <details><summary>Show the reasoning</summary>
+      <div class="steps">
+        <div class="step"><b>Clues:</b> two errors with very different prices.</div>
+        <div class="step x"><b>A is out:</b> 0.5 ignores costs and the class balance.</div>
+        <div class="step x"><b>B is out:</b> accuracy rewards ignoring the rare class.</div>
+        <div class="step x"><b>D is out:</b> F1 weighs precision and recall equally; here a miss costs about 67 times a false alarm.</div>
+        <div class="step ok"><b>C:</b> expected cost turns the business numbers straight into a threshold (a low one here).</div>
+      </div>
+    </details>
+  </div>
+  <div class="walk">
+    <p class="wq"><b>Walkthrough 3.</b> A new model must be tried on <mark>real production traffic</mark> to compare latency and outputs with the current model, with <mark>no effect on any customer</mark>. What should the team do?</p>
+    <ol class="wo" type="A">
+      <li>An A/B test sending 10% of traffic to the new model</li>
+      <li>A canary release to 5% of traffic</li>
+      <li>A shadow test: the new model gets a copy of requests and its answers are only logged</li>
+      <li>A batch transform on last month’s data</li>
+    </ol>
+    <details><summary>Show the reasoning</summary>
+      <div class="steps">
+        <div class="step"><b>Clues:</b> live traffic, latency, zero customer impact.</div>
+        <div class="step x"><b>A and B are out:</b> some customers get the new model’s answers.</div>
+        <div class="step x"><b>D is out:</b> historical data, not live traffic or real endpoint latency.</div>
+        <div class="step ok"><b>C:</b> only the production model’s answers reach users; the shadow is measured silently.</div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="cards">
+  <span class="secnum">Recall</span>
+  <h2>Flashcards</h2>
+  <p>Say the answer out loud before you reveal it. “Again” puts the card back in the round; “Got it” retires it. Progress is saved in this browser.</p>
+  <div class="fc-wrap" id="fc"></div>
+</section>
+
+<section id="practice">
+  <span class="secnum">Test yourself</span>
+  <h2>Practice test</h2>
+  <div class="pt-wrap" id="pt"></div>
 </section>
 
 <!-- 15. NOTES -->
@@ -1053,58 +1182,162 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   }
   ['fa','fafl','far','fd','fdfl','fdr'].forEach(function(i){$(i).addEventListener('input',fair)});fair();
 
-  /* quiz */
-  var Q=[
-    {t:'Core',s:'A team wants AMT to use results from finished training jobs to choose the next hyperparameters.',o:['Grid','Random','Bayesian','Manual'],a:2,w:'Bayesian search models the relationship between settings and the objective and picks each trial from finished results.'},
-    {t:'Core',s:'A deep‑learning model reports validation loss every epoch. The team wants to stop unpromising trials early and give more epochs to good ones.',o:['Grid','Hyperband','Random','Bayesian with max_parallel_jobs=1'],a:1,w:'Hyperband uses intermediate results to reallocate resources. Its early stopping is internal, so the tuner’s early stopping must be OFF.'},
-    {t:'Core',s:'Which tuning strategy supports only categorical hyperparameters?',o:['Grid','Random','Bayesian','Hyperband'],a:0,w:'Grid search enumerates combinations of categorical values; the job count is calculated from them.'},
-    {t:'Core',s:'A learning‑rate range spans 0.0001 to 0.1. How should AMT sample it?',o:['Linear','Logarithmic','Reverse logarithmic','Categorical'],a:1,w:'Log scaling spreads trials evenly across orders of magnitude.'},
-    {t:'Core',s:'A finished tuning job found a promising region. The team wants a follow‑up job on the same data and algorithm that builds on it.',o:['New job from scratch','Warm start, IDENTICAL_DATA_AND_ALGORITHM','Warm start, TRANSFER_LEARNING','Grid search'],a:1,w:'Identical data and algorithm continues the search; transfer learning is for changed data or image versions.'},
-    {t:'Core',s:'A Bayesian tuning job runs 20 jobs with 20 in parallel and performs like random search. Why?',o:['Too few jobs','No trials had finished when the others were chosen','Wrong objective','Grid would be required'],a:1,w:'Bayesian search learns from completed trials; full parallelism leaves nothing to learn from.'},
-    {t:'Core',s:'Tuning the built‑in XGBoost with objective validation:aucpr fails. What works?',o:['validation:pr_auc','validation:f1 or validation:auc, then compare finalists on PR‑AUC','Remove the validation channel','Use grid search'],a:1,w:'Built‑ins can only be tuned on metrics they publish; the XGBoost list doesn’t include aucpr. Script Mode can emit any metric.'},
-    {t:'Core',s:'Test set: 1,000 legitimate, 10 fraud. The model flags 60, of which 6 are fraud. What is precision?',o:['60%','10%','6%','94%'],a:1,w:'Precision = 6 / 60 = 10%. Recall is 6 / 10 = 60%.'},
-    {t:'Core',s:'For the same model, what is recall?',o:['10%','60%','94.7%','6%'],a:1,w:'Recall = TP / (TP + FN) = 6 / 10.'},
-    {t:'Core',s:'A model has ROC‑AUC 0.95 on data with 0.3% positives. What should you check before trusting it?',o:['Accuracy','PR‑AUC and precision at the operating threshold','Training loss','Number of trees'],a:1,w:'ROC‑AUC can look strong when negatives dominate; PR‑AUC reflects performance on the rare class.'},
-    {t:'Core',s:'A missed fraud costs $200 and a false alarm $3. How do you set the threshold?',o:['Leave it at 0.5','Choose the threshold that minimizes FN × 200 + FP × 3 on validation data','Maximize accuracy','Maximize precision'],a:1,w:'Expected‑cost minimization turns business costs directly into a threshold.'},
-    {t:'Core',s:'Reviewers can examine 500 alerts a day. The model produces 3,000 at the current threshold.',o:['Randomly sample 500','Raise the threshold so about 500 transactions a day score above it','Lower the threshold','Retrain for higher accuracy'],a:1,w:'Capacity sets the alert volume; ranking by score sends reviewers the most likely fraud.'},
-    {t:'Core',s:'Which metric best summarizes a regression model when large errors are much worse than small ones?',o:['MAE','RMSE','R²','Accuracy'],a:1,w:'RMSE squares errors before averaging, so large errors weigh more.'},
-    {t:'Core',s:'A support agent asks why one specific transaction was declined.',o:['XGBoost gain importance','SHAP values for that prediction','PR‑AUC','Confusion matrix'],a:1,w:'SHAP gives signed per‑feature contributions for a single prediction.'},
-    {t:'Core',s:'The model flags 6% of group d and 3% of group a. What is the disparate impact (d ÷ a)?',o:['0.5','2.0','3 points','1.0'],a:1,w:'DI = 0.06 / 0.03 = 2.0: group d is flagged twice as often. Parity is 1.'},
-    {t:'Core',s:'Two groups are flagged at equal rates, but fraud in group d is caught far less often. Which metric reveals this?',o:['DPPL','Recall difference (RD)','Class imbalance (CI)','DPL'],a:1,w:'Equal flag rates can hide unequal error rates; RD compares true‑positive rates.'},
-    {t:'Core',s:'Validation loss falls, then rises while training loss keeps falling.',o:['Underfitting','Overfitting','Learning rate too low','Data leakage only'],a:1,w:'The classic overfitting shape; use early stopping and regularization.'},
-    {t:'Core',s:'Training loss swings wildly and occasionally becomes NaN.',o:['Learning rate too high','Too few epochs','Class imbalance','Batch size too large'],a:0,w:'Oscillation and blow‑ups point to a learning rate that’s too large, or exploding gradients.'},
-    {t:'Core',s:'A model must not be deployed until a lead signs off; approval should trigger deployment automatically.',o:['S3 versioning','Model Registry with PendingManualApproval and an EventBridge rule on approval','CloudTrail','A tag on the training job'],a:1,w:'Registry status changes emit events that a deployment pipeline can listen for.'},
-    {t:'Extra',s:'A new AWS account needs bias metrics and SHAP explanations for a tabular model.',o:['Start using SageMaker Clarify','Compute bias metrics with pandas/scikit‑learn and use the SHAP library','Use Amazon Macie','Use Bedrock Guardrails'],a:1,w:'Clarify is closed to new customers. Its metrics are published formulas and it used SHAP internally.'},
-    {t:'Gap',s:'A new model should process real production traffic with no effect on users, to compare latency and outputs with the current model.',o:['A/B test at 50%','Shadow test','Canary release','Batch transform'],a:1,w:'Shadow variants receive a copy of requests; only the production variant’s responses reach users.'},
-    {t:'Gap',s:'Score machine‑generated summaries against human reference summaries.',o:['BLEU','ROUGE','Perplexity','RMSE'],a:1,w:'ROUGE measures overlap with reference summaries and is the standard summarization metric.'},
-    {t:'Gap',s:'Answers are correct but worded differently from the references, and BLEU scores them low.',o:['Use accuracy','Use BERTScore or semantic similarity','Lower the threshold','Use ROUGE‑1 only'],a:1,w:'Embedding‑based metrics compare meaning rather than exact words.'},
-    {t:'Gap',s:'Grade thousands of chatbot answers for correctness and harmfulness quickly, with occasional human checks.',o:['LLM‑as‑a‑judge in Bedrock Evaluations','Confusion matrix','Model Monitor data quality','Grid search'],a:0,w:'A judge model scales evaluation; spot‑check it with people.'},
-    {t:'Gap',s:'A RAG assistant gives fluent but wrong answers. Retrieved passages turn out to be unrelated to the questions.',o:['Fix the generator prompt','Improve retrieval: chunking, embeddings, reranking','Raise temperature','Fine‑tune for style'],a:1,w:'Low context relevance is a retrieval problem; no generator can answer from the wrong passages.'}
-  ];
-  var quiz=$('quiz'),answered=0,correct=0;
-  function upd(){$('score').textContent=correct+' / '+answered+(answered===Q.length?' done':'')}
-  function render(){
-    quiz.innerHTML='';answered=0;correct=0;upd();
-    Q.forEach(function(q,qi){
-      var c=document.createElement('div');c.className='qcard';
-      c.innerHTML='<span class="tag">'+(qi+1)+'. '+(q.t==='Core'?'Core topic':q.t==='Gap'?'Exam guide deep dive':'Often tested')+'</span><div class="stem"></div><div class="opts"></div><div class="why"></div>';
-      c.querySelector('.stem').textContent=q.s;c.querySelector('.why').textContent=q.w;
-      var opts=c.querySelector('.opts');
-      q.o.forEach(function(o,oi){
-        var b=document.createElement('button');b.type='button';b.textContent=o;
-        b.addEventListener('click',function(){
-          if(c.classList.contains('done'))return;
-          c.classList.add('done');answered++;
-          if(oi===q.a){correct++;b.classList.add('right')}else{b.classList.add('wrong');opts.children[q.a].classList.add('right')}
-          Array.prototype.forEach.call(opts.children,function(x){x.disabled=true});upd();
-        });
-        opts.appendChild(b);
-      });
-      quiz.appendChild(c);
-    });
+  })();
+window.KIT={key:'mla-m4',
+cards:[
+['Grid search','Tries every combination; <b>categorical</b> hyperparameters only','Tuning'],
+['Random search','Independent random trials; fully parallel; good baseline','Tuning'],
+['Bayesian search','Learns from finished trials to choose the next; needs some trials to finish first','Tuning'],
+['Hyperband','Stops weak trials early using per‑epoch metrics; tuner early stopping must be <b>off</b>','Tuning'],
+['Range of 0.0001 to 0.1 (learning rate)','<b>Logarithmic</b> scaling','Tuning'],
+['Warm start types','<b>IDENTICAL_DATA_AND_ALGORITHM</b>: continue on the same setup. <b>TRANSFER_LEARNING</b>: data or algorithm version changed. Up to 5 parent jobs, same objective metric','Tuning'],
+['Tuning a built‑in algorithm on a metric it doesn’t publish','Not possible. Pick a published metric (XGBoost has no <code>validation:aucpr</code>), or use Script Mode and emit your own','Tuning'],
+['Precision','TP ÷ (TP + FP): of the flags, how many were right','Metrics'],
+['Recall (sensitivity, TPR)','TP ÷ (TP + FN): of the real positives, how many were caught','Metrics'],
+['F1','2 × precision × recall ÷ (precision + recall)','Metrics'],
+['Specificity and false positive rate','Specificity = TN ÷ (TN + FP); FPR = 1 − specificity','Metrics'],
+['ROC‑AUC vs PR‑AUC','ROC plots TPR vs FPR and looks rosy when negatives dominate. PR‑AUC focuses on the rare positive class','Metrics'],
+['Threshold from costs','Minimize (cost of a miss × FN) + (cost of a false alarm × FP) on validation data','Threshold'],
+['Threshold from review capacity','Set it so the daily number of alerts matches what reviewers can handle','Threshold'],
+['Three baselines a new model must beat','The production model, a simple rule, and a simple model, on the same data','Comparing'],
+['Validation loss falls then rises; training loss keeps falling','<b>Overfitting</b>: early stopping, regularization, more data','Diagnostics'],
+['Training loss swings wildly or turns NaN','Learning rate <b>too high</b> (or exploding gradients)','Diagnostics'],
+['Both training and validation loss stay high','<b>Underfitting</b>: more capacity, better features, train longer','Diagnostics'],
+['Why was this one prediction made?','<b>SHAP</b> values for that row (signed contribution per feature)','Explaining'],
+['Which features matter overall?','Global importance: mean |SHAP|, gain, or permutation importance','Explaining'],
+['DI (disparate impact)','Ratio of predicted‑positive rates between groups. 1 = parity; below 0.8 is often investigated','Fairness'],
+['DPPL vs RD','DPPL: difference in predicted‑positive rates. RD: difference in recall (true‑positive rates)','Fairness'],
+['Clarify replacement for new accounts','Compute bias metrics with pandas/scikit‑learn; explanations with the open‑source SHAP library','Fairness'],
+['Model Registry approval flow','New version → <code>PendingManualApproval</code> → <code>Approved</code> (EventBridge triggers deploy) or <code>Rejected</code>','Registry'],
+['Roll back a bad model','Redeploy an earlier Approved version from the model package group','Registry'],
+['MAE vs RMSE','MAE: errors count linearly. RMSE: squares errors, so big misses weigh more','Deep dives'],
+['Macro vs weighted F1','Macro: every class equal, rare ones included. Weighted: big classes dominate','Deep dives'],
+['Data drift vs concept drift','Inputs change / the link between inputs and labels changes (needs fresh labels)','Deep dives'],
+['Shadow test vs A/B test','Shadow: copy of traffic, answers only logged, no user risk. A/B: real users split, measures business impact','Deep dives'],
+['BLEU vs ROUGE vs BERTScore','Translation, n‑gram precision / summarization, recall / meaning via embeddings','Deep dives'],
+['LLM‑as‑a‑judge','A model grades outputs for correctness, helpfulness, harm at scale; spot‑check with people','Deep dives'],
+['RAG: wrong passages retrieved vs answer ignores passages','Retrieval problem (chunking, embeddings, reranking) / generation problem (prompt, model, faithfulness)','Deep dives']
+],
+qs:[
+{t:'Tuning',a:'#tuning',q:'A team wants AMT to use results from finished training jobs to choose the next hyperparameters.',o:['Grid','Random','Bayesian','Manual'],c:[2],w:['Fixed list of combinations; ignores results.','Each trial is independent of earlier ones.','Models how settings affect the objective and picks the next trial from finished results.','Not an AMT strategy.']},
+{t:'Tuning',a:'#tuning',q:'A deep‑learning model reports validation loss every epoch. The team wants to stop unpromising trials early and give more epochs to good ones.',o:['Grid','Hyperband','Random','Bayesian with max_parallel_jobs=1'],c:[1],w:['Runs every combination to the end.','Reallocates resources using intermediate results; turn the tuner’s early stopping off.','Runs every trial to the end.','Learns between trials but doesn’t reallocate epochs inside them.']},
+{t:'Tuning',a:'#tuning',q:'Which tuning strategy supports only categorical hyperparameters?',o:['Grid','Random','Bayesian','Hyperband'],c:[0],w:['Enumerates combinations of categorical values.','Supports continuous, integer and categorical.','Supports all types.','Supports all types.']},
+{t:'Tuning',a:'#tuning',q:'A learning‑rate range spans 0.0001 to 0.1. How should AMT sample it?',o:['Linear','Logarithmic','Reverse logarithmic','Categorical'],c:[1],w:['Most trials would land between 0.01 and 0.1.','Spreads trials evenly across orders of magnitude.','For ranges close to 1, such as momentum 0.9–0.999.','Loses the continuous range.']},
+{t:'Tuning',a:'#tuning',q:'A finished tuning job found a promising region. The team wants a follow‑up job on the same data and algorithm that builds on it.',o:['New job from scratch','Warm start, IDENTICAL_DATA_AND_ALGORITHM','Warm start, TRANSFER_LEARNING','Grid search'],c:[1],w:['Throws away what was learned.','Continues the search on the same setup.','For changed data or a new algorithm version.','Ignores earlier results.']},
+{t:'Tuning',a:'#tuning',q:'A Bayesian tuning job runs 20 jobs with 20 in parallel and performs like random search. Why?',o:['Too few jobs','No trials had finished when the others were chosen','Wrong objective','Grid would be required'],c:[1],w:['20 can be enough with lower parallelism.','Bayesian search learns from completed trials; with full parallelism there were none.','Not implied.','Grid is a different strategy, not a fix.']},
+{t:'Tuning',a:'#tuning',q:'Tuning the built‑in XGBoost with objective validation:aucpr fails. What works?',o:['validation:pr_auc','validation:f1 or validation:auc, then compare finalists on PR‑AUC','Remove the validation channel','Use grid search'],c:[1],w:['Not a published metric either.','Tune on a published metric, then judge the finalists on PR‑AUC yourself.','Removes the metric source entirely.','Strategy doesn’t change which metrics exist.']},
+{t:'Tuning',a:'#tuning',q:'Which TWO are true of warm start tuning jobs? (Choose two.)',o:['Up to 5 parent tuning jobs can be used','Parents must use the same objective metric','Parents can use any objective metric','It only works with grid search','It requires a new algorithm version'],c:[0,1],w:['The limit is five parents.','The objective must match so results are comparable.','The objective must match.','Not restricted to grid search.','That is one use (TRANSFER_LEARNING), not a requirement.']},
+{t:'Metrics',a:'#metrics',q:'Test set: 1,000 legitimate, 10 fraud. The model flags 60, of which 6 are fraud. What is precision?',o:['60%','10%','6%','94%'],c:[1],w:['That is recall (6 of 10).','6 ÷ 60 flags = 10%.','Not a ratio of the right counts.','Not a ratio of the right counts.']},
+{t:'Metrics',a:'#metrics',q:'For the same model (10 fraud, 6 caught), what is recall?',o:['10%','60%','94.7%','6%'],c:[1],w:['That is precision.','6 ÷ 10 = 60%.','Close to accuracy, not recall.','Not a ratio of the right counts.']},
+{t:'Metrics',a:'#metrics',q:'A model has ROC‑AUC 0.95 on data with 0.3% positives. What should you check before trusting it?',o:['Accuracy','PR‑AUC and precision at the operating threshold','Training loss','Number of trees'],c:[1],w:['Dominated by negatives.','Shows how the model does on the rare class at the threshold you’ll use.','Says nothing about the test set.','Unrelated to quality.']},
+{t:'Metrics',a:'#metrics',q:'Which TWO metrics are most informative for a fraud model with 0.3% positives? (Choose two.)',o:['Recall','Precision','Accuracy','True negative count','R²'],c:[0,1],w:['How much fraud is caught.','How many alerts are real.','A do‑nothing model scores 99.7%.','Large no matter what.','A regression metric.']},
+{t:'Threshold',a:'#threshold',q:'A missed fraud costs $200 and a false alarm $3. How do you set the threshold?',o:['Leave it at 0.5','Choose the threshold that minimizes FN × 200 + FP × 3 on validation data','Maximize accuracy','Maximize precision'],c:[1],w:['Ignores the costs.','Turns business costs directly into a threshold.','Favors ignoring the rare class.','Would miss many expensive frauds.']},
+{t:'Threshold',a:'#threshold',q:'Reviewers can examine 500 alerts a day. The model produces 3,000 at the current threshold.',o:['Randomly sample 500','Raise the threshold so about 500 transactions a day score above it','Lower the threshold','Retrain for higher accuracy'],c:[1],w:['Wastes the ranking the model provides.','Capacity sets alert volume; reviewers see the highest scores.','Creates even more alerts.','Doesn’t address alert volume.']},
+{t:'Deep dives',a:'#dd1',q:'Which metric best summarizes a regression model when large errors are much worse than small ones?',o:['MAE','RMSE','R²','Accuracy'],c:[1],w:['Treats all errors linearly.','Squares errors, so big ones weigh more.','Share of variance explained; not error size.','A classification metric.']},
+{t:'Deep dives',a:'#dd1',q:'A 5‑class model must perform well on a rare class as much as on common ones. Which summary metric?',o:['Weighted F1','Macro F1','Accuracy','Micro F1'],c:[1],w:['Big classes dominate.','Averages per‑class F1, so each class counts equally.','Big classes dominate.','Pooled; big classes dominate.']},
+{t:'Explaining',a:'#explain',q:'A support agent asks why one specific transaction was declined.',o:['XGBoost gain importance','SHAP values for that prediction','PR‑AUC','Confusion matrix'],c:[1],w:['Global, not for one row.','Signed per‑feature contributions for a single prediction.','A model‑level metric.','Counts across the test set.']},
+{t:'Fairness',a:'#fairness',q:'The model flags 6% of group d and 3% of group a. What is the disparate impact (d ÷ a)?',o:['0.5','2.0','3 points','1.0'],c:[1],w:['That is a ÷ d.','0.06 ÷ 0.03 = 2.0: group d is flagged twice as often.','That is the difference (DPPL), not the ratio.','Parity; not the case here.']},
+{t:'Fairness',a:'#fairness',q:'Two groups are flagged at equal rates, but fraud in group d is caught far less often. Which metric reveals this?',o:['DPPL','Recall difference (RD)','Class imbalance (CI)','DPL'],c:[1],w:['Equal flag rates make it look fine.','Compares true‑positive rates between groups.','A pre‑training metric about group size.','A pre‑training metric about labels.']},
+{t:'Fairness',a:'#fairness',q:'A new AWS account needs bias metrics and SHAP explanations for a tabular model.',o:['Start using SageMaker Clarify','Compute bias metrics with pandas/scikit‑learn and use the SHAP library','Use Amazon Macie','Use Bedrock Guardrails'],c:[1],w:['Closed to new customers.','The metrics are published formulas; the SHAP library gives explanations.','Finds sensitive data in S3.','Filters generative AI inputs and outputs.']},
+{t:'Diagnostics',a:'#diagnose',q:'Validation loss falls, then rises while training loss keeps falling.',o:['Underfitting','Overfitting','Learning rate too low','Data leakage only'],c:[1],w:['Both losses would stay high.','The classic overfitting shape.','Would show slow, steady improvement.','Leakage shows as suspiciously good validation.']},
+{t:'Diagnostics',a:'#diagnose',q:'Training loss swings wildly and occasionally becomes NaN.',o:['Learning rate too high','Too few epochs','Class imbalance','Batch size too large'],c:[0],w:['Steps overshoot and can blow up.','Would underfit, not oscillate.','Doesn’t cause NaN.','Usually smooths loss rather than destabilizing it.']},
+{t:'Diagnostics',a:'#diagnose',q:'Which TWO actions address overfitting? (Choose two.)',o:['Early stopping at the best validation epoch','Stronger regularization (dropout, L2, shallower trees)','Train for more epochs','Remove the validation set','Add more features with no signal'],c:[0,1],w:['Stops before the model memorizes.','Limits how closely it can fit noise.','Makes it worse.','Removes the signal you need.','More noise to memorize.']},
+{t:'Registry',a:'#registry',q:'A model must not be deployed until a lead signs off; approval should trigger deployment automatically.',o:['S3 versioning','Model Registry with PendingManualApproval and an EventBridge rule on approval','CloudTrail','A tag on the training job'],c:[1],w:['Versions files, no approval flow.','Status changes emit events a deployment pipeline listens for.','Audits calls; doesn’t gate deployment.','Tags don’t trigger anything.']},
+{t:'Deep dives',a:'#dd3',q:'A new model should process real production traffic with no effect on users, to compare latency and outputs with the current model.',o:['A/B test at 50%','Shadow test','Canary release','Batch transform'],c:[1],w:['Half the users get the new model.','Gets a copy of requests; only production answers reach users.','Some users get the new model.','Offline data, not live traffic.']},
+{t:'Deep dives',a:'#dd4',q:'Score machine‑generated summaries against human reference summaries.',o:['BLEU','ROUGE','Perplexity','RMSE'],c:[1],w:['Mainly for translation.','The standard summarization metric (recall of n‑grams).','Language‑model fit, not quality against a reference.','Regression.']},
+{t:'Deep dives',a:'#dd4',q:'Answers are correct but worded differently from the references, and BLEU scores them low.',o:['Use accuracy','Use BERTScore or semantic similarity','Lower the threshold','Use ROUGE‑1 only'],c:[1],w:['Not meaningful for free text.','Compares meaning through embeddings.','Not a text metric setting.','Still word overlap.']},
+{t:'Deep dives',a:'#dd6',q:'Grade thousands of chatbot answers for correctness and harmfulness quickly, with occasional human checks.',o:['LLM‑as‑a‑judge in Bedrock Evaluations','Confusion matrix','Model Monitor data quality','Grid search'],c:[0],w:['A judge model scales grading; people spot‑check.','For classifiers.','Checks input data drift.','A tuning strategy.']},
+{t:'Deep dives',a:'#dd7',q:'A RAG assistant gives fluent but wrong answers. Retrieved passages turn out to be unrelated to the questions.',o:['Fix the generator prompt','Improve retrieval: chunking, embeddings, reranking','Raise temperature','Fine‑tune for style'],c:[1],w:['The generator never got the right facts.','Low context relevance is a retrieval problem.','Adds randomness.','Style isn’t the issue.']},
+{t:'Deep dives',a:'#dd7',q:'Which TWO measure the generation side of a RAG system? (Choose two.)',o:['Faithfulness: is the answer supported by the retrieved passages?','Answer correctness or completeness','Recall@k of the retriever','Index size in GB','Embedding dimension'],c:[0,1],w:['Checks for made‑up content.','Checks the final answer.','A retrieval metric.','Storage, not quality.','A model setting.']}
+]};
+
+/* study kit: flashcards + practice test. Expects window.KIT = {key, cards:[[front,back,topic]], qs:[{t,a,q,o,c,w}]} */
+(function(){
+  var K=window.KIT;if(!K)return;
+  function $(id){return document.getElementById(id)}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function get(k,d){try{var v=localStorage.getItem('sk:'+K.key+':'+k);return v?JSON.parse(v):d}catch(e){return d}}
+  function put(k,v){try{localStorage.setItem('sk:'+K.key+':'+k,JSON.stringify(v))}catch(e){}}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+  /* ---------- flashcards ---------- */
+  var fc=$('fc');
+  if(fc&&K.cards){
+    var known=get('known',{}),queue=[],showing=false;
+    function build(){queue=shuffle(K.cards.map(function(_,i){return i}).filter(function(i){return !known[i]}))}
+    function count(){var n=0;for(var k in known)if(known[k])n++;return n}
+    function draw(){
+      var total=K.cards.length,kn=count();
+      var top='<div class="fc-top"><span>Known '+kn+' of '+total+'</span><span>'+(queue.length?queue.length+' left this round':'')+'</span></div><div class="fc-bar"><i style="width:'+(100*kn/total)+'%"></i></div>';
+      if(!queue.length){
+        fc.innerHTML=top+'<div class="fc-card"><div class="fc-f">'+(kn===total?'All '+total+' cards known.':'Round done.')+'</div><div class="fc-t">Reset to study them again, or come back tomorrow: recalling after a gap is what makes it stick.</div></div><div class="fc-btns"><button class="btn primary" type="button" id="fcRound">'+(kn===total?'Reset all':'Next round')+'</button></div>';
+        $('fcRound').onclick=function(){if(kn===total){known={};put('known',known)}build();showing=false;draw()};
+        return;
+      }
+      var c=K.cards[queue[0]];
+      fc.innerHTML=top+'<div class="fc-card" aria-live="polite">'+(c[2]?'<div class="fc-t">'+esc(c[2])+'</div>':'')+'<div class="fc-f">'+c[0]+'</div>'+(showing?'<div class="fc-b">'+c[1]+'</div>':'')+'</div>'+
+        '<div class="fc-btns">'+(showing?'<button class="btn again" type="button" id="fcAgain">Again</button><button class="btn good" type="button" id="fcGot">Got it</button>':'<button class="btn primary" type="button" id="fcShow">Show answer</button>')+
+        '<button class="btn" type="button" id="fcReset">Reset progress</button></div>';
+      if(showing){
+        $('fcAgain').onclick=function(){queue.push(queue.shift());showing=false;draw()};
+        $('fcGot').onclick=function(){known[queue.shift()]=1;put('known',known);showing=false;draw()};
+      }else $('fcShow').onclick=function(){showing=true;draw()};
+      $('fcReset').onclick=function(){known={};put('known',known);build();showing=false;draw()};
+    }
+    build();draw();
   }
-  $('resetQuiz').addEventListener('click',render);render();
+
+  /* ---------- practice test ---------- */
+  var pt=$('pt');
+  if(pt&&K.qs){
+    var order=[],i=0,sel=[],checked=false,res=[];
+    function start(list){order=list;i=0;res=[];sel=[];checked=false;q()}
+    function intro(){
+      var n=K.qs.length;
+      pt.innerHTML='<p style="margin:0 0 10px">'+n+' exam‑style questions, one at a time. Every option has an explanation after you answer. The real exam needs roughly 72% (a scaled 720 of 1,000).</p><div class="pt-act"><button class="btn primary" type="button" id="ptAll">Start all '+n+'</button><button class="btn" type="button" id="ptTen">Quick 10, random</button></div>';
+      $('ptAll').onclick=function(){start(K.qs.map(function(_,k){return k}))};
+      $('ptTen').onclick=function(){start(shuffle(K.qs.map(function(_,k){return k})).slice(0,10))};
+    }
+    function q(){
+      var Q=K.qs[order[i]],multi=Q.c.length>1;
+      var h='<div class="pt-head"><span>Question '+(i+1)+' of '+order.length+'</span><span>'+esc(Q.t)+'</span></div><div class="fc-bar"><i style="width:'+(100*i/order.length)+'%"></i></div>'+
+        '<div class="pt-stem">'+esc(Q.q)+'</div>'+(multi?'<div class="pt-hint">Choose '+Q.c.length+'.</div>':'')+'<div class="pt-opts">';
+      Q.o.forEach(function(o,k){
+        var cls='',why='';
+        if(checked){var isC=Q.c.indexOf(k)>=0,isS=sel.indexOf(k)>=0;cls=isC&&isS?' right':(!isC&&isS?' wrong':(isC?' miss':''));why='<span class="why">'+(isC?'✓ ':'✗ ')+esc(Q.w[k]||'')+'</span>'}
+        h+='<button type="button" class="pt-opt'+cls+'" data-k="'+k+'" aria-pressed="'+(sel.indexOf(k)>=0)+'"'+(checked?' disabled':'')+'>'+String.fromCharCode(65+k)+'. '+esc(o)+why+'</button>';
+      });
+      h+='</div><div class="pt-act">'+(checked?'<button class="btn primary" type="button" id="ptNext">'+(i+1<order.length?'Next question':'See results')+'</button>':'<button class="btn primary" type="button" id="ptCheck" '+(sel.length?'':'disabled')+'>Check answer</button>')+'</div>';
+      pt.innerHTML=h;
+      if(!checked){
+        pt.querySelectorAll('.pt-opt').forEach(function(b){b.onclick=function(){
+          var k=+b.dataset.k;
+          if(multi){var p=sel.indexOf(k);if(p>=0)sel.splice(p,1);else if(sel.length<Q.c.length)sel.push(k)}else sel=[k];
+          q();
+        }});
+        $('ptCheck').onclick=function(){
+          var ok=sel.length===Q.c.length&&sel.every(function(k){return Q.c.indexOf(k)>=0});
+          res.push({k:order[i],ok:ok});checked=true;q();
+        };
+      }else $('ptNext').onclick=function(){i++;sel=[];checked=false;if(i<order.length)q();else sum()};
+      pt.scrollIntoView({block:'nearest'});
+    }
+    function sum(){
+      var ok=res.filter(function(r){return r.ok}).length,pc=Math.round(100*ok/res.length),by={};
+      res.forEach(function(r){var Q=K.qs[r.k];var t=by[Q.t]||(by[Q.t]={n:0,ok:0,a:Q.a});t.n++;if(r.ok)t.ok++});
+      var rows=Object.keys(by).sort(function(a,b){return (by[a].ok/by[a].n)-(by[b].ok/by[b].n)}).map(function(t){var x=by[t];return '<tr><td>'+(x.a?'<a href="'+x.a+'">'+esc(t)+'</a>':esc(t))+'</td><td>'+x.ok+' / '+x.n+'</td></tr>'}).join('');
+      var missed=res.filter(function(r){return !r.ok}).map(function(r){return r.k});
+      var best=get('best',0);if(pc>best)put('best',pc);
+      pt.innerHTML='<div class="pt-sum"><div class="big '+(pc>=72?'pass':'fail')+'">'+pc+'%</div><p style="margin:0 0 10px">'+ok+' of '+res.length+' correct. '+(pc>=72?'Above the rough pass line.':'Below the rough pass line of about 72%.')+' Best so far: '+Math.max(best,pc)+'%.</p>'+
+        '<div class="tw"><table><tr><th>Topic (weakest first, links to the section)</th><th>Score</th></tr>'+rows+'</table></div>'+
+        '<div class="pt-act">'+(missed.length?'<button class="btn primary" type="button" id="ptMiss">Retry the '+missed.length+' I missed</button>':'')+'<button class="btn" type="button" id="ptAgain">Start over</button></div></div>';
+      if(missed.length)$('ptMiss').onclick=function(){start(shuffle(missed))};
+      $('ptAgain').onclick=intro;
+    }
+    intro();
+  }
 })();
+
 </script>
 </body>
 </html>

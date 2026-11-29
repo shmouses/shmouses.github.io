@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <!--site:theme--><script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><!--/site:theme-->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Module 2: Features, visually</title>
-<meta name="description" content="Visual study notes for AWS MLA-C02 Tasks 1.2 and 1.3: EDA, cleaning, feature engineering, leakage, Data Wrangler, Feature Store, data quality and bias.">
+<title>Module 2: Data prep, visually</title>
+<meta name="description" content="Exam-first visual study notes for AWS MLA-C02 Tasks 1.2 and 1.3: data prep tools, cleaning, scaling, encoding, leakage, Feature Store, data quality, labeling, bias, PII and GenAI data, with flashcards and a practice test.">
 <link rel="canonical" href="https://shmouses.github.io/study/aws-ml-engineer/module-2/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,7 +229,7 @@ details.rq .ans p{margin:0 0 8px}
 details.rq .ans ul{margin:0 0 8px;padding-left:18px}
 
 @media print{
-  nav.chips,#drill,.tool,footer{display:none}
+  nav.chips,#drill,#cards,#practice,.tool,footer{display:none}
   body{background:#fff;font-size:12.5px}
   section{padding-top:18px;break-inside:avoid-page}
   .cs,.diagram{break-inside:avoid}
@@ -277,10 +277,54 @@ pre.code code{background:none;padding:0}
 .sitebar{max-width:760px;margin:0 auto;padding:14px 18px 0;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;color:var(--muted)}
 .sitebar a{color:var(--muted);text-decoration:none}
 .sitebar a:hover{color:var(--accent);text-decoration:underline}
+
+/* ===== study kit ===== */
+.obj{counter-reset:o;list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.obj li{counter-increment:o;position:relative;padding:10px 12px 10px 46px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:15.5px}
+.obj li::before{content:counter(o);position:absolute;left:10px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-weight:800;font-size:14px;display:grid;place-items:center}
+.obj li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.walk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.walk .wq{font-size:15.5px;margin:0 0 10px}
+.walk mark{background:var(--warm-bg);color:var(--ink);border-bottom:2px solid var(--warm);padding:0 2px;border-radius:2px}
+.walk ol.wo{margin:0 0 10px;padding-left:22px;font-size:15px}
+.walk details summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.walk .steps{margin-top:10px;display:grid;gap:6px}
+.walk .step{font-size:14.8px;padding:8px 10px;border-radius:8px;background:var(--sunk)}
+.walk .step b{font-family:var(--display);font-stretch:85%}
+.walk .step.x{background:var(--bad-bg)} .walk .step.ok{background:var(--good-bg)}
+/* flashcards */
+.fc-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.fc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.fc-bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin:8px 0 12px}
+.fc-bar i{display:block;height:100%;background:var(--good);transition:width .3s}
+.fc-card{min-height:170px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent-bg);padding:16px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.fc-card .fc-f{font-family:var(--display);font-stretch:85%;font-size:20px;font-weight:750;line-height:1.25}
+.fc-card .fc-b{font-size:15.5px;border-top:1px dashed var(--accent);padding-top:10px}
+.fc-card .fc-t{font-size:12.5px;color:var(--muted)}
+.fc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn.good{background:var(--good);border-color:var(--good);color:var(--surface)}
+.btn.again{background:var(--warm-bg);border-color:var(--warm)}
+/* practice test */
+.pt-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.pt-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);align-items:center}
+.pt-stem{font-weight:700;font-size:16px;margin:10px 0 6px}
+.pt-hint{font-size:13px;color:var(--warm);font-weight:700;margin-bottom:8px}
+.pt-opts{display:grid;gap:8px}
+.pt-opt{display:block;text-align:left;font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.pt-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.pt-opt.right{border-color:var(--good);background:var(--good-bg)}
+.pt-opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.pt-opt.miss{border-color:var(--good);border-style:dashed}
+.pt-opt .why{display:block;font-size:13.8px;color:var(--ink);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.pt-opt:disabled{cursor:default}
+.pt-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pt-sum table{min-width:0}
+.pt-sum .big{font-family:var(--display);font-stretch:80%;font-size:40px;font-weight:850}
+.pt-sum .pass{color:var(--good)} .pt-sum .fail{color:var(--bad)}
+
 </style>
 </head>
 <body>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -288,12 +332,11 @@ pre.code code{background:none;padding:0}
     </marker>
   </defs>
 </svg>
-
 <!--study-bar--><style>.sitebar{align-items:center;row-gap:4px}.sitebar .sb-sp{flex:1 1 auto}.sitebar .sb-act{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 4px;color:var(--muted)}.sitebar .sb-act svg{width:16px;height:16px}</style>
 <nav class="sitebar" aria-label="Breadcrumb"><a href="https://shmouses.github.io/">Shayan Mousavi</a><span aria-hidden="true">/</span><a href="https://shmouses.github.io/study/">Study notes</a><span aria-hidden="true">/</span><a href="https://shmouses.github.io/study/aws-ml-engineer/">AWS ML Engineer Associate</a><span class="sb-sp"></span><a class="sb-act" href="https://shmouses.github.io/study/aws-ml-engineer/module-2/" download="aws-mla-module-2.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg>Download</a><a class="sb-act" href="https://shmouses.github.io/study/aws-ml-engineer/module-3/" title="Chapter 3: Algorithms and training">Next chapter <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></nav><!--/study-bar-->
 <header class="hero">
-  <h1>From raw transactions to features a model can learn from</h1>
-  <p class="lede">Module 2 of a visual study guide for the AWS Certified Machine Learning Engineer – Associate (MLA‑C02) exam: exploring, cleaning and engineering data, then storing, checking and protecting the features. One color rule carries over from Module 1: warm means live, risky or leaking; teal means the safe default; blue means stored history.</p>
+  <h1>Turn raw data into features a model can learn from</h1>
+  <p class="lede">Module 2 of a visual study guide for the AWS Certified Machine Learning Engineer – Associate (MLA‑C02) exam. Domain 1 is the biggest part of the exam (28%), and this module covers most of it: cleaning, feature engineering, Feature Store, data quality, labeling, bias, PII and data prep for generative AI.</p>
   <div class="swipe" aria-label="One raw transaction becomes many engineered features">
     <div class="rawcard">
       <div><span>timestamp</span><span>03:12 Wed</span></div>
@@ -315,174 +358,154 @@ pre.code code{background:none;padding:0}
 
 <nav class="chips" aria-label="Sections">
   <ul>
+    <li><a href="#start">Start here</a></li>
     <li><a href="#cheat">Cheatsheet</a></li>
-    <li><a href="#map">Map</a></li>
-    <li><a href="#imbalance">Imbalance</a></li>
-    <li><a href="#eda">EDA</a></li>
-    <li><a href="#clean">Cleaning</a></li>
-    <li><a href="#features">Features</a></li>
-    <li><a href="#leakage">Leakage</a></li>
-    <li><a href="#wrangler">Data Wrangler</a></li>
-    <li><a href="#store">Feature Store</a></li>
-    <li><a href="#bias">Quality and bias</a></li>
-    <li><a href="#secure">Security and cost</a></li>
-    <li><a href="#project">Project</a></li>
-    <li><a href="#gaps">Deep dives</a></li>
-    <li><a href="#review">Self‑check</a></li>
-    <li><a href="#drill">Exam drill</a></li>
+    <li><a href="#l1">1 Tools</a></li>
+    <li><a href="#l2">2 Cleaning</a></li>
+    <li><a href="#l3">3 Scaling</a></li>
+    <li><a href="#l4">4 Encoding</a></li>
+    <li><a href="#l5">5 Dates, text, images</a></li>
+    <li><a href="#l6">6 Selection</a></li>
+    <li><a href="#l7">7 Imbalance, splits</a></li>
+    <li><a href="#l8">8 Feature Store</a></li>
+    <li><a href="#l9">9 Data quality</a></li>
+    <li><a href="#l10">10 Labeling</a></li>
+    <li><a href="#l11">11 Bias</a></li>
+    <li><a href="#l12">12 PII</a></li>
+    <li><a href="#l13">13 GenAI data</a></li>
+    <li><a href="#read">Reading questions</a></li>
+    <li><a href="#cards">Flashcards</a></li>
+    <li><a href="#practice">Practice test</a></li>
     <li><a href="#notes">Common traps</a></li>
   </ul>
 </nav>
 
 <main>
 
-<div class="version" role="note"><b>Exam version</b>These notes follow MLA‑C02 (the English MLA‑C01 exam ended on September 28, 2026). This module covers Task 1.2 (transform and engineer features) and Task 1.3 (data quality and bias), plus the Feature Store skill from Task 1.1. MLA‑C02 adds generative‑AI data prep to both tasks; the <a href="#gaps">Deep dives</a> section covers it.</div>
+<!-- START -->
+<section id="start" style="padding-top:34px">
+  <span class="secnum">Start here</span>
+  <h2>What the exam expects you to do</h2>
+  <p>Exam questions describe a situation and ask you to pick a technique or an AWS service. After this module you should be able to do each of these without notes:</p>
+  <ol class="obj">
+    <li>Pick the AWS tool to clean and transform data, given team skills, scale and effort.<small>Lesson 1</small></li>
+    <li>Decide how to handle missing values, outliers and duplicates.<small>Lesson 2</small></li>
+    <li>Choose a scaling or transform for a numeric column, and know which models need it.<small>Lesson 3</small></li>
+    <li>Choose an encoding for a categorical column, including ones with thousands of values.<small>Lesson 4</small></li>
+    <li>Turn dates, text and images into model inputs.<small>Lesson 5</small></li>
+    <li>Reduce features, handle rare classes, and split data without leakage.<small>Lessons 6–7</small></li>
+    <li>Store and serve features with SageMaker Feature Store.<small>Lesson 8</small></li>
+    <li>Validate data quality and get data labeled with the right service.<small>Lessons 9–10</small></li>
+    <li>Measure bias in training data and protect personal data.<small>Lessons 11–12</small></li>
+    <li>Prepare documents and datasets for RAG, embeddings and fine‑tuning.<small>Lesson 13</small></li>
+  </ol>
+  <div class="note"><b>How to use this page</b>Read a lesson, then do its flashcards. Take the practice test at the end; the results table links each weak topic back to its lesson. Come back a day later and run the flashcards again. Recall after a gap is what makes it stick.</div>
+</section>
 
 <!-- CHEATSHEET -->
-<section id="cheat" style="padding-top:34px">
+<section id="cheat">
   <span class="secnum">Cheatsheet</span>
-  <h2>Everything to recall on one screen</h2>
-  <p class="muted">Each line maps an exam phrase to the answer it usually points to.</p>
+  <h2>Exam phrase → answer</h2>
   <div class="cheat">
     <div class="cs wide">
-      <h3>If the question says… pick</h3>
       <div class="tw" style="margin:0;border:0"><table>
-        <tr><td>“Visual, low‑code data prep inside SageMaker”</td><td><b>Data Wrangler</b> (now inside SageMaker Canvas)</td></tr>
-        <tr><td>“Quick report on quality, leakage and imbalance before training”</td><td><b>Data Wrangler Data Quality and Insights report</b></td></tr>
-        <tr><td>“Rules that fail an ETL job when data is bad”</td><td><b>Glue Data Quality</b> (DQDL rules)</td></tr>
-        <tr><td>“Analysts profile and clean data without code”</td><td><b>Glue DataBrew</b></td></tr>
-        <tr><td>“Reuse features across teams; same values in training and inference”</td><td><b>SageMaker Feature Store</b></td></tr>
-        <tr><td>“Millisecond feature lookup at inference”</td><td><b>Online store</b>, GetRecord</td></tr>
-        <tr><td>“Full feature history for training”</td><td><b>Offline store</b> in S3, query with Athena</td></tr>
-        <tr><td>“Features must update seconds after each event”</td><td><b>Lambda or Flink</b> computing, then <b>PutRecord</b></td></tr>
-        <tr><td>“Bias in the training data, before any model exists”</td><td><b>Clarify pre‑training bias</b> (CI, DPL…)</td></tr>
-        <tr><td>“Bias in the model’s predictions”</td><td><b>Clarify post‑training bias</b></td></tr>
-        <tr><td>“Which features drive a prediction”</td><td><b>Clarify</b> SHAP explanations</td></tr>
-        <tr><td>“Live endpoint inputs drift from training data”</td><td><b>Model Monitor</b> data quality monitor</td></tr>
-        <tr><td>“Heavily right‑skewed number”</td><td><b>Log transform</b>; cap at a high percentile</td></tr>
-        <tr><td>“Outliers distort scaling”</td><td><b>Robust scaling</b> (median and IQR) or percentile capping</td></tr>
-        <tr><td>“Hour of day, day of week, month”</td><td><b>Sine and cosine</b> (cyclical) encoding</td></tr>
-        <tr><td>“Few categories, no order”</td><td><b>One‑hot</b> encoding</td></tr>
-        <tr><td>“Thousands of categories”</td><td><b>Target</b> (out‑of‑fold), <b>frequency</b> or <b>hash</b> encoding</td></tr>
-        <tr><td>“Great validation score, poor in production”</td><td><b>Target leakage</b> or <b>train‑serve skew</b></td></tr>
-        <tr><td>“Positive class under 1%”</td><td>Judge by <b>PR‑AUC, recall, F1</b>; fix with <b>class weights</b> or <b>resampling</b></td></tr>
-        <tr><td>“Data ordered in time”</td><td><b>Time‑based split</b>, never a random shuffle</td></tr>
-        <tr><td>“Find which buckets hold PII”</td><td><b>Amazon Macie</b></td></tr>
-        <tr><td>“Detect and redact PII in text”</td><td><b>Amazon Comprehend</b> PII detection</td></tr>
-        <tr><td>“Mask PII inside an ETL job”</td><td><b>Glue sensitive data detection</b> or <b>DataBrew</b> masking</td></tr>
-        <tr><td>“Humans must label images or text”</td><td><b>SageMaker Ground Truth</b></td></tr>
-        <tr><td>“RAG answers lack surrounding context”</td><td><b>Hierarchical chunking</b> in Bedrock Knowledge Bases</td></tr>
-        <tr><td>“Smaller model should mimic a larger one”</td><td><b>Bedrock Model Distillation</b></td></tr>
-        <tr><td>“Cheapest compute for a pandas preprocessing job”</td><td>Processing job on a <b>CPU</b> instance; Managed Spot is for <b>training</b> only</td></tr>
+        <tr><td>“No‑code cleaning for analysts”</td><td><b>Glue DataBrew</b></td></tr>
+        <tr><td>“Visual data prep inside SageMaker, export to a pipeline or Feature Store”</td><td><b>SageMaker Data Wrangler</b> (in SageMaker Canvas)</td></tr>
+        <tr><td>“Serverless Spark ETL, scheduled”</td><td><b>AWS Glue</b> job</td></tr>
+        <tr><td>“Huge or custom Spark, long‑running cluster”</td><td><b>Amazon EMR</b></td></tr>
+        <tr><td>“Run my own scikit‑learn/pandas script on managed compute”</td><td><b>SageMaker Processing</b> job</td></tr>
+        <tr><td>“Transform each streaming record”</td><td><b>Lambda</b>; windows and joins: <b>Managed Service for Apache Flink</b></td></tr>
+        <tr><td>“Long right tail (income, amount)”</td><td><b>Log</b> or Box‑Cox transform</td></tr>
+        <tr><td>“Outliers distort scaling”</td><td><b>Robust scaling</b> or capping</td></tr>
+        <tr><td>“Features on very different scales, k‑NN or neural net”</td><td><b>Standardize</b> (z‑score) or min‑max</td></tr>
+        <tr><td>“Few unordered categories”</td><td><b>One‑hot</b></td></tr>
+        <tr><td>“Ordered categories (small, medium, large)”</td><td><b>Ordinal</b> encoding</td></tr>
+        <tr><td>“Thousands of categories (zip, user ID)”</td><td><b>Target</b>, <b>frequency</b>, <b>hash</b> encoding or <b>embeddings</b></td></tr>
+        <tr><td>“Hour, weekday, month”</td><td><b>Sine/cosine</b> encoding</td></tr>
+        <tr><td>“Words that matter in one document but not all”</td><td><b>TF‑IDF</b></td></tr>
+        <tr><td>“Too many correlated features”</td><td><b>PCA</b> or drop one of each correlated pair</td></tr>
+        <tr><td>“Small image dataset, model overfits”</td><td><b>Data augmentation</b> (flip, rotate, crop)</td></tr>
+        <tr><td>“Positive class under 1%”</td><td><b>Class weights</b> or <b>SMOTE</b> on training data; score with <b>PR‑AUC</b></td></tr>
+        <tr><td>“Great validation score, poor in production”</td><td><b>Leakage</b> or <b>train‑serve skew</b></td></tr>
+        <tr><td>“Same features for training and millisecond inference”</td><td><b>Feature Store</b> online + offline</td></tr>
+        <tr><td>“Stop the ETL job if a column is incomplete”</td><td><b>Glue Data Quality</b> (DQDL rules)</td></tr>
+        <tr><td>“Quick report of quality issues and target leakage in SageMaker”</td><td><b>Data Wrangler Data Quality and Insights report</b></td></tr>
+        <tr><td>“People must label images or text”</td><td><b>SageMaker Ground Truth</b></td></tr>
+        <tr><td>“Labeling sensitive data”</td><td>Ground Truth with a <b>private workforce</b></td></tr>
+        <tr><td>“AWS should run the whole labeling project”</td><td><b>Ground Truth Plus</b></td></tr>
+        <tr><td>“One group is underrepresented in the data”</td><td><b>CI</b> (class imbalance)</td></tr>
+        <tr><td>“One group gets the positive label more often”</td><td><b>DPL</b></td></tr>
+        <tr><td>“Find PII in S3 buckets”</td><td><b>Amazon Macie</b></td></tr>
+        <tr><td>“Detect and redact PII in text”</td><td><b>Amazon Comprehend</b></td></tr>
+        <tr><td>“RAG answers lack surrounding context”</td><td><b>Hierarchical chunking</b></td></tr>
+        <tr><td>“Small model should mimic a large one”</td><td><b>Distillation</b></td></tr>
       </table></div>
-    </div>
-
-    <div class="cs">
-      <h3>Numbers and formulas</h3>
-      <ul>
-        <li>Fraud share in this dataset: <span class="k">well under 1%</span></li>
-        <li>Outlier fences: <span class="k">Q1 − 1.5·IQR</span> and <span class="k">Q3 + 1.5·IQR</span></li>
-        <li>Redundant pair: correlation above <span class="k">0.9</span></li>
-        <li>Z‑score: <span class="k">(x − mean) / std</span>; min‑max: <span class="k">(x − min) / (max − min)</span></li>
-        <li>Cyclical hour: <span class="k">sin(2π·h/24), cos(2π·h/24)</span></li>
-        <li>Class imbalance CI: <span class="k">(na − nd) / (na + nd)</span></li>
-        <li>DPL: <span class="k">qa − qd</span> (positive‑label rates of the two groups)</li>
-        <li>Bedrock KB default chunk: <span class="k">about 300 tokens</span></li>
-        <li>Bedrock distillation: up to <span class="k">15,000</span> prompts, <span class="k">100+</span> recommended</li>
-      </ul>
-    </div>
-
-    <div class="cs">
-      <h3>Leakage in one breath</h3>
-      <ul>
-        <li>Split first, then fit scalers, imputers and encoders on <b>train only</b></li>
-        <li>Rolling features use <b>only the past</b>; exclude the current row’s label</li>
-        <li>Never turn the label into a feature (a customer’s fraud rate that includes today)</li>
-        <li>Split by <b>time</b> when the future must be predicted</li>
-      </ul>
-    </div>
-
-    <div class="cs">
-      <h3>Feature Store in one breath</h3>
-      <ul>
-        <li>Every record needs a <b>record identifier</b> and an <b>event time</b></li>
-        <li>Create the group, wait for <b>Created</b>, then ingest</li>
-        <li>Online store is off unless you enable it</li>
-        <li>Online writes copy to the offline store automatically</li>
-        <li>Writer role needs <code>sagemaker:PutRecord</code> on that group</li>
-      </ul>
-    </div>
-
-    <div class="cs">
-      <h3>MLA‑C02 tasks this module covers</h3>
-      <div class="dom">
-        <div><span>1.2 Transform, engineer, pre‑process</span><span class="pct">main</span><span class="b"><i style="width:100%"></i></span></div>
-        <div><span>1.3 Validate quality, manage bias</span><span class="pct">main</span><span class="b"><i style="width:100%"></i></span></div>
-        <div><span>1.1.9 Ingest into Feature Store</span><span class="pct">one skill</span><span class="b"><i style="width:30%"></i></span></div>
-      </div>
-      <p class="muted" style="font-size:13.5px;margin:10px 0 0">All inside Domain 1, Data Preparation for ML and AI (28%).</p>
     </div>
   </div>
 </section>
 
-<!-- 1 MAP -->
-<section id="map">
-  <span class="secnum">1</span>
-  <h2>The module on one page</h2>
-  <p>Data leaves the Module 1 lake, gets explored and cleaned, becomes features, lands in Feature Store, and is checked for quality and bias before any model trains on it.</p>
+<!-- L1 TOOLS -->
+<section id="l1">
+  <span class="secnum">Lesson 1</span>
+  <h2>Which tool cleans and transforms the data?</h2>
+  <p>Many questions are really “who is doing the work, how much data, and how much effort is acceptable?” Answer those three and the service follows.</p>
   <figure>
     <div class="diagram">
-      <svg viewBox="0 0 340 520" role="img" aria-label="Module 2 pipeline from S3 to training">
-        <rect class="bk" x="60" y="6" width="220" height="42" rx="9"/><text class="lb" x="170" y="24" text-anchor="middle">S3 processed Parquet</text><text class="sb" x="170" y="39" text-anchor="middle">built in Module 1</text>
-        <path class="ar" d="M170,48 V64"/>
-        <rect class="bq" x="60" y="66" width="220" height="42" rx="9"/><text class="lb" x="170" y="84" text-anchor="middle">Explore (EDA)</text><text class="sb" x="170" y="99" text-anchor="middle">skew, imbalance, fraud rates, correlation</text>
-        <path class="ar" d="M170,108 V124"/>
-        <rect class="bq" x="60" y="126" width="220" height="42" rx="9"/><text class="lb" x="170" y="144" text-anchor="middle">Clean</text><text class="sb" x="170" y="159" text-anchor="middle">impute, cap outliers, timestamps to UTC</text>
-        <path class="ar" d="M170,168 V184"/>
-        <rect class="bw" x="60" y="186" width="220" height="42" rx="9"/><text class="lb" x="170" y="204" text-anchor="middle">Engineer features</text><text class="sb" x="170" y="219" text-anchor="middle">velocity, scaling, encoding, time</text>
-        <path class="ar" d="M170,228 V244"/>
-        <rect class="ba" x="60" y="246" width="220" height="42" rx="9"/><text class="lb" x="170" y="264" text-anchor="middle">Data Wrangler flow or Processing job</text><text class="sb" x="170" y="279" text-anchor="middle">same steps, repeatable at full scale</text>
-        <path class="ar" d="M120,288 L84,312"/><path class="ar" d="M220,288 L256,312"/>
-        <rect class="bh" x="6" y="314" width="156" height="50" rx="9"/><text class="lb" x="84" y="334" text-anchor="middle">Online store</text><text class="sb" x="84" y="350" text-anchor="middle">latest values, ms reads</text>
-        <path class="ad" d="M162,339 H176"/>
-        <rect class="bk" x="178" y="314" width="156" height="50" rx="9"/><text class="lb" x="256" y="334" text-anchor="middle">Offline store (S3)</text><text class="sb" x="256" y="350" text-anchor="middle">full history for training</text>
-        <path class="ar" d="M256,364 V388"/>
-        <rect class="bc" x="60" y="390" width="274" height="50" rx="9"/><text class="lb" x="197" y="410" text-anchor="middle">Quality and bias checks</text><text class="sb" x="197" y="426" text-anchor="middle">Clarify pre‑training bias, quality baseline</text>
-        <path class="ar" d="M197,440 V462"/>
-        <rect class="bx" x="60" y="464" width="274" height="46" rx="9"/><text class="lb" x="197" y="483" text-anchor="middle">Next: model training</text><text class="sb" x="197" y="499" text-anchor="middle">reads features from the offline store</text>
-        <path class="ad" d="M84,364 V487 H58"/><text class="sb" x="12" y="482">to the</text><text class="sb" x="12" y="494">endpoint</text>
+      <svg viewBox="0 0 340 330" role="img" aria-label="Flowchart for picking a data preparation tool">
+        <rect class="bq" x="6" y="6" width="200" height="50" rx="10"/><text class="lb" x="106" y="27" text-anchor="middle">Is the data streaming</text><text class="lb" x="106" y="43" text-anchor="middle">(records arriving live)?</text>
+        <path class="ar" d="M206,31 H232"/><text class="yes" x="219" y="25" text-anchor="middle">Yes</text>
+        <rect class="bh" x="234" y="6" width="100" height="50" rx="10"/><text class="lb" x="284" y="27" text-anchor="middle">Lambda / Flink</text><text class="sb" x="284" y="43" text-anchor="middle">per record / windows</text>
+        <path class="ar" d="M106,56 V80"/><text class="no" x="116" y="72">No</text>
+        <rect class="bq" x="6" y="82" width="200" height="50" rx="10"/><text class="lb" x="106" y="103" text-anchor="middle">Must non‑coders do it,</text><text class="lb" x="106" y="119" text-anchor="middle">visually?</text>
+        <path class="ar" d="M206,107 H232"/><text class="yes" x="219" y="101" text-anchor="middle">Yes</text>
+        <rect class="bc" x="234" y="82" width="100" height="74" rx="10"/><text class="lb" x="284" y="100" text-anchor="middle">DataBrew</text><text class="sb" x="284" y="115" text-anchor="middle">analysts, rules,</text><text class="sb" x="284" y="128" text-anchor="middle">profiling</text><text class="sb" x="284" y="146" text-anchor="middle">or Data Wrangler</text>
+        <path class="ar" d="M106,132 V156"/><text class="no" x="116" y="148">No</text>
+        <rect class="bq" x="6" y="158" width="200" height="50" rx="10"/><text class="lb" x="106" y="179" text-anchor="middle">Large‑scale ETL, joins,</text><text class="lb" x="106" y="195" text-anchor="middle">scheduled, minimal servers?</text>
+        <path class="ar" d="M206,183 H232"/><text class="yes" x="219" y="177" text-anchor="middle">Yes</text>
+        <rect class="bw" x="234" y="164" width="100" height="44" rx="10"/><text class="lb" x="284" y="183" text-anchor="middle">AWS Glue</text><text class="sb" x="284" y="198" text-anchor="middle">serverless Spark</text>
+        <path class="ar" d="M106,208 V232"/><text class="no" x="116" y="224">No</text>
+        <rect class="bq" x="6" y="234" width="200" height="50" rx="10"/><text class="lb" x="106" y="255" text-anchor="middle">Very large or custom Spark,</text><text class="lb" x="106" y="271" text-anchor="middle">Hudi, HBase, long‑running?</text>
+        <path class="ar" d="M206,259 H232"/><text class="yes" x="219" y="253" text-anchor="middle">Yes</text>
+        <rect class="bk" x="234" y="238" width="100" height="44" rx="10"/><text class="lb" x="284" y="257" text-anchor="middle">Amazon EMR</text><text class="sb" x="284" y="272" text-anchor="middle">you size the cluster</text>
+        <path class="ar" d="M106,284 V298"/><text class="no" x="116" y="296">No</text>
+        <rect class="ba" x="6" y="300" width="328" height="26" rx="8"/><text class="lb" x="170" y="318" text-anchor="middle">Otherwise: SageMaker Processing (your own script)</text>
       </svg>
     </div>
-    <figcaption>The online store feeds a live fraud endpoint; the offline store feeds training. Same feature definitions in both is what prevents train‑serve skew.</figcaption>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Service</th><th>Who uses it</th><th>Exam clues</th></tr>
+    <tr><td><b>Glue DataBrew</b></td><td>Analysts, no code</td><td>“visual”, “no code”, “250+ transformations”, profiling, data quality rules, PII masking</td></tr>
+    <tr><td><b>Data Wrangler</b></td><td>Data scientists in SageMaker</td><td>“inside SageMaker”, insights report, target leakage check, export to Pipelines / Feature Store</td></tr>
+    <tr><td><b>AWS Glue</b></td><td>Data engineers</td><td>“serverless”, “Spark”, “ETL”, job bookmarks, Data Catalog</td></tr>
+    <tr><td><b>Amazon EMR</b></td><td>Data engineers</td><td>“cluster”, Hadoop, Hudi, HBase, very large or long‑running</td></tr>
+    <tr><td><b>SageMaker Processing</b></td><td>ML engineers</td><td>“run a scikit‑learn or Spark script”, “managed, temporary compute”, pipeline step</td></tr>
+    <tr><td><b>Lambda / Flink</b></td><td>Streaming</td><td>“each record”, “real time”, “sliding window”</td></tr>
+  </table></div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 300" role="img" aria-label="Data Wrangler flow from import to outputs">
+        <rect class="bk" x="6" y="6" width="104" height="44" rx="8"/><text class="lb" x="58" y="25" text-anchor="middle">Import</text><text class="sb" x="58" y="40" text-anchor="middle">S3, Athena, Redshift</text>
+        <path class="ar" d="M110,28 H118"/>
+        <rect class="ba" x="120" y="6" width="214" height="44" rx="8"/><text class="lb" x="227" y="25" text-anchor="middle">Data Quality and Insights report</text><text class="sb" x="227" y="40" text-anchor="middle">missing, outliers, imbalance, target leakage</text>
+        <path class="ar" d="M227,50 V70"/>
+        <rect class="bw" x="60" y="72" width="274" height="58" rx="10"/><text class="lb" x="197" y="92" text-anchor="middle">Transform steps (300+ built‑in)</text><text class="sb" x="197" y="108" text-anchor="middle">drop missing, cap outliers, scale, encode,</text><text class="sb" x="197" y="121" text-anchor="middle">date features, custom pandas or PySpark</text>
+        <path class="ar" d="M197,130 V150"/>
+        <rect class="bq" x="60" y="152" width="274" height="40" rx="10"/><text class="lb" x="197" y="170" text-anchor="middle">Quick model and analyses</text><text class="sb" x="197" y="184" text-anchor="middle">feature importance, histograms, bias report</text>
+        <path class="ar" d="M120,192 L60,224"/><path class="ar" d="M170,192 L170,224"/><path class="ar" d="M250,192 L282,224"/>
+        <rect class="bc" x="6" y="226" width="104" height="64" rx="8"/><text class="lb" x="58" y="246" text-anchor="middle">Run as a job</text><text class="sb" x="58" y="261" text-anchor="middle">output to S3 or</text><text class="sb" x="58" y="274" text-anchor="middle">Feature Store</text>
+        <rect class="bc" x="118" y="226" width="104" height="64" rx="8"/><text class="lb" x="170" y="246" text-anchor="middle">Pipeline step</text><text class="sb" x="170" y="261" text-anchor="middle">SageMaker</text><text class="sb" x="170" y="274" text-anchor="middle">Pipelines</text>
+        <rect class="bc" x="230" y="226" width="104" height="64" rx="8"/><text class="lb" x="282" y="246" text-anchor="middle">Export code</text><text class="sb" x="282" y="261" text-anchor="middle">Python script</text><text class="sb" x="282" y="274" text-anchor="middle">for CI/CD</text>
+      </svg>
+    </div>
+    <figcaption>The insights report is the exam‑friendly answer to “quickly find quality problems and target leakage before training”.</figcaption>
   </figure>
 </section>
 
-<!-- 2 IMBALANCE -->
-<section id="imbalance">
-  <span class="secnum">2</span>
-  <h2>The dataset and its rare class</h2>
-  <p>Each row is one card transaction with a 0/1 fraud label. Fraud is well under 1% of rows. Here are 1,000 transactions at a 0.5% rate: five are fraud.</p>
-  <div class="waffle" id="waffle" aria-label="1000 squares, 5 highlighted as fraud"></div>
-  <p class="muted" style="font-size:14px">A model that always answers “legitimate” is right 995 times out of 1,000 and catches nothing. Try it below.</p>
-
-  <div class="tool calc" id="metrics">
-    <h3>Why accuracy lies</h3>
-    <p class="muted" style="font-size:15px">Out of 100,000 transactions with 500 frauds. Set how many frauds the model catches and how many legitimate ones it wrongly flags.</p>
-    <div class="seg" id="mPreset"><button data-p="lazy" aria-pressed="false">Always says “legit”</button><button data-p="real" aria-pressed="true">A decent model</button></div>
-    <div class="inputs" style="margin-top:10px">
-      <label>Frauds caught (of 500) <input type="number" id="tp" min="0" max="500" value="400"></label>
-      <label>Legit wrongly flagged <input type="number" id="fp" min="0" max="99500" value="1200"></label>
-    </div>
-    <div class="outrow" id="mOut" aria-live="polite"></div>
-  </div>
-  <div class="note"><b>What the exam wants</b>For rare classes, accuracy is the wrong metric. Use recall (how many frauds you catch), precision (how many flags are real), their balance F1, or the area under the precision‑recall curve (PR‑AUC). Fixes such as class weights and resampling come in training.</div>
-</section>
-
-<!-- 3 EDA -->
-<section id="eda">
-  <span class="secnum">3</span>
-  <h2>Every chart should change a decision</h2>
-  <p>Exploratory data analysis (EDA) means looking at distributions, rates and relationships before building anything. The rule: each finding should lead to a specific feature choice.</p>
+<!-- L2 CLEANING -->
+<section id="l2">
+  <span class="secnum">Lesson 2</span>
+  <h2>Cleaning: missing values, outliers, duplicates</h2>
+  <p>Explore first, then clean. Every finding should lead to a decision.</p>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 340 344" role="img" aria-label="EDA findings mapped to feature decisions">
@@ -503,13 +526,7 @@ pre.code code{background:none;padding:0}
     </div>
     <figcaption>Use it as a lookup while you clean and engineer features.</figcaption>
   </figure>
-</section>
-
-<!-- 4 CLEAN -->
-<section id="clean">
-  <span class="secnum">4</span>
-  <h2>Cleaning: missing values, outliers, time</h2>
-  <h3>Drop or impute?</h3>
+  <h3>Missing values</h3>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 340 330" role="img" aria-label="Flowchart for handling missing values">
@@ -534,9 +551,17 @@ pre.code code{background:none;padding:0}
     </div>
     <figcaption>The 50% threshold is a rule of thumb, not an AWS rule. Write each choice in a data dictionary so it can be audited.</figcaption>
   </figure>
-
-  <h3>Cap, don’t delete</h3>
-  <p>In fraud data the extreme values are often the signal. Capping (also called winsorizing) pulls extreme values back to a limit and keeps the row. Remove a row only when the value is impossible: a negative amount, a date in the future, an age of 250.</p>
+  <div class="tw"><table>
+    <tr><th>Method</th><th>Good for</th><th>Downside</th></tr>
+    <tr><td><b>Drop rows</b></td><td>Few rows missing an essential field</td><td>Loses data; biased if missingness isn’t random</td></tr>
+    <tr><td><b>Drop column</b></td><td>Mostly empty column</td><td>Loses any signal it had</td></tr>
+    <tr><td><b>Mean</b></td><td>Symmetric numbers</td><td>Pulled by outliers</td></tr>
+    <tr><td><b>Median</b></td><td>Skewed numbers</td><td>Ignores relationships between columns</td></tr>
+    <tr><td><b>Mode / “unknown”</b></td><td>Categories</td><td>Can over‑represent the common value</td></tr>
+    <tr><td><b>KNN or iterative (MICE) imputation</b></td><td>Values predictable from other columns</td><td>Slower; must be fit on training data only</td></tr>
+    <tr><td><b>Impute + “was missing” flag</b></td><td>When missing itself means something</td><td>One more column</td></tr>
+  </table></div>
+  <h3>Outliers</h3>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 340 172" role="img" aria-label="Box plot of amount with IQR fence and 99th percentile cap">
@@ -557,36 +582,59 @@ pre.code code{background:none;padding:0}
     </div>
     <figcaption>Clipping at the IQR fence is a common default, but on skewed data it flattens much of the tail. Choose the cap after looking at amounts by label.</figcaption>
   </figure>
-
-  <h3>Timestamps</h3>
-  <p>Convert every timestamp to one time zone (UTC) before anything else, then extract hour, weekday and weekend flags. Time features only work if all rows speak the same clock.</p>
+  <div class="tw"><table>
+    <tr><th>Approach</th><th>When</th></tr>
+    <tr><td><b>Detect:</b> IQR fences (Q1 − 1.5·IQR, Q3 + 1.5·IQR) or z‑score beyond ±3</td><td>IQR for skewed data; z‑score assumes roughly normal data</td></tr>
+    <tr><td><b>Remove</b></td><td>Impossible values: negative age, future dates, sensor errors</td></tr>
+    <tr><td><b>Cap (winsorize)</b></td><td>Real but extreme values you want to keep</td></tr>
+    <tr><td><b>Transform</b> (log)</td><td>A long tail rather than a few bad points</td></tr>
+    <tr><td><b>Use a robust model</b></td><td>Tree models are barely affected by outliers</td></tr>
+  </table></div>
+  <h3>Duplicates and inconsistencies</h3>
+  <p>Remove exact duplicates (they inflate some patterns and can leak between train and test). Standardize units, spellings, date formats and time zones (convert to UTC) before engineering features.</p>
 </section>
 
-<!-- 5 FEATURES -->
-<section id="features">
-  <span class="secnum">5</span>
-  <h2>Four feature families</h2>
+<!-- L3 SCALING -->
+<section id="l3">
+  <span class="secnum">Lesson 3</span>
+  <h2>Scaling and transforming numbers</h2>
+  <p>Some models compare distances or take gradient steps, so a column measured in thousands drowns out one measured in fractions. Scaling puts columns on comparable ranges; transforms change the shape of a distribution.</p>
+  <h3>Same five values, five treatments</h3>
   <div class="tw"><table>
-    <tr><th>Family</th><th>Example</th><th>Fraud pattern it catches</th></tr>
-    <tr><td><b>Velocity</b></td><td>transactions and amount per card in the last 1 h, 24 h, 7 days</td><td>A stolen card used many times quickly</td></tr>
-    <tr><td><b>Amount scaling</b></td><td>z‑score against the card’s own recent mean</td><td>A purchase far outside this customer’s normal size</td></tr>
-    <tr><td><b>Merchant encoding</b></td><td>one‑hot category; category fraud rate from training data</td><td>Risky merchant types such as online retail</td></tr>
-    <tr><td><b>Time</b></td><td>hour_sin, hour_cos, is_night, weekday</td><td>Activity at hours this card never uses</td></tr>
+    <tr><th>Raw amount</th><th>Standardize (z)</th><th>Min‑max</th><th>Robust</th><th>log(1 + x)</th></tr>
+    <tr><td>10</td><td>−0.54</td><td>0.00</td><td>−1.0</td><td>2.40</td></tr>
+    <tr><td>20</td><td>−0.51</td><td>0.01</td><td>−0.5</td><td>3.04</td></tr>
+    <tr><td>30</td><td>−0.49</td><td>0.02</td><td>0.0</td><td>3.43</td></tr>
+    <tr><td>40</td><td>−0.46</td><td>0.03</td><td>0.5</td><td>3.71</td></tr>
+    <tr><td>900</td><td>2.00</td><td>1.00</td><td>43.5</td><td>6.80</td></tr>
   </table></div>
-  <p>Before keeping a feature, ask five things: can you define it in one sentence, is it mostly populated, how many distinct values does it take, does it stay stable week to week, and does it move with the label at all?</p>
-
-  <h3>Choosing a scaler</h3>
+  <p class="muted" style="font-size:14px">One extreme value squashes min‑max to almost nothing for the others and dominates the z‑score. Robust scaling (median 30, IQR 20) keeps the small values spread out. The log compresses the tail itself.</p>
   <div class="tw"><table>
-    <tr><th>Method</th><th>Formula</th><th>Use when</th><th>Watch out</th></tr>
-    <tr><td><b>Z‑score</b> (standardize)</td><td>(x − mean) / std</td><td>Roughly bell‑shaped data; linear models, neural nets</td><td>Outliers inflate the std</td></tr>
-    <tr><td><b>Min‑max</b></td><td>(x − min) / (max − min)</td><td>You need 0 to 1, e.g. neural net inputs</td><td>One huge value squashes everything else</td></tr>
-    <tr><td><b>Robust</b></td><td>(x − median) / IQR</td><td>Outliers you want to keep</td><td>Less familiar to readers</td></tr>
-    <tr><td><b>Log</b></td><td>log(1 + x)</td><td>Long right tail: amounts, counts, income</td><td>Only for values ≥ 0</td></tr>
-    <tr><td><b>Per‑entity z</b></td><td>(x − own mean) / own std</td><td>“Unusual for this customer”</td><td>Needs history; cold‑start fallback</td></tr>
+    <tr><th>Technique</th><th>Formula</th><th>Use when</th></tr>
+    <tr><td><b>Standardization</b> (z‑score)</td><td>(x − mean) / std</td><td>Default for linear models, SVMs, neural nets, PCA</td></tr>
+    <tr><td><b>Min‑max</b> scaling</td><td>(x − min) / (max − min)</td><td>Need a 0–1 range, e.g. pixel values or some neural nets</td></tr>
+    <tr><td><b>Robust</b> scaling</td><td>(x − median) / IQR</td><td>Outliers you want to keep</td></tr>
+    <tr><td><b>Normalization to unit length</b></td><td>row / ‖row‖</td><td>Text vectors, cosine similarity (scales each row, not each column)</td></tr>
+    <tr><td><b>Log</b> transform</td><td>log(1 + x)</td><td>Right‑skewed, non‑negative values: income, counts, prices</td></tr>
+    <tr><td><b>Box‑Cox / Yeo‑Johnson</b></td><td>fitted power transform</td><td>Make a skewed column closer to normal (Yeo‑Johnson allows negatives)</td></tr>
+    <tr><td><b>Binning</b></td><td>ranges → categories</td><td>Age bands, non‑linear effects for linear models; quantile bins give equal counts</td></tr>
   </table></div>
-  <div class="note"><b>Tree models</b>XGBoost and random forests don’t need scaling, because they split on thresholds. Scaling matters for linear models, k‑nearest neighbours, k‑means and neural networks. The exam likes this distinction.</div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 150" role="img" aria-label="Which models need scaling">
+        <rect class="bh" x="6" y="6" width="160" height="110" rx="10"/><text class="lb" x="86" y="26" text-anchor="middle">Needs scaling</text><text class="sb" x="86" y="46" text-anchor="middle">k‑NN, k‑means</text><text class="sb" x="86" y="60" text-anchor="middle">SVM, PCA</text><text class="sb" x="86" y="74" text-anchor="middle">linear and logistic</text><text class="sb" x="86" y="88" text-anchor="middle">regression (with</text><text class="sb" x="86" y="102" text-anchor="middle">regularization), neural nets</text>
+        <rect class="bc" x="174" y="6" width="160" height="110" rx="10"/><text class="lb" x="254" y="26" text-anchor="middle">Doesn’t need it</text><text class="sb" x="254" y="46" text-anchor="middle">decision trees</text><text class="sb" x="254" y="60" text-anchor="middle">random forest</text><text class="sb" x="254" y="74" text-anchor="middle">XGBoost, LightGBM</text><text class="sb" x="254" y="88" text-anchor="middle">(they split on</text><text class="sb" x="254" y="102" text-anchor="middle">thresholds)</text>
+        <text class="sb" x="170" y="140" text-anchor="middle">Always fit the scaler on training data, then apply it to validation and test.</text>
+      </svg>
+    </div>
+  </figure>
+</section>
 
-  <h3>Choosing an encoding</h3>
+<!-- L4 ENCODING -->
+<section id="l4">
+  <span class="secnum">Lesson 4</span>
+  <h2>Encoding categories</h2>
+  <p>Models need numbers. How you turn a category into numbers depends on whether its values have an order and how many there are.</p>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 340 250" role="img" aria-label="Flowchart for choosing a categorical encoding">
@@ -604,7 +652,24 @@ pre.code code{background:none;padding:0}
     </div>
     <figcaption>Plain integer codes for unordered categories invent a fake order (category 9 is not “more” than category 2).</figcaption>
   </figure>
+  <div class="tw"><table>
+    <tr><th>Encoding</th><th>Example</th><th>Watch out</th></tr>
+    <tr><td><b>One‑hot</b></td><td>color → is_red, is_blue, is_green</td><td>Thousands of values → thousands of sparse columns</td></tr>
+    <tr><td><b>Ordinal / label</b></td><td>small=1, medium=2, large=3</td><td>On unordered values it invents an order (bad for linear models)</td></tr>
+    <tr><td><b>Target</b></td><td>merchant → its average fraud rate</td><td>Leakage unless fit on training folds only; smooth rare values</td></tr>
+    <tr><td><b>Frequency / count</b></td><td>merchant → how often it appears</td><td>Different categories can share a count</td></tr>
+    <tr><td><b>Hashing</b></td><td>user ID → one of 1,024 buckets</td><td>Collisions; not reversible</td></tr>
+    <tr><td><b>Embeddings</b></td><td>product ID → 16 learned numbers</td><td>Needs a neural network or a pre‑trained model</td></tr>
+  </table></div>
+  <div class="note"><b>Unseen values</b>Live data will contain categories training never saw. Plan an explicit “unknown” bucket (for example scikit‑learn’s <code>handle_unknown="ignore"</code>) so inference doesn’t fail.</div>
+</section>
 
+<!-- L5 DATES TEXT IMAGES -->
+<section id="l5">
+  <span class="secnum">Lesson 5</span>
+  <h2>Dates, text and images</h2>
+  <h3>Dates and times</h3>
+  <p>Split a timestamp into parts (hour, weekday, month, is_weekend, days since an event). Cyclical parts need sine and cosine so 23:00 and 00:00 end up next to each other.</p>
   <div class="tool">
     <h3>Why hours need sine and cosine</h3>
     <div class="clockwrap">
@@ -624,32 +689,88 @@ pre.code code{background:none;padding:0}
       </div>
     </div>
   </div>
-</section>
-
-<!-- 6 LEAKAGE -->
-<section id="leakage">
-  <span class="secnum">6</span>
-  <h2>Leakage: features that know the answer</h2>
-  <p>Target leakage means a feature carries information the model would not have at prediction time, usually the label itself or data from the future. Validation scores look superb; production collapses.</p>
+  <h3>Text</h3>
   <figure>
     <div class="diagram">
-      <svg viewBox="0 0 340 150" role="img" aria-label="Timeline: past window allowed, future forbidden">
-        <line class="axis" x1="6" y1="70" x2="334" y2="70"/>
-        <rect class="bc" x="60" y="44" width="150" height="52" rx="8"/><text class="lb" x="135" y="66" text-anchor="middle">Rolling window</text><text class="sb" x="135" y="82" text-anchor="middle">earlier transactions only</text>
-        <line x1="216" y1="26" x2="216" y2="112" stroke="var(--accent)" stroke-width="2.5"/><text class="tg facc" x="216" y="20" text-anchor="middle">this transaction</text>
-        <rect class="bh" x="224" y="44" width="110" height="52" rx="8"/><text class="lb" x="279" y="66" text-anchor="middle">Future</text><text class="sb" x="279" y="82" text-anchor="middle">never in a feature</text>
-        <text class="sb" x="6" y="130">Also off‑limits: this row’s own label, and any statistic</text><text class="sb" x="6" y="143">computed on the full dataset before the train/test split.</text>
+      <svg viewBox="0 0 340 300" role="img" aria-label="Text preprocessing pipeline">
+        <rect class="bx" x="6" y="6" width="328" height="30" rx="7"/><text class="sb" x="170" y="25" text-anchor="middle">“The card was charged twice. Charged AGAIN!”</text>
+        <path class="ar" d="M170,36 V48"/>
+        <rect class="bq" x="6" y="50" width="328" height="30" rx="7"/><text class="lb" x="80" y="69" text-anchor="middle">Lowercase, tokenize</text><text class="sb" x="250" y="69" text-anchor="middle">the · card · was · charged · twice · …</text>
+        <path class="ar" d="M170,80 V92"/>
+        <rect class="bq" x="6" y="94" width="328" height="30" rx="7"/><text class="lb" x="80" y="113" text-anchor="middle">Remove stop words</text><text class="sb" x="250" y="113" text-anchor="middle">card charged twice charged again</text>
+        <path class="ar" d="M170,124 V136"/>
+        <rect class="bq" x="6" y="138" width="328" height="30" rx="7"/><text class="lb" x="80" y="157" text-anchor="middle">Stem or lemmatize</text><text class="sb" x="250" y="157" text-anchor="middle">charged → charge (lemma)</text>
+        <path class="ar" d="M170,168 V180"/>
+        <rect class="bw" x="6" y="182" width="160" height="66" rx="8"/><text class="lb" x="86" y="200" text-anchor="middle">Count‑based</text><text class="sb" x="86" y="216" text-anchor="middle">bag of words, n‑grams</text><text class="sb" x="86" y="229" text-anchor="middle">(“charged twice”),</text><text class="sb" x="86" y="242" text-anchor="middle">TF‑IDF</text>
+        <rect class="bc" x="174" y="182" width="160" height="66" rx="8"/><text class="lb" x="254" y="200" text-anchor="middle">Meaning‑based</text><text class="sb" x="254" y="216" text-anchor="middle">word vectors (BlazingText)</text><text class="sb" x="254" y="229" text-anchor="middle">sentence embeddings</text><text class="sb" x="254" y="242" text-anchor="middle">(Titan, Cohere)</text>
+        <text class="sb" x="170" y="272" text-anchor="middle">TF‑IDF: high for words frequent in this document</text><text class="sb" x="170" y="286" text-anchor="middle">but rare across all documents; low for “the”.</text>
       </svg>
     </div>
+    <figcaption>Large language models do their own tokenization; classic models need these steps. For entities, sentiment or PII with no training, use Amazon Comprehend.</figcaption>
   </figure>
-  <h3>Three common leaks</h3>
+  <h3>Images</h3>
   <div class="tw"><table>
-    <tr><th>Code</th><th>The leak</th><th>Fix</th></tr>
-    <tr><td><code>groupby('merchant_category')['is_fraud'].mean()</code> on all rows</td><td>Test rows’ labels shape their own encoding</td><td>Fit on training rows only, out‑of‑fold (scikit‑learn <code>TargetEncoder</code>)</td></tr>
-    <tr><td><code>customer_fraud_rate</code> = customer’s mean <code>is_fraud</code> over all history</td><td>Includes the current row’s label and the future</td><td>Use only labels confirmed before this transaction, or drop it</td></tr>
-    <tr><td><code>StandardScaler().fit_transform</code> and per‑customer mean/std on the full table</td><td>Test and future rows set the scale</td><td>Fit on train; per‑customer stats from a past‑only rolling window</td></tr>
+    <tr><th>Step</th><th>Why</th></tr>
+    <tr><td><b>Resize</b> to the model’s input size</td><td>Networks expect a fixed shape</td></tr>
+    <tr><td><b>Normalize</b> pixels (0–255 → 0–1, or per‑channel mean/std)</td><td>Stable training</td></tr>
+    <tr><td><b>Augment</b>: flip, rotate, crop, color jitter</td><td>More variety from a small dataset; less overfitting; can boost a rare class</td></tr>
+    <tr><td><b>Label formats</b>: class per image, boxes, or pixel masks</td><td>Classification, object detection, semantic segmentation</td></tr>
   </table></div>
-  <h3>Split by time</h3>
+</section>
+
+<!-- L6 SELECTION -->
+<section id="l6">
+  <span class="secnum">Lesson 6</span>
+  <h2>Feature selection and dimensionality reduction</h2>
+  <p>More columns isn’t better. Irrelevant or duplicate features add noise, slow training and invite overfitting (the “curse of dimensionality”).</p>
+  <div class="tw"><table>
+    <tr><th>Technique</th><th>What it does</th><th>Exam clue</th></tr>
+    <tr><td><b>Drop highly correlated features</b></td><td>Keep one of each pair above about 0.9</td><td>“redundant”, “multicollinearity”</td></tr>
+    <tr><td><b>Variance threshold</b></td><td>Drop near‑constant columns</td><td>“column has the same value for 99.9% of rows”</td></tr>
+    <tr><td><b>Feature importance</b></td><td>Keep what a model actually uses</td><td>“reduce features while keeping accuracy”</td></tr>
+    <tr><td><b>PCA</b></td><td>Combine correlated columns into fewer uncorrelated components</td><td>“reduce dimensions”, “visualize”, built‑in algorithm</td></tr>
+    <tr><td><b>Feature splitting and crossing</b></td><td>Split one field (email → domain) or combine two (category × night)</td><td>“capture an interaction”</td></tr>
+  </table></div>
+  <p>PCA components are hard to explain to a business user; if explainability matters, prefer dropping or selecting original features.</p>
+</section>
+
+<!-- L7 IMBALANCE SPLITS LEAKAGE -->
+<section id="l7">
+  <span class="secnum">Lesson 7</span>
+  <h2>Rare classes, splits and leakage</h2>
+  <p>In fraud, churn or defects, the class you care about is rare. Here are 1,000 transactions at a 0.5% fraud rate:</p>
+  <div class="waffle" id="waffle" aria-label="1000 squares, 5 highlighted as fraud"></div>
+  <p class="muted" style="font-size:14px">A model that always answers “legitimate” is right 995 times out of 1,000 and catches nothing. Try it below.</p>
+  <div class="tool calc" id="metrics">
+    <h3>Why accuracy lies</h3>
+    <p class="muted" style="font-size:15px">Out of 100,000 transactions with 500 frauds. Set how many frauds the model catches and how many legitimate ones it wrongly flags.</p>
+    <div class="seg" id="mPreset"><button data-p="lazy" aria-pressed="false">Always says “legit”</button><button data-p="real" aria-pressed="true">A decent model</button></div>
+    <div class="inputs" style="margin-top:10px">
+      <label>Frauds caught (of 500) <input type="number" id="tp" min="0" max="500" value="400"></label>
+      <label>Legit wrongly flagged <input type="number" id="fp" min="0" max="99500" value="1200"></label>
+    </div>
+    <div class="outrow" id="mOut" aria-live="polite"></div>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 300" role="img" aria-label="Ladder of fixes for class imbalance">
+        <text class="tg facc" x="6" y="12">Try in this order, cheapest first</text>
+        <rect class="bc" x="6" y="20" width="328" height="44" rx="9"/><text class="lb" x="170" y="39" text-anchor="middle">1. Split with care</text><text class="sb" x="170" y="54" text-anchor="middle">stratified (same fraud share in every split) or by time</text>
+        <rect class="bc" x="22" y="72" width="312" height="44" rx="9"/><text class="lb" x="178" y="91" text-anchor="middle">2. Weight the rare class</text><text class="sb" x="178" y="106" text-anchor="middle">class weights; XGBoost scale_pos_weight</text>
+        <rect class="bw" x="38" y="124" width="296" height="44" rx="9"/><text class="lb" x="186" y="143" text-anchor="middle">3. Resample the training set only</text><text class="sb" x="186" y="158" text-anchor="middle">undersample majority, oversample or SMOTE minority</text>
+        <rect class="bw" x="54" y="176" width="280" height="44" rx="9"/><text class="lb" x="194" y="195" text-anchor="middle">4. Move the decision threshold</text><text class="sb" x="194" y="210" text-anchor="middle">trade precision for recall on purpose</text>
+        <rect class="bh" x="70" y="228" width="264" height="64" rx="9"/><text class="lb" x="202" y="247" text-anchor="middle">Text and images: augment</text><text class="sb" x="202" y="263" text-anchor="middle">synonyms, back‑translation; flips, crops,</text><text class="sb" x="202" y="276" text-anchor="middle">color shifts for the rare class or group</text>
+      </svg>
+    </div>
+    <figcaption>Never resample before splitting, or copies of the same fraud row end up in both training and test.</figcaption>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Resampling</th><th>How</th><th>Risk</th></tr>
+    <tr><td><b>Random undersampling</b></td><td>Drop majority rows</td><td>Throws away information</td></tr>
+    <tr><td><b>Random oversampling</b></td><td>Duplicate minority rows</td><td>Overfits to those exact rows</td></tr>
+    <tr><td><b>SMOTE</b></td><td>Create synthetic minority rows between neighbours</td><td>Can blur class boundaries; numeric features only</td></tr>
+  </table></div>
+  <h3>Splitting the data</h3>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 340 150" role="img" aria-label="Random split versus time-based split">
@@ -664,62 +785,82 @@ pre.code code{background:none;padding:0}
       </svg>
     </div>
   </figure>
-</section>
-
-<!-- 7 WRANGLER -->
-<section id="wrangler">
-  <span class="secnum">7</span>
-  <h2>SageMaker Data Wrangler</h2>
-  <p>A visual tool for building data‑prep steps without code. It now lives inside SageMaker Canvas. The flow is saved as a JSON file you can version, and it can run at full scale as a job.</p>
+  <div class="tw"><table>
+    <tr><th>Split</th><th>Use when</th></tr>
+    <tr><td><b>Stratified</b></td><td>Rare classes: keeps the same class share in train, validation and test</td></tr>
+    <tr><td><b>Time‑based</b></td><td>Predicting the future: train on earlier data, test on later</td></tr>
+    <tr><td><b>Group‑based</b></td><td>Many rows per customer: keep each customer on one side</td></tr>
+    <tr><td><b>Shuffled random</b></td><td>Independent rows with balanced classes</td></tr>
+  </table></div>
+  <h3>Leakage</h3>
   <figure>
     <div class="diagram">
-      <svg viewBox="0 0 340 300" role="img" aria-label="Data Wrangler flow from import to outputs">
-        <rect class="bk" x="6" y="6" width="104" height="44" rx="8"/><text class="lb" x="58" y="25" text-anchor="middle">Import</text><text class="sb" x="58" y="40" text-anchor="middle">S3, Athena, Redshift</text>
-        <path class="ar" d="M110,28 H118"/>
-        <rect class="ba" x="120" y="6" width="214" height="44" rx="8"/><text class="lb" x="227" y="25" text-anchor="middle">Data Quality and Insights report</text><text class="sb" x="227" y="40" text-anchor="middle">missing, outliers, imbalance, target leakage</text>
-        <path class="ar" d="M227,50 V70"/>
-        <rect class="bw" x="60" y="72" width="274" height="58" rx="10"/><text class="lb" x="197" y="92" text-anchor="middle">Transform steps (300+ built‑in)</text><text class="sb" x="197" y="108" text-anchor="middle">drop missing, cap outliers, scale, encode,</text><text class="sb" x="197" y="121" text-anchor="middle">date features, custom pandas or PySpark</text>
-        <path class="ar" d="M197,130 V150"/>
-        <rect class="bq" x="60" y="152" width="274" height="40" rx="10"/><text class="lb" x="197" y="170" text-anchor="middle">Quick model and analyses</text><text class="sb" x="197" y="184" text-anchor="middle">feature importance, histograms, bias report</text>
-        <path class="ar" d="M120,192 L60,224"/><path class="ar" d="M170,192 L170,224"/><path class="ar" d="M250,192 L282,224"/>
-        <rect class="bc" x="6" y="226" width="104" height="64" rx="8"/><text class="lb" x="58" y="246" text-anchor="middle">Run as a job</text><text class="sb" x="58" y="261" text-anchor="middle">output to S3 or</text><text class="sb" x="58" y="274" text-anchor="middle">Feature Store</text>
-        <rect class="bc" x="118" y="226" width="104" height="64" rx="8"/><text class="lb" x="170" y="246" text-anchor="middle">Pipeline step</text><text class="sb" x="170" y="261" text-anchor="middle">SageMaker</text><text class="sb" x="170" y="274" text-anchor="middle">Pipelines</text>
-        <rect class="bc" x="230" y="226" width="104" height="64" rx="8"/><text class="lb" x="282" y="246" text-anchor="middle">Export code</text><text class="sb" x="282" y="261" text-anchor="middle">Python script</text><text class="sb" x="282" y="274" text-anchor="middle">for CI/CD</text>
+      <svg viewBox="0 0 340 150" role="img" aria-label="Timeline: past window allowed, future forbidden">
+        <line class="axis" x1="6" y1="70" x2="334" y2="70"/>
+        <rect class="bc" x="60" y="44" width="150" height="52" rx="8"/><text class="lb" x="135" y="66" text-anchor="middle">Rolling window</text><text class="sb" x="135" y="82" text-anchor="middle">earlier transactions only</text>
+        <line x1="216" y1="26" x2="216" y2="112" stroke="var(--accent)" stroke-width="2.5"/><text class="tg facc" x="216" y="20" text-anchor="middle">this transaction</text>
+        <rect class="bh" x="224" y="44" width="110" height="52" rx="8"/><text class="lb" x="279" y="66" text-anchor="middle">Future</text><text class="sb" x="279" y="82" text-anchor="middle">never in a feature</text>
+        <text class="sb" x="6" y="130">Also off‑limits: this row’s own label, and any statistic</text><text class="sb" x="6" y="143">computed on the full dataset before the train/test split.</text>
       </svg>
     </div>
-    <figcaption>The insights report is the exam‑friendly answer to “quickly find quality problems and target leakage before training”.</figcaption>
+  </figure>
+  <div class="pitfall"><b>Three rules that prevent most leakage</b><ul>
+    <li>Split first. Fit scalers, imputers and encoders on training data, then apply them unchanged to validation and test.</li>
+    <li>Features may only use information available at prediction time.</li>
+    <li>Never derive a feature from the label (for example, a customer’s fraud rate that includes today’s transaction).</li>
+  </ul></div>
+</section>
+
+<!-- L8 FEATURE STORE -->
+<section id="l8">
+  <span class="secnum">Lesson 8</span>
+  <h2>SageMaker Feature Store</h2>
+  <p>A shared, managed home for features. Training and inference read the same definitions, which prevents <b>train‑serve skew</b> (a feature computed one way in training and another way in production).</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 300" role="img" aria-label="Feature Store ingestion into online and offline stores">
+        <rect class="bq" x="6" y="6" width="156" height="58" rx="10"/><text class="lb" x="84" y="26" text-anchor="middle">Batch ingest</text><text class="sb" x="84" y="41" text-anchor="middle">Processing, Glue,</text><text class="sb" x="84" y="54" text-anchor="middle">Data Wrangler, SDK</text>
+        <rect class="bh" x="178" y="6" width="156" height="58" rx="10"/><text class="lb" x="256" y="26" text-anchor="middle">Streaming ingest</text><text class="sb" x="256" y="41" text-anchor="middle">Lambda or Flink</text><text class="sb" x="256" y="54" text-anchor="middle">calling PutRecord</text>
+        <path class="ar" d="M84,64 L150,92"/><path class="ar" d="M256,64 L190,92"/>
+        <rect class="ba" x="40" y="94" width="260" height="58" rx="10"/><text class="lb" x="170" y="114" text-anchor="middle">Feature group</text><text class="sb" x="170" y="129" text-anchor="middle">a record identifier and an event‑time</text><text class="sb" x="170" y="142" text-anchor="middle">column are required in every record</text>
+        <path class="ar" d="M120,152 L84,182"/><path class="ar" d="M220,152 L256,182"/>
+        <rect class="bh" x="6" y="184" width="156" height="78" rx="10"/><text class="lb" x="84" y="204" text-anchor="middle">Online store</text><text class="sb" x="84" y="220" text-anchor="middle">latest value per record</text><text class="sb" x="84" y="233" text-anchor="middle">ms reads: GetRecord,</text><text class="sb" x="84" y="246" text-anchor="middle">BatchGetRecord</text>
+        <path class="ad" d="M162,223 H176"/>
+        <rect class="bk" x="178" y="184" width="156" height="78" rx="10"/><text class="lb" x="256" y="204" text-anchor="middle">Offline store</text><text class="sb" x="256" y="220" text-anchor="middle">full history in S3</text><text class="sb" x="256" y="233" text-anchor="middle">Glue catalog + Athena</text><text class="sb" x="256" y="246" text-anchor="middle">builds training sets</text>
+        <text class="sb" x="170" y="284" text-anchor="middle">Online writes copy to the offline store automatically.</text>
+      </svg>
+    </div>
   </figure>
   <div class="tw"><table>
-    <tr><th>Need</th><th>Data Wrangler</th><th>Glue DataBrew</th><th>Glue / EMR Spark</th></tr>
-    <tr><td><b>Who uses it</b></td><td>Data scientists in SageMaker</td><td>Analysts, no code</td><td>Engineers writing code</td></tr>
-    <tr><td><b>Best at</b></td><td>ML prep, leakage and bias insight, Feature Store export</td><td>Profiling, cleaning, data quality rules, PII masking</td><td>Large or custom ETL, joins, streaming</td></tr>
-    <tr><td><b>Scale</b></td><td>Job on processing instances</td><td>Serverless jobs</td><td>Any size</td></tr>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td><b>Feature group</b></td><td>A table of features with a schema, e.g. customer features</td></tr>
+    <tr><td><b>Record identifier</b></td><td>The key, e.g. customer_id</td></tr>
+    <tr><td><b>Event time</b></td><td>When the values were true; enables history and point‑in‑time queries</td></tr>
+    <tr><td><b>Online store</b></td><td>Low‑latency latest values for real‑time inference (optional; enable it when you create the group)</td></tr>
+    <tr><td><b>Offline store</b></td><td>All versions in S3 for training and audit; query with Athena</td></tr>
+    <tr><td><b>Point‑in‑time join</b></td><td>Join each label to feature values as of that label’s time, to avoid leakage</td></tr>
+    <tr><td><b>TTL</b></td><td>Expire old records from the online store</td></tr>
   </table></div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 240" role="img" aria-label="Streaming feature computation into Feature Store">
+        <rect class="bx" x="70" y="6" width="200" height="36" rx="8"/><text class="lb" x="170" y="28" text-anchor="middle">Card swipe event</text>
+        <path class="ar" d="M170,42 V60"/>
+        <rect class="bh" x="70" y="62" width="200" height="40" rx="9"/><text class="lb" x="170" y="80" text-anchor="middle">Kinesis Data Streams or MSK</text><text class="sb" x="170" y="94" text-anchor="middle">holds events in order</text>
+        <path class="ar" d="M120,102 L84,126"/><path class="ar" d="M220,102 L256,126"/>
+        <rect class="bw" x="6" y="128" width="156" height="54" rx="9"/><text class="lb" x="84" y="148" text-anchor="middle">Lambda</text><text class="sb" x="84" y="163" text-anchor="middle">simple per‑record work:</text><text class="sb" x="84" y="175" text-anchor="middle">parse, mask, enrich</text>
+        <rect class="bw" x="178" y="128" width="156" height="54" rx="9"/><text class="lb" x="256" y="148" text-anchor="middle">Flink or Spark streaming</text><text class="sb" x="256" y="163" text-anchor="middle">windows: count per card</text><text class="sb" x="256" y="175" text-anchor="middle">in the last hour</text>
+        <path class="ar" d="M84,182 L150,206"/><path class="ar" d="M256,182 L190,206"/>
+        <rect class="bc" x="70" y="208" width="200" height="28" rx="8"/><text class="lb" x="170" y="226" text-anchor="middle">PutRecord → online store</text>
+      </svg>
+    </div>
+  </figure>
 </section>
 
-<!-- 8 STORE -->
-<section id="store">
-  <span class="secnum">8</span>
-  <h2>SageMaker Feature Store</h2>
-  <p>A shared library of features. Define a feature once, then training reads its history and the live model reads its latest value, so the two can’t drift apart (train‑serve skew).</p>
-  <h3>Order of operations</h3>
-  <ol class="cascade">
-    <li><b>Prepare the DataFrame:</b> a record identifier column, an event‑time column (Unix seconds or ISO‑8601 text), and string columns cast to pandas’ string type.</li>
-    <li><b>Define features:</b> <code>load_feature_definitions(df)</code> infers Integral, Fractional and String types.</li>
-    <li><b>Create the group</b> with an S3 location for the offline store, the identifier and event‑time names, a role, and <code>enable_online_store=True</code> if you need live reads (off by default).</li>
-    <li><b>Wait</b> until status is <code>Created</code>; ingesting earlier fails.</li>
-    <li><b>Ingest:</b> batch with <code>ingest()</code>, or one record at a time with <code>PutRecord</code> from a stream.</li>
-    <li><b>Read:</b> <code>GetRecord</code> on the online store at inference; Athena on the offline store for training sets.</li>
-  </ol>
-  <div class="note"><b>Point‑in‑time correctness</b>When you build a training set from the offline store, join each label to the feature values as they were at that label’s event time, not the latest values. That is the Feature Store version of the leakage rule in section 6.</div>
-  <div class="extra"><b>Recent change</b>Feature Store supports SageMaker Python SDK v3 (version 3.8.0 or later) since May 2026, and offline stores can now use Lake Formation for column‑ and row‑level access. Older tutorials use SDK v2, which still works; module paths differ between the two.</div>
-</section>
-
-<!-- 9 BIAS -->
-<section id="bias">
-  <span class="secnum">9</span>
-  <h2>Data quality and bias</h2>
-  <h3>Which check, when</h3>
+<!-- L9 QUALITY -->
+<section id="l9">
+  <span class="secnum">Lesson 9</span>
+  <h2>Validating data quality</h2>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 340 300" role="img" aria-label="Choosing data quality and bias tools by stage">
@@ -739,18 +880,57 @@ pre.code code{background:none;padding:0}
     </div>
     <figcaption>Model Monitor watches data sent to a live endpoint or batch transform. For data before training, use the left column.</figcaption>
   </figure>
-
-  <h3>Clarify’s pre‑training bias metrics</h3>
-  <p>A <b>facet</b> is the attribute you’re checking, such as region or age group. Clarify compares group <i>a</i> (often the larger or favoured group) with group <i>d</i> (the group that might be disadvantaged).</p>
   <div class="tw"><table>
-    <tr><th>Metric</th><th>Question it answers</th></tr>
-    <tr><td><b>CI</b> Class imbalance</td><td>Is one group much smaller in the data?</td></tr>
-    <tr><td><b>DPL</b> Difference in proportions of labels</td><td>Does one group get the positive label more often?</td></tr>
-    <tr><td><b>KL</b>, <b>JS</b> divergence</td><td>How different are the groups’ label distributions?</td></tr>
-    <tr><td><b>LP</b>, <b>TVD</b>, <b>KS</b></td><td>Other distances between the groups’ label distributions</td></tr>
-    <tr><td><b>CDD</b> Conditional demographic disparity</td><td>Does a gap persist within subgroups (set with <code>group_name</code>)?</td></tr>
+    <tr><th>Tool</th><th>What it does</th><th>Exam clue</th></tr>
+    <tr><td><b>Glue Data Quality</b></td><td>Rules in DQDL inside Glue jobs or on catalog tables; can recommend rules; fails or flags a job</td><td>“stop the pipeline”, “rules”, “completeness”</td></tr>
+    <tr><td><b>DataBrew profile jobs + rulesets</b></td><td>Statistics per column; no‑code quality rules</td><td>“analysts”, “profile”, “no code”</td></tr>
+    <tr><td><b>Data Wrangler Data Quality and Insights report</b></td><td>Missing values, outliers, imbalance, duplicates, target leakage, quick model</td><td>“before training in SageMaker”, “leakage”</td></tr>
+    <tr><td><b>Model Monitor</b></td><td>Compares live endpoint traffic with a training baseline</td><td>“after deployment”, “drift”</td></tr>
   </table></div>
+<pre class="code"><code>Rules = [
+  IsComplete "transaction_id",
+  IsUnique "transaction_id",
+  Completeness "merchant_category" &gt; 0.95,
+  ColumnValues "amount" &gt; 0
+]</code></pre>
+</section>
 
+<!-- L10 LABELING -->
+<section id="l10">
+  <span class="secnum">Lesson 10</span>
+  <h2>Labeling data</h2>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 250" role="img" aria-label="Choosing a labeling option">
+        <rect class="bq" x="6" y="6" width="200" height="50" rx="10"/><text class="lb" x="106" y="27" text-anchor="middle">Do you want AWS to run</text><text class="lb" x="106" y="43" text-anchor="middle">the whole labeling project?</text>
+        <path class="ar" d="M206,31 H232"/><text class="yes" x="219" y="25" text-anchor="middle">Yes</text>
+        <rect class="bc" x="234" y="6" width="100" height="50" rx="10"/><text class="lb" x="284" y="27" text-anchor="middle">Ground Truth</text><text class="lb" x="284" y="41" text-anchor="middle">Plus</text>
+        <path class="ar" d="M106,56 V80"/><text class="no" x="116" y="72">No</text>
+        <rect class="ba" x="6" y="82" width="328" height="44" rx="10"/><text class="lb" x="170" y="101" text-anchor="middle">SageMaker Ground Truth: choose a workforce</text><text class="sb" x="170" y="116" text-anchor="middle">optional automated labeling learns from human labels to cut cost</text>
+        <path class="ar" d="M90,126 L58,150"/><path class="ar" d="M170,126 V150"/><path class="ar" d="M250,126 L282,150"/>
+        <rect class="bw" x="6" y="152" width="104" height="66" rx="9"/><text class="lb" x="58" y="172" text-anchor="middle">Mechanical</text><text class="lb" x="58" y="186" text-anchor="middle">Turk</text><text class="sb" x="58" y="204" text-anchor="middle">public crowd; never</text><text class="sb" x="58" y="215" text-anchor="middle">sensitive data</text>
+        <rect class="bk" x="118" y="152" width="104" height="66" rx="9"/><text class="lb" x="170" y="172" text-anchor="middle">Private</text><text class="sb" x="170" y="190" text-anchor="middle">your own staff;</text><text class="sb" x="170" y="203" text-anchor="middle">confidential or</text><text class="sb" x="170" y="215" text-anchor="middle">expert data</text>
+        <rect class="bc" x="230" y="152" width="104" height="66" rx="9"/><text class="lb" x="282" y="172" text-anchor="middle">Vendor</text><text class="sb" x="282" y="190" text-anchor="middle">third‑party teams</text><text class="sb" x="282" y="203" text-anchor="middle">from AWS</text><text class="sb" x="282" y="215" text-anchor="middle">Marketplace</text>
+        <text class="sb" x="170" y="242" text-anchor="middle">Several labelers per item + consolidation improves label quality.</text>
+      </svg>
+    </div>
+    <figcaption>Different job: <b>Amazon Augmented AI (A2I)</b> sends low‑confidence <i>predictions</i> to people for review in production.</figcaption>
+  </figure>
+</section>
+
+<!-- L11 BIAS -->
+<section id="l11">
+  <span class="secnum">Lesson 11</span>
+  <h2>Bias in the training data</h2>
+  <p>A <b>facet</b> is the attribute you’re checking (age band, region). Pre‑training metrics compare group <i>a</i> with group <i>d</i> (the group that may be disadvantaged) before any model exists.</p>
+  <div class="tw"><table>
+    <tr><th>Metric</th><th>Question</th><th>Example</th></tr>
+    <tr><td><b>CI</b> class imbalance</td><td>Is one group much smaller?</td><td>90% of rows from one region</td></tr>
+    <tr><td><b>DPL</b> difference in proportions of labels</td><td>Does one group get the positive label more often?</td><td>Loans approved 70% vs 40%</td></tr>
+    <tr><td><b>KL</b> and <b>JS</b> divergence</td><td>How different are the groups’ label distributions?</td><td>Multi‑class or continuous labels</td></tr>
+    <tr><td><b>LP</b>, <b>TVD</b>, <b>KS</b></td><td>Other distances between label distributions</td><td>KS: largest gap between distributions</td></tr>
+    <tr><td><b>CDD</b> conditional demographic disparity</td><td>Does the gap remain within subgroups?</td><td>Same disparity within each department</td></tr>
+  </table></div>
   <div class="tool calc" id="biascalc">
     <h3>CI and DPL calculator</h3>
     <div class="inputs">
@@ -761,160 +941,20 @@ pre.code code{background:none;padding:0}
     </div>
     <div class="outrow" id="biasOut" aria-live="polite"></div>
   </div>
-  <div class="note"><b>Fairness terms</b>Demographic parity, equalized odds and predictive parity compare a model’s predictions across groups, so they are post‑training ideas. Before training, Clarify measures the data with the metrics above.</div>
-</section>
-
-<!-- 10 SECURE -->
-<section id="secure">
-  <span class="secnum">10</span>
-  <h2>Security and cost</h2>
-  <h3>Least privilege for the pipeline role</h3>
-  <figure>
-    <div class="diagram">
-      <svg viewBox="0 0 340 236" role="img" aria-label="Pipeline role permissions">
-        <rect class="ba" x="110" y="96" width="120" height="44" rx="10"/><text class="lb" x="170" y="115" text-anchor="middle">Processing job</text><text class="sb" x="170" y="130" text-anchor="middle">execution role</text>
-        <rect class="bk" x="6" y="6" width="150" height="50" rx="9"/><text class="lb" x="81" y="26" text-anchor="middle">Raw bucket</text><text class="sb" x="81" y="42" text-anchor="middle">GetObject, ListBucket</text>
-        <rect class="bc" x="184" y="6" width="150" height="50" rx="9"/><text class="lb" x="259" y="26" text-anchor="middle">Features bucket</text><text class="sb" x="259" y="42" text-anchor="middle">PutObject only</text>
-        <rect class="bw" x="6" y="180" width="150" height="50" rx="9"/><text class="lb" x="81" y="200" text-anchor="middle">One feature group</text><text class="sb" x="81" y="216" text-anchor="middle">sagemaker:PutRecord</text>
-        <rect class="bh" x="184" y="180" width="150" height="50" rx="9"/><text class="lb" x="259" y="200" text-anchor="middle">One KMS key</text><text class="sb" x="259" y="216" text-anchor="middle">Decrypt, GenerateDataKey</text>
-        <path class="ar" d="M140,96 L100,56"/><path class="ar" d="M200,96 L240,56"/><path class="ar" d="M140,140 L100,180"/><path class="ar" d="M200,140 L240,180"/>
-      </svg>
-    </div>
-    <figcaption>No wildcards, no delete. Add encryption with KMS on both feature stores, run jobs inside a VPC when data is sensitive, and limit who can read the online store.</figcaption>
-  </figure>
-  <h3>Cost levers</h3>
-  <ul class="flags">
-    <li><b>Right‑size:</b> pandas work runs on general‑purpose CPU instances such as ml.m5; GPUs add cost and no speed.</li>
-    <li><b>Billed per second</b> while the job runs, so batch daily rather than running many tiny jobs.</li>
-    <li><b>Managed Spot</b> discounts apply to SageMaker training jobs, not Processing jobs.</li>
-    <li><b>Alarms and budgets</b> on processing spend, plus Feature Store metrics such as <code>Operation4XXErrors</code> to catch failing writes.</li>
-  </ul>
-</section>
-
-<!-- 11 PROJECT -->
-<section id="project">
-  <span class="secnum">11</span>
-  <h2>Hands‑on project: decide like an engineer</h2>
-  <p>Three situations you will meet when a feature pipeline runs for real. Pick an answer, then open the reasoning.</p>
-
-  <div class="scen"><h4>1. The score that’s too good</h4>
-    <p>Offline validation shows a PR‑AUC of 0.97. In a shadow test on live traffic, the same model scores 0.41.</p>
-    <ol type="a"><li>Collect more data</li><li>Audit the features for leakage: rebuild them with a time‑based split and past‑only windows</li><li>Switch to a larger model</li></ol>
-    <details><summary>Suggested answer</summary><div><b>b.</b> A gap that size almost always means some features saw information at training time that they can’t see live: encodings or customer statistics computed on all rows, or rolling windows that include the current or later transactions. Rebuild, re‑validate, then judge the model.</div></details>
-  </div>
-
-  <div class="scen"><h4>2. A merchant category nobody has seen</h4>
-    <p>A new merchant type starts appearing in live traffic. It didn’t exist when you trained.</p>
-    <ol type="a"><li>Let the endpoint fail on unknown values</li><li>Map unseen values to an “unknown” bucket fitted at training time, and monitor its share</li><li>Retrain every time a new category appears</li></ol>
-    <details><summary>Suggested answer</summary><div><b>b.</b> Fit encoders with an explicit unknown bucket (for example scikit‑learn’s <code>OneHotEncoder(handle_unknown="ignore")</code> or a reserved category) so inference never breaks. Track how many rows land there; when the share grows, retrain with real examples.</div></details>
-  </div>
-
-  <div class="scen"><h4>3. Velocity that arrives a day late</h4>
-    <p>A nightly job writes <code>txn_count_1h</code> to the online store. A card used five times in ten minutes still shows yesterday’s count.</p>
-    <ol type="a"><li>Run the batch job hourly</li><li>Compute velocity on the event stream (Flink or Lambda) and write each update with PutRecord</li><li>Have the endpoint query the offline store with Athena</li></ol>
-    <details><summary>Suggested answer</summary><div><b>b.</b> A one‑hour window needs updates within seconds. Streaming computation keeps the online store fresh; hourly batches still miss bursts, and an Athena query is far too slow inside a real‑time call.</div></details>
-  </div>
-
-  <h3>The build, step by step</h3>
-  <ol class="cascade">
-    <li><b>Load</b> the processed Parquet from Module 1 and check schema, row count and fraud share.</li>
-    <li><b>Split by time first:</b> training months, a validation month, a test month.</li>
-    <li><b>Clean:</b> drop rows missing essentials, impute the rest with values learned from training data, convert timestamps to UTC, cap extreme amounts.</li>
-    <li><b>Engineer:</b> velocity over 1 hour, 24 hours and 7 days from earlier transactions only; a per‑card amount z‑score; sine and cosine of the hour; merchant encoding fitted on training data.</li>
-    <li><b>Rebuild visually</b> in Data Wrangler and export the flow and the Python code.</li>
-    <li><b>Register</b> a feature group keyed by card with an event‑time column: create, wait for Created, ingest.</li>
-    <li><b>Check bias</b> with a Clarify pre‑training report on a facet such as age band or region.</li>
-    <li class="twist"><b>See a leak for yourself:</b> compute one feature the wrong way, a merchant fraud rate over all rows, and compare validation scores with the correct version. The jump you see is what leakage looks like.</li>
-  </ol>
-</section>
-
-<!-- 12 GAPS -->
-<section id="gaps">
-  <span class="secnum">12</span>
-  <h2>The rest of the exam guide for this module</h2>
-  <p>Every skill MLA‑C02 lists for Tasks 1.2 and 1.3, where it’s covered, then a short lesson for each one the sections above don’t fully reach.</p>
-  <div class="tw"><table class="cov">
-    <tr><th>Skill in the exam guide</th><th>Where</th></tr>
-    <tr><td>1.1.9 Ingest data into Feature Store</td><td>Section 8</td></tr>
-    <tr><td>1.2.1 Transform with Glue, DataBrew, Spark on EMR, Data Wrangler</td><td>Section 7, deep dive 1</td></tr>
-    <tr><td>1.2.2 Create and manage features in Feature Store</td><td>Section 8</td></tr>
-    <tr><td>1.2.3 Transform streaming data (Lambda, Spark)</td><td>Deep dive 2</td></tr>
-    <tr><td>1.2.4 Scaling, standardizing, splitting, binning, log, normalizing</td><td>Section 5, deep dive 1</td></tr>
-    <tr><td>1.2.5 Embedding models for text and images</td><td>Deep dive 6</td></tr>
-    <tr><td>1.2.6 Tokenization, domain‑specific augmentation</td><td>Deep dive 6</td></tr>
-    <tr><td>1.2.7 RAG document prep: chunking, metadata</td><td>Deep dive 6</td></tr>
-    <tr><td>1.2.8 Mask, redact, anonymize</td><td>Deep dive 5</td></tr>
-    <tr><td>1.2.9 Data for fine‑tuning, continued pre‑training, distillation</td><td>Deep dive 6</td></tr>
-    <tr><td>1.3.1 Validate quality (DataBrew, Glue Data Quality)</td><td>Section 9, deep dive 3</td></tr>
-    <tr><td>1.3.2 Label and annotate data</td><td>Deep dive 3</td></tr>
-    <tr><td>1.3.3 Find and mitigate bias (split, shuffle, augment)</td><td>Section 9, deep dive 4</td></tr>
-    <tr><td>1.3.4 Bias metrics across numeric, text, image</td><td>Section 9, deep dive 4</td></tr>
-    <tr><td>1.3.5 Resolve class imbalance</td><td>Section 2, deep dive 4</td></tr>
-    <tr><td>1.3.6 Validate AI training data (prompt‑response pairs, safety)</td><td>Deep dive 6</td></tr>
-    <tr><td>1.3.7 Clean: outliers, imputation, dedup</td><td>Section 4</td></tr>
-  </table></div>
-
-  <h3>Deep dive 1: the rest of the feature engineering toolbox</h3>
   <div class="tw"><table>
-    <tr><th>Technique</th><th>What it does</th><th>Example</th></tr>
-    <tr><td><b>Binning</b></td><td>Turns a number into ranges</td><td>age → 18–25, 26–40, 41–65, 65+; quantile bins give equal counts per bin</td></tr>
-    <tr><td><b>Feature splitting</b></td><td>Breaks one field into useful parts</td><td>timestamp → hour, weekday; “Toronto, ON” → city, province; email → domain</td></tr>
-    <tr><td><b>Log transform</b></td><td>Compresses a long right tail</td><td><code>np.log1p(amount)</code></td></tr>
-    <tr><td><b>Feature crossing</b></td><td>Combines two features into one</td><td>merchant category × is_night</td></tr>
-    <tr><td><b>Dimensionality reduction</b></td><td>Fewer columns that keep most information</td><td>PCA on many correlated numeric features</td></tr>
+    <tr><th>Mitigation</th><th>How</th></tr>
+    <tr><td>Collect more data</td><td>Best fix for an underrepresented group</td></tr>
+    <tr><td>Resample or reweight</td><td>Balance groups in training</td></tr>
+    <tr><td>Augment</td><td>Synthetic or transformed examples for the small group (text, images)</td></tr>
+    <tr><td>Review labels</td><td>Biased historical decisions produce biased labels</td></tr>
   </table></div>
-  <p>Glue jobs and Spark on EMR do the same transformations in code at large scale; DataBrew does many of them without code.</p>
+  <div class="extra"><b>Tool status</b>SageMaker Clarify computed these metrics; it is now closed to new customers, but the exam still uses its metric names. The formulas are public, so pandas can compute them.</div>
+</section>
 
-  <h3>Deep dive 2: transforming streaming data</h3>
-  <p>Velocity features are only useful at inference if they are fresh. Batch jobs that run nightly can’t tell you a card was used three times in the last minute.</p>
-  <figure>
-    <div class="diagram">
-      <svg viewBox="0 0 340 240" role="img" aria-label="Streaming feature computation into Feature Store">
-        <rect class="bx" x="70" y="6" width="200" height="36" rx="8"/><text class="lb" x="170" y="28" text-anchor="middle">Card swipe event</text>
-        <path class="ar" d="M170,42 V60"/>
-        <rect class="bh" x="70" y="62" width="200" height="40" rx="9"/><text class="lb" x="170" y="80" text-anchor="middle">Kinesis Data Streams or MSK</text><text class="sb" x="170" y="94" text-anchor="middle">holds events in order</text>
-        <path class="ar" d="M120,102 L84,126"/><path class="ar" d="M220,102 L256,126"/>
-        <rect class="bw" x="6" y="128" width="156" height="54" rx="9"/><text class="lb" x="84" y="148" text-anchor="middle">Lambda</text><text class="sb" x="84" y="163" text-anchor="middle">simple per‑record work:</text><text class="sb" x="84" y="175" text-anchor="middle">parse, mask, enrich</text>
-        <rect class="bw" x="178" y="128" width="156" height="54" rx="9"/><text class="lb" x="256" y="148" text-anchor="middle">Flink or Spark streaming</text><text class="sb" x="256" y="163" text-anchor="middle">windows: count per card</text><text class="sb" x="256" y="175" text-anchor="middle">in the last hour</text>
-        <path class="ar" d="M84,182 L150,206"/><path class="ar" d="M256,182 L190,206"/>
-        <rect class="bc" x="70" y="208" width="200" height="28" rx="8"/><text class="lb" x="170" y="226" text-anchor="middle">PutRecord → online store</text>
-      </svg>
-    </div>
-  </figure>
-
-  <h3>Deep dive 3: data quality rules and labeling</h3>
-  <p><b>Glue Data Quality</b> uses a small rule language, DQDL. A failed rule can stop the job before bad data reaches training:</p>
-<pre class="code"><code>Rules = [
-  IsComplete "trans_num",
-  IsUnique "trans_num",
-  Completeness "category" &gt; 0.95,
-  ColumnValues "amt" &gt; 0
-]</code></pre>
-  <p><b>DataBrew</b> offers the same idea without code: profile a dataset, then attach data quality rules to a job. A completeness rule is exactly what catches a column that suddenly goes blank.</p>
-  <div class="tw"><table>
-    <tr><th>Labeling need</th><th>Service</th></tr>
-    <tr><td>Your own or vendor workforce labels images, text, video; optional automated labeling to cut cost</td><td><b>SageMaker Ground Truth</b></td></tr>
-    <tr><td>AWS runs the whole labeling project for you</td><td><b>Ground Truth Plus</b></td></tr>
-    <tr><td>Humans review low‑confidence predictions in production</td><td><b>Amazon Augmented AI (A2I)</b></td></tr>
-  </table></div>
-
-  <h3>Deep dive 4: fixing imbalance and bias</h3>
-  <figure>
-    <div class="diagram">
-      <svg viewBox="0 0 340 300" role="img" aria-label="Ladder of fixes for class imbalance">
-        <text class="tg facc" x="6" y="12">Try in this order, cheapest first</text>
-        <rect class="bc" x="6" y="20" width="328" height="44" rx="9"/><text class="lb" x="170" y="39" text-anchor="middle">1. Split with care</text><text class="sb" x="170" y="54" text-anchor="middle">stratified (same fraud share in every split) or by time</text>
-        <rect class="bc" x="22" y="72" width="312" height="44" rx="9"/><text class="lb" x="178" y="91" text-anchor="middle">2. Weight the rare class</text><text class="sb" x="178" y="106" text-anchor="middle">class weights; XGBoost scale_pos_weight</text>
-        <rect class="bw" x="38" y="124" width="296" height="44" rx="9"/><text class="lb" x="186" y="143" text-anchor="middle">3. Resample the training set only</text><text class="sb" x="186" y="158" text-anchor="middle">undersample majority, oversample or SMOTE minority</text>
-        <rect class="bw" x="54" y="176" width="280" height="44" rx="9"/><text class="lb" x="194" y="195" text-anchor="middle">4. Move the decision threshold</text><text class="sb" x="194" y="210" text-anchor="middle">trade precision for recall on purpose</text>
-        <rect class="bh" x="70" y="228" width="264" height="64" rx="9"/><text class="lb" x="202" y="247" text-anchor="middle">Text and images: augment</text><text class="sb" x="202" y="263" text-anchor="middle">synonyms, back‑translation; flips, crops,</text><text class="sb" x="202" y="276" text-anchor="middle">color shifts for the rare class or group</text>
-      </svg>
-    </div>
-    <figcaption>Never resample before splitting, or copies of the same fraud row end up in both training and test.</figcaption>
-  </figure>
-  <p>Bias in text and images works the same way as in tables: check how each group is represented (counts per group, label rates per group) and rebalance with more data, augmentation or reweighting. Shuffling before splitting removes order effects when data isn’t time‑dependent.</p>
-
-  <h3>Deep dive 5: masking and redacting sensitive data</h3>
+<!-- L12 PII -->
+<section id="l12">
+  <span class="secnum">Lesson 12</span>
+  <h2>Protecting personal data</h2>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 340 262" role="img" aria-label="Finding, transforming and guarding personal data">
@@ -931,108 +971,189 @@ pre.code code{background:none;padding:0}
     </div>
     <figcaption>Keeping only the first three digits of a zip code is generalization: it lowers re‑identification risk but can still act as a proxy for protected groups.</figcaption>
   </figure>
-
-  <h3>Deep dive 6: preparing data for generative AI</h3>
   <div class="tw"><table>
-    <tr><th>Skill</th><th>What to know</th></tr>
-    <tr><td><b>Embeddings</b> (1.2.5)</td><td>An embedding model (Bedrock Titan Text Embeddings, Nova multimodal embeddings, Cohere Embed) turns text or images into number lists. The vector index dimension must match the model’s output; use the same model for documents and queries.</td></tr>
-    <tr><td><b>Tokenization</b> (1.2.6)</td><td>Models count tokens, not words or characters. Context windows, chunk sizes and prices are all in tokens.</td></tr>
-    <tr><td><b>Augmentation</b> (1.2.6)</td><td>Add domain examples: paraphrases, back‑translation, synthetic examples from an FM, then review them.</td></tr>
-    <tr><td><b>Chunking</b> (1.2.7)</td><td>Bedrock Knowledge Bases offers default (about 300 tokens, whole sentences), fixed‑size with overlap, hierarchical (match small child chunks, return the larger parent), semantic (split where meaning changes; uses an FM, costs more), or no chunking.</td></tr>
-    <tr><td><b>Metadata</b> (1.2.7)</td><td>Attach source, date, department and so on to each chunk so retrieval can filter (“policies from 2026 only”).</td></tr>
-    <tr><td><b>Fine‑tuning data</b> (1.2.9)</td><td>Labeled prompt and desired‑response pairs in JSONL; the exact schema depends on the model.</td></tr>
-    <tr><td><b>Continued pre‑training</b> (1.2.9)</td><td>Large amounts of unlabeled domain text; teaches vocabulary and style, not tasks.</td></tr>
-    <tr><td><b>Distillation</b> (1.2.9)</td><td>You supply prompts (up to 15,000; 100+ recommended); a large teacher model writes answers that train a smaller student. Can also draw from invocation logs.</td></tr>
-    <tr><td><b>Data integrity</b> (1.3.6)</td><td>Validate the JSONL format, remove duplicate and contradictory pairs, strip PII, and screen for unsafe or toxic content before training.</td></tr>
+    <tr><th>Technique</th><th>Example</th><th>Reversible?</th></tr>
+    <tr><td><b>Redact</b></td><td>Remove the name</td><td>No</td></tr>
+    <tr><td><b>Mask</b></td><td>****‑****‑****‑4417</td><td>No</td></tr>
+    <tr><td><b>Tokenize / hash</b></td><td>Replace ID with a stable token so joins still work</td><td>Only with the token vault (tokenize)</td></tr>
+    <tr><td><b>Encrypt</b> a column</td><td>KMS‑encrypted field</td><td>Yes, with the key</td></tr>
+    <tr><td><b>Generalize</b></td><td>Exact age → age band; zip → first 3 digits</td><td>No</td></tr>
   </table></div>
 </section>
 
-<!-- 13 REVIEW -->
-<section id="review">
-  <span class="secnum">13</span>
-  <h2>Self‑check questions</h2>
-  <p>Answer each one aloud first, then open it to check.</p>
-
-  <details class="rq"><summary>Exploring data vs engineering features: what’s the difference, and why do you need both?</summary><div class="ans">
-    <p>EDA is looking: distributions, missing values, class balance, correlations, rates by category. Feature engineering is building: new columns that turn what you found into signals a model can use. EDA without feature engineering leaves insights unused; feature engineering without EDA encodes guesses, and you may build features you don’t understand or that leak the label.</p>
-  </div></details>
-
-  <details class="rq"><summary>Why does a rare positive class change how you explore and evaluate?</summary><div class="ans">
-    <p>Fraud is well under 1% of rows. A model that never predicts fraud scores over 99% accuracy and is useless, and training updates are dominated by the majority class. During EDA you measure the imbalance so you choose honest metrics (recall, precision, F1, PR‑AUC), split so test sets contain fraud (stratified or by time), and plan class weights or resampling.</p>
-  </div></details>
-
-  <details class="rq"><summary>When do you drop missing data, and when do you fill it in?</summary><div class="ans">
-    <p><b>Drop</b> when the value is essential or impossible to guess: a row without a timestamp or amount, or a column that is mostly empty. <b>Impute</b> when the column is useful and only a little is missing: a missing merchant category becomes “unknown” or the mode; a missing amount in a skewed column gets the median. If missingness is meaningful, impute and add a flag column. Fit imputers on training data only.</p>
-  </div></details>
-
-  <details class="rq"><summary>Compare three ways to scale transaction amounts</summary><div class="ans"><ul>
-    <li><b>Global z‑score:</b> simple, but outliers stretch the scale and it ignores who the customer is.</li>
-    <li><b>Min‑max to 0–1:</b> bounded, but one extreme value squashes everyone else.</li>
-    <li><b>Per‑customer z‑score:</b> captures “unusual for this person”, the strongest fraud signal, but needs history and a fallback for new customers.</li>
-  </ul><p>Also useful: a log transform for the long tail, and robust scaling when outliers must stay.</p></div></details>
-
-  <details class="rq"><summary>What is a velocity feature, and why does it catch fraud?</summary><div class="ans">
-    <p>Velocity is how often and how much a card is used in a recent window: count and total amount in the last hour, day or week. Stolen cards are typically used many times in quick succession, often small test charges first. Velocity catches that burst even when each single transaction looks normal. Compute it only from earlier transactions, and keep it fresh with streaming updates if it feeds a live model.</p>
-  </div></details>
-
-  <details class="rq"><summary>How does target encoding work, and what can go wrong?</summary><div class="ans">
-    <p>Target encoding replaces each category with the average label for that category, for example the fraud rate of “shopping_net”. It handles thousands of categories in one column. The risk is target leakage: if the averages include test rows or the current row, the feature contains the answer. Compute it on training data only, use out‑of‑fold encoding inside training, and smooth rare categories toward the overall rate.</p>
-  </div></details>
-
-  <details class="rq"><summary>Why encode hour of day with sine and cosine?</summary><div class="ans">
-    <p>As a plain number, 23:00 and 00:00 look 23 apart even though they are one hour apart. Mapping the hour onto a circle with sine and cosine puts them next to each other, so the model sees the real distance. The same applies to weekday and month.</p>
-  </div></details>
-
-  <details class="rq"><summary>Online store vs offline store: what does each do?</summary><div class="ans">
-    <p>The <b>online store</b> keeps the latest value per record for millisecond reads by a live endpoint (GetRecord). It is off by default. The <b>offline store</b> keeps every version in S3, cataloged for Athena, for building training sets and audits. Online writes are copied to the offline store automatically, so training and inference share one definition of each feature.</p>
-  </div></details>
-
-  <details class="rq"><summary>What is demographic parity, and why does it matter for fraud models?</summary><div class="ans">
-    <p>Demographic parity means each group receives the positive outcome (here, a fraud flag or decline) at a similar rate. In fraud detection, a model that flags one region or age group far more often wrongly declines honest customers in that group, which hurts customers and can break regulations. Before training, Clarify’s CI and DPL show whether the data is already skewed; after training, post‑training metrics show whether the model is.</p>
-  </div></details>
-
-  <details class="rq"><summary>How would you secure a pipeline that handles customer data?</summary><div class="ans"><ul>
-    <li>Least‑privilege roles: read raw, write features, PutRecord on one feature group, one KMS key; no wildcards, no delete</li>
-    <li>KMS encryption for S3 and both feature stores; TLS in transit</li>
-    <li>Jobs inside a VPC with VPC endpoints; no public internet access</li>
-    <li>Mask, hash or drop PII before it becomes a feature; Macie to find stray PII</li>
-    <li>Lake Formation or IAM to limit who can read the offline store</li>
-    <li>CloudTrail for auditing, and alarms on failed writes</li>
-  </ul></div></details>
+<!-- L13 GENAI -->
+<section id="l13">
+  <span class="secnum">Lesson 13</span>
+  <h2>Preparing data for generative AI</h2>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 340 260" role="img" aria-label="RAG document preparation pipeline">
+        <rect class="bx" x="6" y="6" width="104" height="44" rx="8"/><text class="lb" x="58" y="25" text-anchor="middle">Documents</text><text class="sb" x="58" y="40" text-anchor="middle">PDF, HTML, docs</text>
+        <path class="ar" d="M110,28 H118"/>
+        <rect class="bq" x="120" y="6" width="104" height="44" rx="8"/><text class="lb" x="172" y="25" text-anchor="middle">Parse + clean</text><text class="sb" x="172" y="40" text-anchor="middle">strip noise, mask PII</text>
+        <path class="ar" d="M224,28 H232"/>
+        <rect class="bw" x="234" y="6" width="100" height="44" rx="8"/><text class="lb" x="284" y="25" text-anchor="middle">Chunk</text><text class="sb" x="284" y="40" text-anchor="middle">split into passages</text>
+        <path class="ar" d="M284,50 V66"/>
+        <rect class="bk" x="234" y="68" width="100" height="44" rx="8"/><text class="lb" x="284" y="87" text-anchor="middle">Add metadata</text><text class="sb" x="284" y="102" text-anchor="middle">source, date, team</text>
+        <path class="ar" d="M234,90 H226"/>
+        <rect class="bc" x="120" y="68" width="104" height="44" rx="8"/><text class="lb" x="172" y="87" text-anchor="middle">Embed</text><text class="sb" x="172" y="102" text-anchor="middle">embedding model</text>
+        <path class="ar" d="M120,90 H112"/>
+        <rect class="ba" x="6" y="68" width="104" height="44" rx="8"/><text class="lb" x="58" y="87" text-anchor="middle">Vector store</text><text class="sb" x="58" y="102" text-anchor="middle">OpenSearch, pgvector</text>
+        <rect class="bx" x="6" y="128" width="328" height="122" rx="9"/>
+        <text class="lb" x="170" y="148" text-anchor="middle">Chunking strategies in Bedrock Knowledge Bases</text>
+        <text class="sb" x="16" y="168">Default: about 300 tokens, whole sentences</text>
+        <text class="sb" x="16" y="184">Fixed‑size: you set max tokens and an overlap %</text>
+        <text class="sb" x="16" y="200">Hierarchical: match small child chunks, return the parent</text>
+        <text class="sb" x="16" y="216">Semantic: split where meaning changes (uses an FM, costs more)</text>
+        <text class="sb" x="16" y="232">None: one chunk per document (already short files)</text>
+      </svg>
+    </div>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Goal</th><th>Data you prepare</th></tr>
+    <tr><td><b>Embeddings</b></td><td>Clean text or images; same embedding model for documents and queries; vector dimension matches the index</td></tr>
+    <tr><td><b>Fine‑tuning</b></td><td>Labeled prompt and response pairs in JSONL (schema depends on the model)</td></tr>
+    <tr><td><b>Continued pre‑training</b></td><td>Lots of unlabeled domain text</td></tr>
+    <tr><td><b>Distillation</b></td><td>Prompts only (up to 15,000; 100+ recommended); a large teacher writes the answers</td></tr>
+    <tr><td><b>Data integrity</b></td><td>Valid JSONL, no duplicates or contradictions, no PII, toxic content screened out</td></tr>
+  </table></div>
+  <p><b>Tokens</b> are the units models read and bill by (roughly ¾ of a word in English). Context windows, chunk sizes and prices are all counted in tokens.</p>
 </section>
 
-<!-- 14 DRILL -->
-<section id="drill">
-  <span class="secnum">14</span>
-  <h2>Exam drill</h2>
-  <div class="quiz-head"><p style="margin:0">Scenario questions in the exam’s style. Tap an answer to see why.</p><span class="score" id="score">0 / 0</span></div>
-  <div id="quiz"></div>
-  <button class="btn primary" id="resetQuiz" type="button">Reset the drill</button>
+<!-- READ -->
+<section id="read">
+  <span class="secnum">Exam skill</span>
+  <h2>How to read an exam question</h2>
+  <p>Questions hide the answer in a few words: who does the work, how fast, how much effort, what must not happen. Underline those, then eliminate.</p>
+    <div class="walk">
+    <p class="wq"><b>Walkthrough 1.</b> Every week a 30 GB CSV of orders lands in S3. A team of <mark>business analysts with no Spark or Python experience</mark> must remove duplicates, fix date formats and fill missing values, and <mark>catch bad files before they reach the training data</mark>. Which solution needs the <mark>least operational overhead</mark>?</p>
+    <ol class="wo" type="A">
+      <li>An Amazon EMR cluster running a Spark job on a schedule</li>
+      <li>A Glue DataBrew recipe job on a schedule, with a DataBrew data quality ruleset</li>
+      <li>An AWS Glue PySpark job written by the analysts</li>
+      <li>A SageMaker notebook running pandas every Monday</li>
+    </ol>
+    <details><summary>Show the reasoning</summary>
+      <div class="steps">
+        <div class="step"><b>Clues:</b> no‑code users, recurring job, quality gate, least overhead.</div>
+        <div class="step x"><b>A is out:</b> a cluster to size and run, and Spark code the team can’t write.</div>
+        <div class="step x"><b>C is out:</b> serverless, but still PySpark code.</div>
+        <div class="step x"><b>D is out:</b> manual, not repeatable, and 30 GB is awkward in one notebook.</div>
+        <div class="step ok"><b>B:</b> visual recipe, scheduled job, built‑in profiling and rules. No servers, no code.</div>
+      </div>
+    </details>
+  </div>
+  <div class="walk">
+    <p class="wq"><b>Walkthrough 2.</b> A <mark>linear regression</mark> model predicts spending. The customer income feature is <mark>strongly right‑skewed</mark>, with a few very high but <mark>genuine</mark> values. Which preprocessing step will most likely improve the model?</p>
+    <ol class="wo" type="A">
+      <li>Min‑max scale income to 0–1</li>
+      <li>Apply a log transform to income</li>
+      <li>One‑hot encode income</li>
+      <li>Drop every row above the 95th percentile</li>
+    </ol>
+    <details><summary>Show the reasoning</summary>
+      <div class="steps">
+        <div class="step"><b>Clues:</b> linear model (sensitive to shape and extremes), skew, the extremes are real.</div>
+        <div class="step x"><b>A is out:</b> min‑max changes the range, not the shape. The skew is still there.</div>
+        <div class="step x"><b>C is out:</b> one‑hot is for categories; income is a number.</div>
+        <div class="step x"><b>D is out:</b> the values are real; removing 5% of customers throws away true information.</div>
+        <div class="step ok"><b>B:</b> a log compresses the long tail so the relationship is closer to linear.</div>
+      </div>
+    </details>
+  </div>
+  <div class="walk">
+    <p class="wq"><b>Walkthrough 3.</b> A fraud model needs a customer’s latest spending features <mark>within 10 ms at inference</mark>. Data scientists also need <mark>the full history of those features to train</mark>, and the team wants to <mark>guarantee the same feature values</mark> in both places. Which solution meets these needs with the <mark>least custom code</mark>?</p>
+    <ol class="wo" type="A">
+      <li>Write features to DynamoDB for inference and to S3 for training with two custom jobs</li>
+      <li>Query features from Athena at inference time</li>
+      <li>A SageMaker Feature Store feature group with the online and offline stores enabled</li>
+      <li>Recompute features inside the inference container from raw data on every request</li>
+    </ol>
+    <details><summary>Show the reasoning</summary>
+      <div class="steps">
+        <div class="step"><b>Clues:</b> millisecond reads, history for training, consistency, least code.</div>
+        <div class="step x"><b>A works but loses:</b> two code paths to keep in sync is exactly how train‑serve skew happens, and it is more code.</div>
+        <div class="step x"><b>B is out:</b> Athena queries take seconds, not milliseconds.</div>
+        <div class="step x"><b>D is out:</b> slow, and the logic can drift from the training code.</div>
+        <div class="step ok"><b>C:</b> one ingest; the online store serves the latest values fast, the offline store keeps history in S3.</div>
+      </div>
+    </details>
+  </div>
+
 </section>
 
-<!-- 15. NOTES -->
+<!-- CARDS -->
+<section id="cards">
+  <span class="secnum">Recall</span>
+  <h2>Flashcards</h2>
+  <p>Say the answer out loud before you reveal it. “Again” puts the card back in the round; “Got it” retires it. Progress is saved in this browser.</p>
+  <div class="fc-wrap" id="fc"></div>
+</section>
+
+<!-- PRACTICE -->
+<section id="practice">
+  <span class="secnum">Test yourself</span>
+  <h2>Practice test</h2>
+  <div class="pt-wrap" id="pt"></div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="checklist">
+  <span class="secnum">Coverage</span>
+  <h2>Exam guide checklist</h2>
+  <div class="tw"><table class="cov">
+    <tr><th>Skill in the MLA‑C02 guide</th><th>Lesson</th></tr>
+    <tr><td>1.1.9 Ingest data into Feature Store</td><td>8</td></tr>
+    <tr><td>1.2.1 Transform with Glue, DataBrew, Spark on EMR, Data Wrangler</td><td>1</td></tr>
+    <tr><td>1.2.2 Create and manage features in Feature Store</td><td>8</td></tr>
+    <tr><td>1.2.3 Transform streaming data (Lambda, Spark)</td><td>1, 8</td></tr>
+    <tr><td>1.2.4 Scaling, standardizing, splitting, binning, log, normalizing</td><td>3, 6</td></tr>
+    <tr><td>1.2.5 Embedding models for text and images</td><td>5, 13</td></tr>
+    <tr><td>1.2.6 Tokenization, domain‑specific augmentation</td><td>5, 13</td></tr>
+    <tr><td>1.2.7 RAG document prep: chunking, metadata</td><td>13</td></tr>
+    <tr><td>1.2.8 Mask, redact, anonymize</td><td>12</td></tr>
+    <tr><td>1.2.9 Data for fine‑tuning, continued pre‑training, distillation</td><td>13</td></tr>
+    <tr><td>1.3.1 Validate data quality (DataBrew, Glue Data Quality)</td><td>9</td></tr>
+    <tr><td>1.3.2 Label and annotate data</td><td>10</td></tr>
+    <tr><td>1.3.3 Find and mitigate bias (split, shuffle, augment)</td><td>7, 11</td></tr>
+    <tr><td>1.3.4 Bias metrics across numeric, text, image</td><td>11</td></tr>
+    <tr><td>1.3.5 Resolve class imbalance</td><td>7</td></tr>
+    <tr><td>1.3.6 Validate AI training data (prompt‑response pairs, safety)</td><td>13</td></tr>
+    <tr><td>1.3.7 Clean: outliers, imputation, dedup</td><td>2</td></tr>
+  </table></div>
+  <h3>Try it on AWS</h3>
+  <ol class="cascade">
+    <li><b>Profile</b> a public transactions dataset with a DataBrew profile job.</li>
+    <li><b>Split by time</b>, then clean and impute using statistics from the training months only.</li>
+    <li><b>Engineer</b> velocity counts, a log‑amount, sine/cosine hour and a merchant encoding.</li>
+    <li><b>Gate</b> the job with two Glue Data Quality rules.</li>
+    <li><b>Ingest</b> the features into a feature group with an online store, then read one record back.</li>
+    <li class="twist"><b>See leakage happen:</b> compute a merchant fraud rate on all rows instead of training rows and compare validation scores. The jump is the leak.</li>
+  </ol>
+</section>
+
+<!-- NOTES -->
 <section id="notes">
-  <span class="secnum">15</span>
-  <h2>Common traps and outdated advice</h2>
-  <p>Mistakes that show up often in tutorials and sample code, with the fix.</p>
+  <span class="secnum">Traps</span>
+  <h2>Common traps on the exam</h2>
   <ul class="flags">
-    <li>Public fraud datasets name columns differently. The Kaggle credit card transactions set uses <code>trans_date_trans_time</code>, <code>cc_num</code>, <code>merchant</code>, <code>category</code>, <code>amt</code> and <code>is_fraud</code>. Map names before reusing anyone’s code.</li>
-    <li>Quick pandas code leaks labels easily: <code>groupby('category')['is_fraud'].mean()</code> on all rows, a customer’s all‑time fraud rate, or <code>StandardScaler().fit_transform</code> on the whole table. Fit on training rows only (section 6).</li>
-    <li>Per‑customer statistics computed over full history include the future. Use a rolling window over earlier transactions.</li>
-    <li>Clipping at Q3 + 1.5·IQR on heavily skewed amounts flattens much of the tail. Check amounts by label first (<code>df.groupby('is_fraud')['amt'].describe()</code>) and choose a percentile cap.</li>
-    <li>Assigning a <code>groupby().rolling()</code> result back with <code>reset_index(drop=True)</code> only lines up if the DataFrame’s index was reset after sorting.</li>
-    <li>Most scikit‑learn estimators raise an error on missing values rather than silently passing them through; a few tree models handle them natively.</li>
-    <li>Model Monitor checks data sent to a deployed endpoint or batch transform. For data before training, use Glue Data Quality, DataBrew or the Data Wrangler report.</li>
-    <li>In Clarify, <code>group_name</code> feeds the conditional demographic disparity (CDD) metric. Each run also needs a facet name and the facet values to compare.</li>
-    <li>Demographic parity, equalized odds and predictive parity need predictions, so they are post‑training checks.</li>
-    <li>Feature Store’s <code>load_feature_definitions</code> rejects plain object and datetime columns: cast text to pandas’ string type and convert timestamps first. Keying transaction rows by customer keeps only each customer’s latest row in the online store.</li>
-    <li>Claims that one feature family lifts AUC by a fixed amount are anecdotes. Measure the lift on your own validation split.</li>
-    <li>pandas 3.0 (January 2026) removed the uppercase <code>'H'</code> alias: write <code>'1h'</code>, not <code>'1H'</code>. Feature Store has supported SageMaker Python SDK v3 (3.8.0+) since May 2026; older examples use v2 import paths.</li>
+    <li>Min‑max scaling doesn’t fix skew; a log or power transform does.</li>
+    <li>Tree models (XGBoost, random forest) don’t need scaling; distance‑ and gradient‑based models do.</li>
+    <li>Ordinal encoding on unordered categories invents an order that linear models take literally.</li>
+    <li>One‑hot encoding thousands of values creates a huge sparse matrix; use target, frequency, hash encoding or embeddings.</li>
+    <li>Fit every transformer on training data only; fitting on all data leaks test information.</li>
+    <li>Resample after splitting, and only the training data.</li>
+    <li>Random splits on time‑ordered data let the model see the future; split by time.</li>
+    <li>Model Monitor checks live endpoint data; it isn’t the tool for validating a training dataset.</li>
+    <li>Mechanical Turk is a public crowd; sensitive data needs a private workforce.</li>
+    <li>Macie finds PII in S3; it doesn’t redact text. Comprehend detects and redacts PII in text.</li>
+    <li>Data Wrangler now lives inside SageMaker Canvas; questions may use either name.</li>
+    <li>Clarify is closed to new customers, but CI, DPL and the other metric names still appear on the exam.</li>
   </ul>
 </section>
 
 </main>
-<footer>Independent study notes for the AWS Certified Machine Learning Engineer – Associate (MLA‑C02) exam, built from the public exam guide and AWS documentation. Not affiliated with or endorsed by AWS. Prices are approximate us‑east‑1 list prices and change over time. <a href="https://shmouses.github.io/study/aws-ml-engineer/">All modules</a></footer>
+<footer>Independent study notes for the AWS Certified Machine Learning Engineer – Associate (MLA‑C02) exam, built from the public exam guide and AWS documentation. Not affiliated with or endorsed by AWS. <a href="https://shmouses.github.io/study/aws-ml-engineer/">All modules</a></footer>
 
 <script>
 (function(){
@@ -1071,7 +1192,7 @@ pre.code code{background:none;padding:0}
   var hA=$('hA'),hB=$('hB');
   for(var h=0;h<24;h++){hA.add(new Option(h+':00',h));hB.add(new Option(h+':00',h))}
   hA.value=23;hB.value=0;
-  function pos(h){var t=2*Math.PI*h/24;return{x:90+60*Math.sin(t),y:90-60*Math.cos(t),s:Math.sin(t),c:Math.cos(t)}}
+  function pos(h){var t=2*Math.PI*h/24;return{x:90+70*Math.sin(t),y:90-70*Math.cos(t),s:Math.sin(t),c:Math.cos(t)}}
   function clock(){
     var a=+hA.value,b=+hB.value,pa=pos(a),pb=pos(b);
     $('clkA').setAttribute('cx',pa.x);$('clkA').setAttribute('cy',pa.y);
@@ -1104,57 +1225,185 @@ pre.code code{background:none;padding:0}
   var tx=document.createElementNS(ns,'text');tx.setAttribute('class','sb');tx.setAttribute('x',6);tx.setAttribute('y',70);
   tx.textContent='train, validation and test rows mixed across all months';g.appendChild(tx);
 
-  /* quiz */
-  var Q=[
-    {t:'Core',s:'A fraud model scores 99.5% accuracy on a dataset where 0.5% of transactions are fraud. What should you check first?',o:['Nothing; 99.5% is excellent','Recall and precision on the fraud class, or PR‑AUC','Training time','The number of features'],a:1,w:'Predicting “legit” for everything already gives 99.5% accuracy. Recall, precision, F1 or PR‑AUC show whether fraud is actually caught.'},
-    {t:'Core',s:'A model treats 23:00 and 00:00 as very different times. Which encoding fixes this?',o:['One‑hot encode the hour','Min‑max scale the hour','Sine and cosine of the hour','Log transform the hour'],a:2,w:'Mapping hours onto a circle with sine and cosine places 23:00 next to 00:00.'},
-    {t:'Core',s:'Validation AUC is 0.99 but production performance collapses. Merchant fraud rates were computed with groupby on the full dataset before the train/test split. What happened?',o:['Overfitting from too many trees','Target leakage through the encoding','Data drift in production','Class imbalance'],a:1,w:'Test labels shaped their own feature. Fit target encodings on training data only, out‑of‑fold.'},
-    {t:'Core',s:'A real‑time endpoint must fetch a customer’s latest aggregate features in a few milliseconds.',o:['Query the offline store with Athena','GetRecord from the Feature Store online store','Read the Parquet file in S3','Call the Glue Data Catalog'],a:1,w:'The online store holds the latest value per record for low‑latency reads; the offline store is for history and training.'},
-    {t:'Core',s:'Right after calling create() on a feature group, ingest() fails. Why?',o:['The role lacks S3 access','The feature group is still being created','The online store is disabled','Ingest only works from Data Wrangler'],a:1,w:'Creation is asynchronous. Wait until the status is Created before ingesting.'},
-    {t:'Core',s:'A nightly Processing job completes successfully, yet the offline store hasn’t grown for six days. The role’s PutRecord permission was removed. Best fix?',o:['Restore a broad sagemaker:* policy','Grant PutRecord on that feature group and alarm on Operation4XXErrors','Disable the online store','Move ingestion to EMR'],a:1,w:'Least privilege restores the write; the 4XX error metric would have exposed the denied writes immediately.'},
-    {t:'Core',s:'Transaction amounts have a long right tail, and fraud often sits in it. You want to limit extreme values without losing rows.',o:['Delete rows above Q3 + 1.5·IQR','Cap values at a high percentile','Drop the amount column','One‑hot encode amount'],a:1,w:'Capping (winsorizing) keeps the rows and their labels while limiting extreme values. Delete only impossible values.'},
-    {t:'Core',s:'Two features correlate at 0.94. What should you usually do?',o:['Keep both for redundancy','Keep the one more robust to single outliers','Multiply them together','Target‑encode both'],a:1,w:'Near‑duplicate features split importance and add little; keep the sturdier one.'},
-    {t:'Core',s:'A null rate jumps from 0.3% to 14% overnight in one column. What first?',o:['Impute “unknown” and continue','Pause and trace the upstream source','Add a new category for blanks','Retrain immediately'],a:1,w:'A sudden jump usually means an upstream bug. Imputing hides it; investigate first.'},
-    {t:'Core',s:'Corporate cards spend thousands, consumer cards spend tens. How should amount be normalized for fraud detection?',o:['One global z‑score','Per‑customer z‑score on a rolling past window, with a fallback for new customers','Min‑max across all rows','No normalization'],a:1,w:'“Unusual for this customer” is the signal; new customers need a fallback such as buckets.'},
-    {t:'Core',s:'Analysts want visual data prep inside SageMaker, with output to Feature Store and an exported Python script.',o:['AWS Glue ETL','SageMaker Data Wrangler','Amazon Athena','Kinesis Data Analytics'],a:1,w:'Data Wrangler (now in SageMaker Canvas) builds visual flows, writes to S3 or Feature Store, and exports code.'},
-    {t:'Core',s:'A preprocessing job runs plain pandas code. How do you cut cost?',o:['Use Managed Spot for the Processing job','Use a GPU instance for speed','Run on a right‑sized CPU instance in daily batches','Use the online store'],a:2,w:'Managed Spot applies to training jobs, not Processing jobs. pandas gains nothing from GPUs.'},
-    {t:'Core',s:'Before training, you want to know whether one region gets the fraud label much more often than another.',o:['Clarify DPL (difference in proportions of labels)','Clarify SHAP values','Model Monitor model quality','CloudWatch Latency'],a:0,w:'DPL compares positive‑label rates between two groups in the training data.'},
-    {t:'Core',s:'One age group makes up 95% of rows and another 5%. Which Clarify pre‑training metric captures this?',o:['DPL','CI (class imbalance)','KS','Accuracy difference'],a:1,w:'CI measures how unequal the group sizes are: (na − nd) / (na + nd).'},
-    {t:'Gap',s:'Velocity features must reflect a card swipe within seconds for a live fraud model.',o:['A nightly Glue job','Flink or Lambda reading the stream and calling PutRecord','A weekly Data Wrangler job','Athena queries on the offline store'],a:1,w:'Streaming transforms keep online features fresh; batch jobs only update once per run.'},
-    {t:'Gap',s:'An ETL job must stop automatically if more than 5% of merchant categories are blank.',o:['Glue Data Quality rule with DQDL','Model Monitor on the endpoint','Clarify pre‑training bias','CloudTrail'],a:0,w:'A rule like Completeness "category" > 0.95 can fail the job before bad data moves on.'},
-    {t:'Gap',s:'Security asks which S3 buckets contain credit card numbers.',o:['Amazon Macie','AWS Config','Amazon Inspector','Glue crawler'],a:0,w:'Macie scans S3 objects and reports personal and financial data.'},
-    {t:'Gap',s:'Customer support transcripts must have names and addresses removed before fine‑tuning a model.',o:['Amazon Comprehend PII detection and redaction','Amazon Rekognition','Glue job bookmarks','S3 Object Lock'],a:0,w:'Comprehend finds PII entities in text and can redact them.'},
-    {t:'Gap',s:'A RAG app retrieves precise sentences but answers lack surrounding context.',o:['No chunking','Hierarchical chunking','Smaller fixed chunks','A larger embedding dimension'],a:1,w:'Hierarchical chunking matches small child chunks but returns their larger parent for context.'},
-    {t:'Gap',s:'You want a smaller, cheaper model to imitate a large model on your use case, using your prompts.',o:['Continued pre‑training','Bedrock Model Distillation','Clarify','Data Wrangler'],a:1,w:'Distillation has a teacher model answer your prompts and fine‑tunes the student on those answers.'},
-    {t:'Gap',s:'Transactions from January to November must be split to estimate how the model performs on future fraud.',o:['Random 80/20 shuffle','Time‑based split: train on earlier months, test on later','Split by merchant','No test set'],a:1,w:'A time‑based split keeps future data out of training and mimics production.'},
-    {t:'Gap',s:'50,000 images need bounding boxes drawn by people, with automated labeling to reduce cost.',o:['Amazon Augmented AI','SageMaker Ground Truth','Amazon Rekognition Custom Labels','Glue DataBrew'],a:1,w:'Ground Truth runs labeling jobs with human workforces and optional automated labeling.'},
-    {t:'Gap',s:'A linear model uses an income feature with a very long right tail.',o:['One‑hot encode it','Log transform it','Target encode it','Drop all high values'],a:1,w:'A log transform compresses the tail so a few large values don’t dominate.'},
-    {t:'Gap',s:'You oversample fraud rows with SMOTE, then split into train and test. What’s wrong?',o:['Nothing','Synthetic copies of the same fraud leak into the test set','SMOTE only works on images','You should undersample instead'],a:1,w:'Split first, then resample only the training set, or the test set contains near‑copies of training rows.'}
-  ];
-  var quiz=$('quiz'),answered=0,correct=0;
-  function upd(){$('score').textContent=correct+' / '+answered+(answered===Q.length?' done':'')}
-  function render(){
-    quiz.innerHTML='';answered=0;correct=0;upd();
-    Q.forEach(function(q,qi){
-      var c=document.createElement('div');c.className='qcard';
-      c.innerHTML='<span class="tag">'+(qi+1)+'. '+(q.t==='Core'?'Core topic':q.t==='Gap'?'Exam guide deep dive':'Often tested')+'</span><div class="stem"></div><div class="opts"></div><div class="why"></div>';
-      c.querySelector('.stem').textContent=q.s;c.querySelector('.why').textContent=q.w;
-      var opts=c.querySelector('.opts');
-      q.o.forEach(function(o,oi){
-        var b=document.createElement('button');b.type='button';b.textContent=o;
-        b.addEventListener('click',function(){
-          if(c.classList.contains('done'))return;
-          c.classList.add('done');answered++;
-          if(oi===q.a){correct++;b.classList.add('right')}else{b.classList.add('wrong');opts.children[q.a].classList.add('right')}
-          Array.prototype.forEach.call(opts.children,function(x){x.disabled=true});upd();
-        });
-        opts.appendChild(b);
-      });
-      quiz.appendChild(c);
-    });
+  })();
+
+window.KIT={key:'mla-m2',
+cards:[
+['Analysts with no code need to clean and profile data on a schedule','<b>AWS Glue DataBrew</b>: visual recipes, 250+ transformations, profile jobs, data quality rulesets','Lesson 1'],
+['Data scientists want visual prep inside SageMaker, exported to a pipeline or Feature Store','<b>SageMaker Data Wrangler</b> (now part of SageMaker Canvas)','Lesson 1'],
+['Serverless Spark ETL that data engineers schedule','<b>AWS Glue</b> job (PySpark or Glue Studio)','Lesson 1'],
+['Very large or custom Spark, Hadoop tools, long‑running cluster','<b>Amazon EMR</b>','Lesson 1'],
+['Run your own scikit‑learn or pandas script on temporary managed compute','<b>SageMaker Processing</b> job','Lesson 1'],
+['Streaming: transform each record vs compute sliding windows','Each record: <b>Lambda</b>. Windows, joins, state: <b>Managed Service for Apache Flink</b>','Lesson 1'],
+['Missing values in a skewed numeric column','Impute the <b>median</b> (the mean is pulled by outliers)','Lesson 2'],
+['Missing values where “missing” itself carries signal','Impute, and add a <b>was_missing</b> flag column','Lesson 2'],
+['Values that can be predicted from other columns','<b>KNN</b> or iterative (<b>MICE</b>) imputation, fitted on training data only','Lesson 2'],
+['IQR outlier fences','Below Q1 − 1.5 × IQR or above Q3 + 1.5 × IQR. Works on skewed data; z‑score (±3) assumes roughly normal data','Lesson 2'],
+['Real but extreme values you want to keep','<b>Cap</b> them (winsorize) or log transform. Remove only impossible values','Lesson 2'],
+['Standardization formula and use','(x − mean) / std. Default for linear models, SVM, neural nets, PCA','Lesson 3'],
+['Min‑max scaling formula and weakness','(x − min) / (max − min) → 0 to 1. One outlier squashes everything else; it doesn’t fix skew','Lesson 3'],
+['Robust scaling','(x − median) / IQR. Use when outliers should stay but not dominate','Lesson 3'],
+['Fixes a long right tail','<b>Log</b> transform; or <b>Box‑Cox</b> (positive values only) / <b>Yeo‑Johnson</b> (allows zero and negatives)','Lesson 3'],
+['Which models need scaling?','k‑NN, k‑means, SVM, PCA, linear/logistic regression, neural nets. <b>Not</b> tree models (XGBoost, random forest)','Lesson 3'],
+['Equal‑width vs quantile binning','Equal‑width: same range per bin. Quantile: same number of rows per bin','Lesson 3'],
+['Few unordered categories','<b>One‑hot</b> encoding','Lesson 4'],
+['Ordered categories (S, M, L)','<b>Ordinal</b> encoding','Lesson 4'],
+['Thousands of categories (zip, product ID)','<b>Target</b> (fit on training folds), <b>frequency</b>, <b>hash</b> encoding, or <b>embeddings</b>','Lesson 4'],
+['Risk of target encoding','<b>Leakage</b> if computed on all data. Fit out‑of‑fold on training data; smooth rare values','Lesson 4'],
+['Hour, weekday, month as features','<b>Sine and cosine</b> so the end of the cycle sits next to the start','Lesson 5'],
+['TF‑IDF in one line','High for words common in this document but rare across all documents','Lesson 5'],
+['Stemming vs lemmatization','Stemming chops endings (“charged” → “charg”); lemmatization returns the dictionary word (“charge”)','Lesson 5'],
+['Small image dataset, model overfits','<b>Data augmentation</b>: flip, rotate, crop, color jitter','Lesson 5'],
+['Reduce many correlated features into a few','<b>PCA</b>. Downside: components are hard to explain','Lesson 6'],
+['Positive class under 1%: which metric?','<b>PR‑AUC</b>, recall, precision, F1. Not accuracy','Lesson 7'],
+['Three fixes for imbalance','Class weights (XGBoost <code>scale_pos_weight</code>), resampling (SMOTE, under/oversampling), threshold tuning','Lesson 7'],
+['When to resample','<b>After</b> the split, on <b>training data only</b>. Validation and test keep the real class mix','Lesson 7'],
+['Split for time‑ordered data / many rows per customer','<b>Time‑based</b> split / <b>group</b> split (each customer on one side)','Lesson 7'],
+['What is train‑serve skew?','A feature is computed one way in training and another way in production. Feature Store prevents it','Lesson 8'],
+['Required in every feature group','A <b>record identifier</b> and an <b>event time</b> feature','Lesson 8'],
+['Online vs offline store','Online: latest value, millisecond <code>GetRecord</code>. Offline: full history in S3, query with Athena for training','Lesson 8'],
+['Gate a Glue job on data rules','<b>Glue Data Quality</b> with DQDL rules (IsComplete, IsUnique, ColumnValues…)','Lesson 9'],
+['Model Monitor’s job','Compare <b>live endpoint data</b> with a baseline. Not for validating a training set','Lesson 9'],
+['Ground Truth workforces','Mechanical Turk (public), private (your staff), vendor (AWS Marketplace)','Lesson 10'],
+['Ground Truth Plus vs A2I','Plus: AWS runs the labeling project for you. A2I: humans review low‑confidence predictions in production','Lesson 10'],
+['CI and DPL','CI: one group is much smaller. DPL: one group gets the positive label more often','Lesson 11'],
+['Macie vs Comprehend for PII','Macie: finds PII in S3 buckets. Comprehend: detects and redacts PII in text','Lesson 12'],
+['Join datasets on a customer ID nobody may see','<b>Tokenize</b> or hash consistently, so the same ID always maps to the same token','Lesson 12'],
+['Bedrock Knowledge Bases chunking options','Default (~300 tokens), fixed‑size with overlap, hierarchical, semantic, none','Lesson 13'],
+['Fine‑tuning vs continued pre‑training vs distillation data','Labeled prompt/response JSONL / large unlabeled domain text / prompts only, the teacher writes answers','Lesson 13']
+],
+qs:[
+{t:'Tools',a:'#l1',q:'A team of business analysts with no coding experience must clean a weekly CSV export in S3 (remove duplicates, standardize dates) and schedule the job. Which service needs the least effort?',o:['AWS Glue DataBrew recipe job','AWS Glue PySpark job','Amazon EMR cluster running Spark','SageMaker notebook running pandas'],c:[0],w:['Visual, no‑code recipes that can be scheduled as jobs.','Serverless, but it needs PySpark code the analysts can’t write.','A cluster to manage plus Spark code: the most overhead.','Manual and not designed for scheduled, repeatable jobs by non‑coders.']},
+{t:'Tools',a:'#l1',q:'Data scientists working in SageMaker want to prepare data visually, get a report that flags target leakage, and export the steps as part of a SageMaker pipeline. What should they use?',o:['Amazon Athena','SageMaker Data Wrangler','AWS Glue DataBrew','Amazon QuickSight'],c:[1],w:['SQL queries; no leakage report or pipeline export.','Visual prep in SageMaker (Canvas), a Data Quality and Insights report with leakage checks, and export to Pipelines.','No‑code prep, but it lives outside SageMaker and has no target‑leakage report.','Dashboards for business users, not data prep.']},
+{t:'Tools',a:'#l1',q:'Data engineers need a nightly job that joins two large tables from the Glue Data Catalog with PySpark. They don’t want to manage any servers. Which option fits best?',o:['A long‑running Amazon EMR cluster','An AWS Lambda function','An AWS Glue ETL job','SageMaker Canvas'],c:[2],w:['Works, but you size and pay for a cluster: more to manage.','15‑minute limit and limited memory; not built for large joins.','Serverless Spark, reads the Data Catalog directly, can be scheduled.','A no‑code tool for analysts, not a scheduled PySpark job.']},
+{t:'Tools',a:'#l1',q:'Card transactions arrive in a Kinesis data stream. For each card you need the number of transactions in the last 5 minutes, updated continuously. Which service computes this?',o:['A Glue batch job every hour','Amazon Managed Service for Apache Flink','Amazon Athena','A SageMaker Processing job'],c:[1],w:['Hourly batch is too late for a 5‑minute live window.','Built for stateful streaming: sliding windows and per‑key aggregates.','Runs ad hoc SQL over files in S3, not continuous streaming windows.','Batch compute; it starts, runs and stops.']},
+{t:'Cleaning',a:'#l2',q:'An income column has 8% missing values and is strongly right‑skewed. Which imputation is the most appropriate simple choice?',o:['Mean of the column','Median of the column','Fill with 0','Drop the column'],c:[1],w:['The mean is pulled up by the long tail.','The median ignores extreme values, so it represents a typical row.','Zero is a real income value and would distort the feature.','92% of values are present; dropping the column throws away signal.']},
+{t:'Cleaning',a:'#l2',q:'A temperature column uses −999 to mean “sensor offline”. What should you do before scaling?',o:['Cap −999 at the 1st percentile','Standardize the column as it is','Replace −999 with missing, then impute (and optionally flag it)','Log transform the column'],c:[2],w:['It isn’t an outlier to clip; it is a code meaning “no reading”.','The code would wreck the mean and standard deviation.','Treat placeholder codes as missing, then handle them like any missing value.','Logs don’t work on negative values and don’t fix a placeholder.']},
+{t:'Cleaning',a:'#l2',q:'Customers who leave the “employer” field empty default on loans more often. Which TWO steps keep that signal? (Choose two.)',o:['Drop all rows with an empty employer','Add a binary employer_missing column','Fill the gaps with a placeholder such as “unknown” (or impute)','Drop the employer column','Impute using statistics computed on the full dataset including test rows'],c:[1,2],w:['Removes exactly the rows that carry the signal.','The flag lets the model learn that “missing” predicts default.','The model needs a value to work with; the flag records that it was missing.','Throws the feature away.','Using test rows to compute fill values is leakage.']},
+{t:'Scaling',a:'#l3',q:'A k‑nearest neighbors model uses age (0–100) and annual income (0–500,000). Distances are dominated by income. What fixes this?',o:['Standardize both features','One‑hot encode age','Use ordinal encoding on income','Remove age'],c:[0],w:['Putting both on the same scale lets each feature count fairly in the distance.','Age is numeric; one‑hot would explode it into 100 columns.','Income is already numeric and ordered.','Throws away information rather than fixing the scale.']},
+{t:'Scaling',a:'#l3',q:'You are training XGBoost on tabular data with features on very different scales. Is scaling required?',o:['Yes, always standardize first','Yes, min‑max to 0–1','No, tree splits use thresholds and aren’t affected by scale','No, but you must one‑hot encode all numbers'],c:[2],w:['Harmless but unnecessary for trees.','Also unnecessary for trees.','Trees compare a value to a threshold, so stretching a column doesn’t change the splits.','Numbers stay numbers; one‑hot is for categories.']},
+{t:'Scaling',a:'#l3',q:'An SVM needs scaled inputs. One feature has a few extreme but genuine values you must keep. Which scaler is best?',o:['Min‑max scaler','Robust scaler (median and IQR)','No scaling','Hashing'],c:[1],w:['The extremes set min and max, squashing every other value together.','Median and IQR ignore the extremes, so normal values stay spread out.','SVMs are sensitive to scale.','Hashing is for categories.']},
+{t:'Scaling',a:'#l3',q:'You want to turn age into five bands that each hold the same number of customers. Which technique is this?',o:['Equal‑width binning','Quantile binning','Log transform','Standardization'],c:[1],w:['Same range per band (0–20, 20–40…), not the same count.','Cut points at quantiles give equal counts per bin.','Changes shape but keeps a continuous number.','Rescales but stays continuous.']},
+{t:'Encoding',a:'#l4',q:'A logistic regression model has a “payment_method” feature with five unordered values. Which encoding fits?',o:['Ordinal encoding 1–5','One‑hot encoding','Log transform','Target encoding computed on all rows'],c:[1],w:['Invents an order (method 5 is not “more” than method 1) that a linear model takes literally.','Few unordered values: one column each, no false order.','For numbers, not categories.','Computing on all rows leaks the label; and one‑hot is simpler here.']},
+{t:'Encoding',a:'#l4',q:'A “t‑shirt size” feature takes S, M, L, XL. Which encoding keeps the useful information with one column?',o:['One‑hot encoding','Ordinal encoding','Hashing','Drop the column'],c:[1],w:['Works, but loses the order and uses four columns.','The categories have a natural order: S=1, M=2, L=3, XL=4.','Collisions and no order.','The size is likely useful.']},
+{t:'Encoding',a:'#l4',q:'A merchant_id feature has 40,000 values. Which approach is best for a gradient boosting model?',o:['One‑hot encode all 40,000 values','Target encoding computed on the full dataset','Target encoding fitted out‑of‑fold on training data, with smoothing for rare merchants','Delete the feature'],c:[2],w:['40,000 sparse columns: memory blow‑up and slow training.','Test labels leak into the feature; validation scores look falsely high.','Compact, captures merchant risk, and avoids leakage.','Merchant is often a strong signal.']},
+{t:'Dates and text',a:'#l5',q:'A neural network treats 23:00 and 00:00 as far apart. Which feature engineering fixes this?',o:['Min‑max scale the hour','Sine and cosine of the hour','One‑hot encode the minute','Log transform the hour'],c:[1],w:['Still puts 23 and 0 at opposite ends.','Maps hours onto a circle, so 23:00 sits next to 00:00.','Doesn’t address the hour wrap‑around.','Makes the gap even less meaningful.']},
+{t:'Dates and text',a:'#l5',q:'You need features that highlight words important to one support ticket but rare across all tickets. Which technique?',o:['Raw word counts','TF‑IDF','Min‑max scaling','Stop‑word list only'],c:[1],w:['Common words like “please” dominate raw counts.','Term frequency times inverse document frequency rewards distinctive words.','Scales numbers; doesn’t create text features.','A cleaning step, not a feature representation.']},
+{t:'Dates and text',a:'#l5',q:'You must find and redact names, addresses and phone numbers in call transcripts without training a model. Which service?',o:['Amazon Macie','Amazon Comprehend PII detection and redaction','Amazon Rekognition','Train a BlazingText model'],c:[1],w:['Discovers sensitive data in S3 objects, but doesn’t redact text.','Pre‑trained PII entity detection with redaction for text.','Images and video.','Needs labeled data and training: not “without training”.']},
+{t:'Dates and text',a:'#l5',q:'An image classifier trained on 800 labeled photos scores well on training data and poorly on validation. Which step most directly helps?',o:['Train for more epochs','Data augmentation (flips, rotations, crops)','Remove pixel normalization','Use a larger batch size only'],c:[1],w:['Makes overfitting worse.','Creates varied training examples, reducing overfitting on small image sets.','Hurts training stability.','Doesn’t add variety to the data.']},
+{t:'Selection',a:'#l6',q:'A credit model has 300 features, many highly correlated. Regulators require that each input be explainable. How should you reduce features?',o:['Apply PCA and keep 20 components','Drop one of each highly correlated pair and keep features the model actually uses','Add polynomial features','One‑hot encode the numeric features'],c:[1],w:['Components mix many original features and are hard to explain.','Keeps original, explainable features while cutting redundancy.','Adds features instead of removing them.','Makes the feature count larger.']},
+{t:'Imbalance and splits',a:'#l7',q:'Fraud is 0.3% of transactions. Which metric best compares candidate models?',o:['Accuracy','PR‑AUC (area under the precision‑recall curve)','Mean squared error','R²'],c:[1],w:['A model that never predicts fraud already scores 99.7%.','Focuses on how well the rare positive class is found and how clean the flags are.','A regression metric.','A regression metric.']},
+{t:'Imbalance and splits',a:'#l7',q:'Which TWO are valid ways to handle a rare positive class? (Choose two.)',o:['Apply SMOTE to the whole dataset, then split','Weight the positive class more heavily (for example XGBoost scale_pos_weight)','Oversample or apply SMOTE on the training split only','Balance the test set so both classes are equal','Report accuracy only'],c:[1,2],w:['Synthetic rows built from test neighbours leak into evaluation.','Class weights make mistakes on the rare class cost more.','Resampling after the split keeps the test set honest.','The test set must reflect real‑world class rates.','Accuracy hides a model that ignores the rare class.']},
+{t:'Imbalance and splits',a:'#l7',q:'You are predicting next month’s sales from three years of daily data. How should you split?',o:['Shuffle and split randomly','Stratify by store','Train on earlier months, validate and test on later months','Use the most recent month for training'],c:[2],w:['Lets the model learn from the future it should be predicting.','Keeps store mix, but still mixes time.','Matches how the model will be used: past predicts future.','Backwards: you would be testing on the past.']},
+{t:'Imbalance and splits',a:'#l7',q:'Each customer has hundreds of transactions. Validation scores are much better than production. What split prevents the model memorizing customers?',o:['Group split by customer ID','Random split by row','Stratified split by label','Larger validation set'],c:[0],w:['Every customer lands entirely in train or entirely in test.','Same customer appears on both sides, so the model recognizes them.','Keeps the label ratio but still mixes customers.','Size doesn’t fix the overlap.']},
+{t:'Leakage',a:'#l7',q:'A churn model includes “account_closed_date”. Validation AUC is 0.99. What is the problem?',o:['Overfitting from too many trees','Target leakage: the feature is only known after the outcome','Class imbalance','Too little training data'],c:[1],w:['Possible in general, but the cause here is the feature.','A closure date exists only after the customer churned, so it gives the answer away.','Doesn’t produce near‑perfect scores.','Doesn’t produce near‑perfect scores.']},
+{t:'Leakage',a:'#l7',q:'Which TWO practices cause data leakage? (Choose two.)',o:['Fitting a StandardScaler on the full dataset before splitting','Using a time‑based split for forecasting','Computing a customer’s fraud rate using rows that include the current transaction’s label','Using class weights during training','Fitting an imputer on training data only'],c:[0,2],w:['Test statistics shape the training features.','Prevents leakage.','The label feeds its own feature.','Changes the loss, not the data.','The correct practice.']},
+{t:'Feature Store',a:'#l8',q:'A real‑time endpoint must read a customer’s latest aggregate features in a few milliseconds. Data scientists also need history for training. What should you use?',o:['Feature Store offline store only, queried with Athena','Feature Store with online and offline stores enabled','A CSV in S3 read on each request','The Glue Data Catalog'],c:[1],w:['Athena queries take seconds.','Online store for fast latest values; offline store for history; same definitions.','Far too slow for each request.','A metadata catalog, not a feature store.']},
+{t:'Feature Store',a:'#l8',q:'When you create a feature group, which TWO feature names must you define? (Choose two.)',o:['Record identifier','Event time','Partition key','TTL duration','KMS key'],c:[0,1],w:['The key that identifies each record, such as customer_id.','The timestamp that tells Feature Store when the values were true.','Not a Feature Store concept.','Optional, for expiring online records.','Optional; AWS‑managed encryption is the default.']},
+{t:'Feature Store',a:'#l8',q:'You are building a training set and need each label joined to feature values as they were at that label’s time. What should you do?',o:['Call GetRecord on the online store for every training row','A point‑in‑time join on the offline store using event time','Use the latest values from the offline store for all rows','Recompute the features by hand in a notebook'],c:[1],w:['Returns the latest value, not the historical one: leakage.','The offline store keeps every version by event time, so you can join “as of” each label.','Uses future information for older labels.','Error‑prone, and defeats the shared definitions.']},
+{t:'Data quality',a:'#l9',q:'A Glue ETL job must stop if more than 5% of “customer_id” values are empty. Which feature fits?',o:['SageMaker Model Monitor','AWS Glue Data Quality with a DQDL rule','Amazon Macie','A CloudWatch alarm on S3 bucket size'],c:[1],w:['Monitors live endpoint traffic, not ETL input.','A rule like Completeness "customer_id" > 0.95 can fail or flag the job.','Finds sensitive data, not completeness.','Bucket size says nothing about empty values.']},
+{t:'Data quality',a:'#l9',q:'Before training in SageMaker, a data scientist wants a quick report of missing values, duplicates, class imbalance and possible target leakage. What is the fastest way?',o:['SageMaker Model Monitor baseline','Data Wrangler Data Quality and Insights report','AWS Config rule','Amazon Inspector'],c:[1],w:['For deployed endpoints.','Generated in a few clicks on the dataset, including a leakage check.','Checks resource configuration, not data.','Scans software for vulnerabilities.']},
+{t:'Labeling',a:'#l10',q:'Confidential medical images must be labeled by the hospital’s own radiologists. Which option?',o:['Ground Truth with Amazon Mechanical Turk','Ground Truth with a private workforce','Ground Truth with a vendor workforce','Amazon A2I'],c:[1],w:['A public crowd: never for confidential data.','Your own staff, signed in through Cognito, keeps data in‑house.','Third‑party company; the scenario requires in‑house experts.','Reviews model predictions; it is not the labeling tool here.']},
+{t:'Labeling',a:'#l10',q:'You need 1 million images labeled and want to reduce the number of images people must label. Which feature helps?',o:['Ground Truth automated data labeling','Annotation consolidation','Amazon A2I','Data augmentation'],c:[0],w:['Learns from human labels and labels the confident cases automatically.','Combines several labelers’ answers; improves quality, not volume.','For reviewing predictions in production.','Creates more images, not labels.']},
+{t:'Labeling',a:'#l10',q:'In production, document‑extraction results with low confidence must go to a person for review. Which service?',o:['SageMaker Ground Truth','Amazon Augmented AI (A2I)','AWS Glue DataBrew','Amazon Macie'],c:[1],w:['Labels training data before training.','Routes low‑confidence predictions to human reviewers.','Data prep.','Sensitive data discovery.']},
+{t:'Bias',a:'#l11',q:'In a loan dataset, 90% of rows come from one region and 10% from another. Which pre‑training metric captures this?',o:['Class imbalance (CI)','Difference in proportions of labels (DPL)','Accuracy difference','Recall'],c:[0],w:['Measures how unequal the group sizes are.','Measures label rates between groups, not group sizes.','A post‑training metric; needs a model.','A model metric.']},
+{t:'Bias',a:'#l11',q:'Group A has a 70% approval label rate and group D has 40%. Which metric describes this?',o:['CI','DPL','KS','Precision'],c:[1],w:['About group sizes.','DPL = 0.70 − 0.40 = 0.30: group A gets the positive label more often.','Largest gap between two distributions; less direct here.','A model metric.']},
+{t:'Bias',a:'#l11',q:'Which TWO actions reduce bias from an underrepresented group in training data? (Choose two.)',o:['Collect more data from that group','Resample or reweight so the group counts fairly in training','Evaluate only on the majority group','Increase the number of training epochs','Remove the validation set'],c:[0,1],w:['The best fix when it is possible.','Balances the group’s influence during training.','Hides the problem.','Doesn’t change who is in the data.','Removes your ability to measure it.']},
+{t:'PII',a:'#l12',q:'Security wants to know which of 400 S3 buckets contain credit card numbers. Which service?',o:['Amazon Macie','Amazon Comprehend','AWS Glue DataBrew','Amazon GuardDuty'],c:[0],w:['Automatically discovers and reports sensitive data in S3.','Works on text you send it; not a bucket scanner.','Can mask columns in a dataset, but doesn’t scan buckets.','Detects threats, not data content.']},
+{t:'PII',a:'#l12',q:'Analysts must join two datasets on customer ID but must never see real IDs. Which technique?',o:['Redact the ID column','Replace IDs with a consistent token or keyed hash','Add random noise to IDs','Drop the ID column'],c:[1],w:['Removes the ID, so you can’t join.','The same ID always maps to the same token, so joins still work.','Breaks the matching.','Can’t join.']},
+{t:'GenAI data',a:'#l13',q:'A RAG chatbot retrieves precise passages but answers lack surrounding context. Which Bedrock Knowledge Bases chunking change helps?',o:['Hierarchical chunking','No chunking for 200‑page manuals','Smaller fixed chunks with zero overlap','Raise the model temperature'],c:[0],w:['Searches small child chunks, then returns the larger parent chunk as context.','Huge chunks dilute the match and blow the context budget.','Makes the context problem worse.','Changes randomness, not retrieval.']},
+{t:'GenAI data',a:'#l13',q:'A company has 50 GB of unlabeled internal engineering documents and wants a model to learn its vocabulary. Which customization uses this data?',o:['Fine‑tuning with prompt/response pairs','Continued pre‑training','Distillation','Prompt engineering'],c:[1],w:['Needs labeled pairs.','Trains further on large unlabeled domain text.','Needs prompts, and a teacher model generates the answers.','Doesn’t train the model.']},
+{t:'GenAI data',a:'#l13',q:'Which TWO checks belong in preparing a fine‑tuning dataset? (Choose two.)',o:['Format as JSONL in the schema the model expects','Remove duplicates, contradictions and PII','Include the evaluation prompts in the training data','Use a different embedding model for each file','Keep raw HTML markup in every response'],c:[0,1],w:['Bedrock and SageMaker fine‑tuning expect JSONL records.','Integrity and privacy checks protect quality and compliance.','Contaminates the evaluation.','Embeddings aren’t part of a fine‑tuning dataset.','Noise the model would learn to repeat.']},
+{t:'GenAI data',a:'#l13',q:'Documents were embedded with one model and user queries with another. Retrieval quality is poor. Why?',o:['The vector store is too small','Vectors from different models aren’t comparable; use the same model for both','Chunks are too large','The temperature is too low'],c:[1],w:['Size isn’t the issue.','Each model has its own vector space (and often dimension).','Possible separately, but not the cause here.','Generation setting, not retrieval.']}
+]};
+
+/* study kit: flashcards + practice test. Expects window.KIT = {key, cards:[[front,back,topic]], qs:[{t,a,q,o,c,w}]} */
+(function(){
+  var K=window.KIT;if(!K)return;
+  function $(id){return document.getElementById(id)}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function get(k,d){try{var v=localStorage.getItem('sk:'+K.key+':'+k);return v?JSON.parse(v):d}catch(e){return d}}
+  function put(k,v){try{localStorage.setItem('sk:'+K.key+':'+k,JSON.stringify(v))}catch(e){}}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+  /* ---------- flashcards ---------- */
+  var fc=$('fc');
+  if(fc&&K.cards){
+    var known=get('known',{}),queue=[],showing=false;
+    function build(){queue=shuffle(K.cards.map(function(_,i){return i}).filter(function(i){return !known[i]}))}
+    function count(){var n=0;for(var k in known)if(known[k])n++;return n}
+    function draw(){
+      var total=K.cards.length,kn=count();
+      var top='<div class="fc-top"><span>Known '+kn+' of '+total+'</span><span>'+(queue.length?queue.length+' left this round':'')+'</span></div><div class="fc-bar"><i style="width:'+(100*kn/total)+'%"></i></div>';
+      if(!queue.length){
+        fc.innerHTML=top+'<div class="fc-card"><div class="fc-f">'+(kn===total?'All '+total+' cards known.':'Round done.')+'</div><div class="fc-t">Reset to study them again, or come back tomorrow: recalling after a gap is what makes it stick.</div></div><div class="fc-btns"><button class="btn primary" type="button" id="fcRound">'+(kn===total?'Reset all':'Next round')+'</button></div>';
+        $('fcRound').onclick=function(){if(kn===total){known={};put('known',known)}build();showing=false;draw()};
+        return;
+      }
+      var c=K.cards[queue[0]];
+      fc.innerHTML=top+'<div class="fc-card" aria-live="polite">'+(c[2]?'<div class="fc-t">'+esc(c[2])+'</div>':'')+'<div class="fc-f">'+c[0]+'</div>'+(showing?'<div class="fc-b">'+c[1]+'</div>':'')+'</div>'+
+        '<div class="fc-btns">'+(showing?'<button class="btn again" type="button" id="fcAgain">Again</button><button class="btn good" type="button" id="fcGot">Got it</button>':'<button class="btn primary" type="button" id="fcShow">Show answer</button>')+
+        '<button class="btn" type="button" id="fcReset">Reset progress</button></div>';
+      if(showing){
+        $('fcAgain').onclick=function(){queue.push(queue.shift());showing=false;draw()};
+        $('fcGot').onclick=function(){known[queue.shift()]=1;put('known',known);showing=false;draw()};
+      }else $('fcShow').onclick=function(){showing=true;draw()};
+      $('fcReset').onclick=function(){known={};put('known',known);build();showing=false;draw()};
+    }
+    build();draw();
   }
-  $('resetQuiz').addEventListener('click',render);render();
+
+  /* ---------- practice test ---------- */
+  var pt=$('pt');
+  if(pt&&K.qs){
+    var order=[],i=0,sel=[],checked=false,res=[];
+    function start(list){order=list;i=0;res=[];sel=[];checked=false;q()}
+    function intro(){
+      var n=K.qs.length;
+      pt.innerHTML='<p style="margin:0 0 10px">'+n+' exam‑style questions, one at a time. Every option has an explanation after you answer. The real exam needs roughly 72% (a scaled 720 of 1,000).</p><div class="pt-act"><button class="btn primary" type="button" id="ptAll">Start all '+n+'</button><button class="btn" type="button" id="ptTen">Quick 10, random</button></div>';
+      $('ptAll').onclick=function(){start(K.qs.map(function(_,k){return k}))};
+      $('ptTen').onclick=function(){start(shuffle(K.qs.map(function(_,k){return k})).slice(0,10))};
+    }
+    function q(){
+      var Q=K.qs[order[i]],multi=Q.c.length>1;
+      var h='<div class="pt-head"><span>Question '+(i+1)+' of '+order.length+'</span><span>'+esc(Q.t)+'</span></div><div class="fc-bar"><i style="width:'+(100*i/order.length)+'%"></i></div>'+
+        '<div class="pt-stem">'+esc(Q.q)+'</div>'+(multi?'<div class="pt-hint">Choose '+Q.c.length+'.</div>':'')+'<div class="pt-opts">';
+      Q.o.forEach(function(o,k){
+        var cls='',why='';
+        if(checked){var isC=Q.c.indexOf(k)>=0,isS=sel.indexOf(k)>=0;cls=isC&&isS?' right':(!isC&&isS?' wrong':(isC?' miss':''));why='<span class="why">'+(isC?'✓ ':'✗ ')+esc(Q.w[k]||'')+'</span>'}
+        h+='<button type="button" class="pt-opt'+cls+'" data-k="'+k+'" aria-pressed="'+(sel.indexOf(k)>=0)+'"'+(checked?' disabled':'')+'>'+String.fromCharCode(65+k)+'. '+esc(o)+why+'</button>';
+      });
+      h+='</div><div class="pt-act">'+(checked?'<button class="btn primary" type="button" id="ptNext">'+(i+1<order.length?'Next question':'See results')+'</button>':'<button class="btn primary" type="button" id="ptCheck" '+(sel.length?'':'disabled')+'>Check answer</button>')+'</div>';
+      pt.innerHTML=h;
+      if(!checked){
+        pt.querySelectorAll('.pt-opt').forEach(function(b){b.onclick=function(){
+          var k=+b.dataset.k;
+          if(multi){var p=sel.indexOf(k);if(p>=0)sel.splice(p,1);else if(sel.length<Q.c.length)sel.push(k)}else sel=[k];
+          q();
+        }});
+        $('ptCheck').onclick=function(){
+          var ok=sel.length===Q.c.length&&sel.every(function(k){return Q.c.indexOf(k)>=0});
+          res.push({k:order[i],ok:ok});checked=true;q();
+        };
+      }else $('ptNext').onclick=function(){i++;sel=[];checked=false;if(i<order.length)q();else sum()};
+      pt.scrollIntoView({block:'nearest'});
+    }
+    function sum(){
+      var ok=res.filter(function(r){return r.ok}).length,pc=Math.round(100*ok/res.length),by={};
+      res.forEach(function(r){var Q=K.qs[r.k];var t=by[Q.t]||(by[Q.t]={n:0,ok:0,a:Q.a});t.n++;if(r.ok)t.ok++});
+      var rows=Object.keys(by).sort(function(a,b){return (by[a].ok/by[a].n)-(by[b].ok/by[b].n)}).map(function(t){var x=by[t];return '<tr><td>'+(x.a?'<a href="'+x.a+'">'+esc(t)+'</a>':esc(t))+'</td><td>'+x.ok+' / '+x.n+'</td></tr>'}).join('');
+      var missed=res.filter(function(r){return !r.ok}).map(function(r){return r.k});
+      var best=get('best',0);if(pc>best)put('best',pc);
+      pt.innerHTML='<div class="pt-sum"><div class="big '+(pc>=72?'pass':'fail')+'">'+pc+'%</div><p style="margin:0 0 10px">'+ok+' of '+res.length+' correct. '+(pc>=72?'Above the rough pass line.':'Below the rough pass line of about 72%.')+' Best so far: '+Math.max(best,pc)+'%.</p>'+
+        '<div class="tw"><table><tr><th>Topic (weakest first, links to the section)</th><th>Score</th></tr>'+rows+'</table></div>'+
+        '<div class="pt-act">'+(missed.length?'<button class="btn primary" type="button" id="ptMiss">Retry the '+missed.length+' I missed</button>':'')+'<button class="btn" type="button" id="ptAgain">Start over</button></div></div>';
+      if(missed.length)$('ptMiss').onclick=function(){start(shuffle(missed))};
+      $('ptAgain').onclick=intro;
+    }
+    intro();
+  }
 })();
+
 </script>
 </body>
 </html>
