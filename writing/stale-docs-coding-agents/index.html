@@ -60,7 +60,7 @@
     <header class="article-head" data-enter>
       <a class="back" href="/writing/"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>All writing</a>
       <h1>Stale docs make coding agents worse. Accurate docs mostly make them more expensive.</h1>
-      <p class="meta"><span>Shayan Mousavi</span><time datetime="2026-11-30">30 November 2026</time><span>8 min read</span></p>
+      <p class="meta"><span>Shayan Mousavi</span><time datetime="2026-11-30">30 November 2026</time><span>11 min read</span></p>
     </header>
     <article class="prose">
 
@@ -82,6 +82,11 @@
       .bench-fig .lo { fill: var(--amber); }
       .bench-fig .alt { fill: var(--mat); }
       .bench-fig .key { fill: var(--muted); font-size: 12.5px; }
+      .bench-fig .grid { stroke: var(--rule); }
+      .bench-fig .ln { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+      .bench-fig .ln.ok { stroke: var(--bio); } .bench-fig .ln.alt { stroke: var(--mat); } .bench-fig .ln.lo { stroke: var(--amber); } .bench-fig .ln.pur { stroke: #a07de0; }
+      .bench-fig .lab2 { font-size: 12.5px; font-weight: 600; }
+      .bench-fig .tok { fill: var(--bio-ink); } .bench-fig .talt { fill: var(--mat-ink); } .bench-fig .tlo { fill: var(--amber); } .bench-fig .tpur { fill: #a07de0; }
     </style>
 
     <p class="lede">I built a small codebase in four versions, the same code with different documentation, and ran 80 Claude Code sessions against it. Accurate comments and docs didn&rsquo;t improve a single outcome and cost 39% more per task. Stale ones cut the success rate from 100% to 60%. Rules written as tests matched the accurate docs for less than half the extra cost.</p>
@@ -201,6 +206,61 @@
     </figure>
 
     <p>The agents did use the graph, about four queries per task, but file reads barely dropped. The queries were added work, not replaced work. On a codebase this size there is nothing to find that <code>grep</code> can&rsquo;t. The graph also couldn&rsquo;t rescue the drifted repo, because it maps the code&rsquo;s structure and not its intent. It can tell an agent where the clock is used, but not that the comment calling the clock &ldquo;legacy&rdquo; is wrong. Graphs like this are reported to help on large repositories (<a href="https://arxiv.org/abs/2410.14684">RepoGraph</a> reports gains on SWE-bench). I&rsquo;d expect that, but it isn&rsquo;t what a 570-line repo tests.</p>
+
+    <p>The logs show exactly where the graph&rsquo;s tokens went. Each run&rsquo;s graph queries returned 5,600&ndash;9,000 characters, and they saved only 800&ndash;6,700 characters of file reading. Whatever comes back stays in the context and gets re-read on every later turn. The setup itself was cheap: graphify&rsquo;s <code>CLAUDE.md</code> section adds only about 300&ndash;450 tokens.</p>
+
+    <p>That doesn&rsquo;t contradict the papers that report graphs helping. They measure something else: <em>finding</em> the right code in large repositories. <a href="https://arxiv.org/abs/2410.14684">RepoGraph</a> and 2026 work such as <a href="https://arxiv.org/abs/2602.02084">RPG-Encoder</a> report localization gains on SWE-bench, whose repositories have hundreds of files. Here, finding the code took one <code>ls</code>, and every failure came from a wrong instruction, which a call graph doesn&rsquo;t contain. The big token-saving claims are the weakest part of that literature, and most are self-reported.</p>
+
+    <h2>What the session logs show</h2>
+
+    <p>Every run saved its full tool-call log, including the token count Claude Code reports on each turn. Those logs explain the headline numbers better than the totals do.</p>
+
+    <h3>Prose costs most in the middle of a run</h3>
+
+    <figure class="bench-fig">
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="f3t"><title id="f3t">Median context size per model turn, without graph. Lean ends near 29k tokens, documented 38k, drifted 43k, enforced 38k.</title>
+<line class="grid" x1="58" y1="219.3" x2="520" y2="219.3"/><text class="key" x="50" y="223.3" text-anchor="end">20k</text>
+<line class="grid" x1="58" y1="138.0" x2="520" y2="138.0"/><text class="key" x="50" y="142.0" text-anchor="end">30k</text>
+<line class="grid" x1="58" y1="56.7" x2="520" y2="56.7"/><text class="key" x="50" y="60.7" text-anchor="end">40k</text>
+<line class="axis" x1="58" y1="260" x2="520" y2="260"/>
+<text class="key" x="58.0" y="276" text-anchor="middle">1</text>
+<text class="key" x="200.2" y="276" text-anchor="middle">5</text>
+<text class="key" x="377.8" y="276" text-anchor="middle">10</text>
+<text class="key" x="520.0" y="276" text-anchor="middle">14</text>
+<text class="key" x="289" y="294" text-anchor="middle">model turn</text>
+<polyline class="ln ok" points="58.0,238.4 93.5,235.1 129.1,205.4 164.6,182.8 200.2,173.3 235.7,159.2 271.2,148.9 306.8,135.0 342.3,130.1 377.8,144.6 413.4,143.0 448.9,143.0"/><text class="lab2 tok" x="454.9" y="147.0">lean 29k</text>
+<polyline class="ln alt" points="58.0,229.2 93.5,211.7 129.1,163.8 164.6,151.0 200.2,134.9 235.7,116.1 271.2,108.2 306.8,104.1 342.3,93.4 377.8,90.2 413.4,93.6 448.9,75.9"/><text class="lab2 talt" x="454.9" y="92">documented 38k</text>
+<polyline class="ln lo" points="58.0,229.1 93.5,210.0 129.1,176.3 164.6,153.8 200.2,128.8 235.7,114.8 271.2,97.1 306.8,89.7 342.3,84.4 377.8,77.4 413.4,60.6 448.9,48.1 484.5,39.9 520.0,35.0"/><text class="lab2 tlo" x="526.0" y="39.0">drifted 43k</text>
+<polyline class="ln pur" points="58.0,238.4 93.5,235.1 129.1,205.3 164.6,183.6 200.2,151.0 235.7,123.7 271.2,108.2 306.8,101.2 342.3,95.5 377.8,92.5 413.4,86.4 448.9,71.4"/><text class="lab2 tpur" x="454.9" y="66">enforced 38k</text>
+</svg>
+      <figcaption>Context the model re-reads on each turn, for the median run without the graph. Everything starts near 18k tokens, which is Claude Code&rsquo;s own instructions.</figcaption>
+    </figure>
+
+    <p>A <code>CLAUDE.md</code> adds only about 1,100 tokens to the first turn. The cost comes afterwards: agents in the documented repo opened 47% more file content and took more turns, so the context they carried kept growing faster. Every turn re-reads all of it, which is why 93&ndash;94% of input tokens in every version were the model re-reading its own context.</p>
+
+    <h3>Docs decide what the agent opens</h3>
+
+    <div class="bench-scroll">
+    <table class="bench-table">
+      <thead><tr><th>Version</th><th class="n">Opened a doc</th><th class="n">Opened the deprecated <code>legacy_pricing.py</code></th></tr></thead>
+      <tbody>
+        <tr><td>Lean</td><td class="n">1/20</td><td class="n">4/20</td></tr>
+        <tr><td>Documented</td><td class="n">11/20</td><td class="n">0/20</td></tr>
+        <tr class="bad"><td>Drifted</td><td class="n">14/20</td><td class="n">9/20</td></tr>
+        <tr><td>Enforced</td><td class="n">1/20</td><td class="n">4/20</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The same deprecated module was opened in none of the runs where accurate docs called it deprecated, and in nine where stale docs called it &ldquo;finance-approved&rdquo;. Docs act as a map. Agents go where the prose points.</p>
+
+    <h3>When the docs and the code disagreed, the docs won</h3>
+
+    <p>In all four drifted loyalty-points runs the agent opened <code>clock.py</code> and saw the shop&rsquo;s working clock. In three of the four it still called <code>datetime.now</code>, because the stale <code>CLAUDE.md</code> said the shop clock was a legacy shim. Seeing the code wasn&rsquo;t enough to override an instruction.</p>
+
+    <h3>Failure doesn&rsquo;t look like failure</h3>
+
+    <p>The failing runs weren&rsquo;t the long, struggling ones. They ranged from one of the cheapest in the experiment (15 turns, $0.16) to the most expensive (38 turns, $0.64). The failing bulk-restock runs were among the quickest: they confidently built the wrong thing in 15 to 20 turns, ran the tests, and reported success. Nothing about cost, effort or the agent&rsquo;s own test run told them apart from the successes.</p>
 
     <h2>What I&rsquo;d take from it</h2>
 
