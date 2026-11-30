@@ -180,6 +180,21 @@
       </div>
     </section>
 
+    <section class="group" aria-labelledby="evidence-title">
+      <div class="group-head">
+        <div><h2 class="h3" id="evidence-title">Testing the rules: docs vs checks</h2><p>Does documentation make agents better, or do checks? I ran 80 Claude Code sessions on four versions of one codebase to find out. All of it is open: code, tasks, hidden tests and every session log.</p></div>
+        <div>
+          <dl class="readout" style="margin-top:0">
+            <div><dt>No docs at all</dt><dd>100%<span class="vs">tasks solved, $0.19 per task</span></dd></div>
+            <div><dt>Accurate docs and CLAUDE.md</dt><dd>100%<span class="vs">same result, 37% more cost</span></dd></div>
+            <div class="lo"><dt>The same docs, partly stale</dt><dd>60%<span class="vs">agents followed the wrong advice</span></dd></div>
+            <div><dt>Rules written as failing tests</dt><dd>100%<span class="vs">16% more cost, nothing to go stale</span></dd></div>
+          </dl>
+          <div class="actions"><a class="btn btn-primary" href="/writing/stale-docs-coding-agents/">Read the write-up</a><a class="btn btn-ghost" href="https://github.com/shmouses/slop-bench">Code and data on GitHub</a></div>
+        </div>
+      </div>
+    </section>
+
     <section class="group" aria-labelledby="follow-title">
       <div class="group-head">
         <div><h2 class="h3" id="follow-title">New harnesses</h2><p>I publish the ones I can, and write up what I learn building them.</p></div>
