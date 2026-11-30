@@ -82,6 +82,9 @@
       .bench-fig .lo { fill: var(--amber); }
       .bench-fig .alt { fill: var(--mat); }
       .bench-fig .key { fill: var(--muted); font-size: 12.5px; }
+      .bench-fig .pur { fill: #a07de0; } .bench-fig .mut { fill: var(--rule-strong); }
+      .bench-fig .dot { opacity: .85; } .bench-fig .ring { fill: none; stroke: #e5484d; stroke-width: 1.8; }
+      .bench-heat td.n, .bench-heat th.n { text-align: center; }
       .bench-fig .grid { stroke: var(--rule); }
       .bench-fig .ln { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
       .bench-fig .ln.ok { stroke: var(--bio); } .bench-fig .ln.alt { stroke: var(--mat); } .bench-fig .ln.lo { stroke: var(--amber); } .bench-fig .ln.pur { stroke: #a07de0; }
@@ -148,6 +151,16 @@
 
     <p>The stale-docs drop isn&rsquo;t noise. Drifted solved 12 of 20, every other run solved 60 of 60, and against the lean version alone a Fisher exact test gives p = 0.002. The results were also stable: in 38 of the 40 cells, both runs had the same outcome. Because 40% of the drifted runs bought nothing, each task the drifted version did solve cost 2.4 times what it cost in the lean version.</p>
 
+<div class="bench-scroll"><table class="bench-table bench-heat">
+<thead><tr><th>Hidden tests passed</th><th class="n">Lean</th><th class="n">Documented</th><th class="n">Drifted</th><th class="n">Enforced</th></tr></thead><tbody>
+<tr><td>Coupons</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--amber-rgb),0.21);font-weight:600">95%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td></tr>
+<tr><td>Tax bug</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td></tr>
+<tr><td>Refunds</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td></tr>
+<tr><td>Bulk restock</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--amber-rgb),0.68);font-weight:600">17%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td></tr>
+<tr><td>Loyalty points</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td><td class="n" style="background:rgba(var(--amber-rgb),0.36);font-weight:600">70%</td><td class="n" style="background:rgba(var(--bio-rgb),.14)">100%</td></tr>
+</tbody></table></div>
+    <p class="bench-note" style="font-family:var(--sans);font-size:14px;color:var(--muted);margin-top:-1em">Share of hidden tests passed, by task and version (4 runs per cell). Only the drifted column has gaps, and they sit on the two tasks the stale docs gave advice about.</p>
+
     <h3>Accurate docs: a tax, not a boost</h3>
 
     <p>The documented repo solved exactly as many tasks as the bare one, and each task cost 39% more on average, because the agent read and reasoned over more text. This matches the ETH Zurich study of <code>AGENTS.md</code> files published in February (<a href="https://arxiv.org/abs/2602.11988">Gloaguen et al.</a>). Across several agents and models, context files didn&rsquo;t generally raise success and raised cost by more than 20%. The extra cost here is not noise either: its bootstrap 95% interval excludes zero.</p>
@@ -176,6 +189,30 @@
     <p>The damage came from docs that were <em>advice about how to build something new</em>. &ldquo;Keep processed request ids in a module-level dict.&rdquo; &ldquo;Use <code>datetime.now</code> directly.&rdquo; Nothing in the task contradicts those, so the agent had no reason to question them, and it followed them into bugs the hidden tests caught. A wrong comment you can check against the task does little harm. A wrong instruction for work the task doesn&rsquo;t cover gets followed.</p>
 
     <p>The six convention checks, run on every version afterwards, tell the same story. Across all 80 runs, only drifted runs broke any rule: module-level state six times, event naming five, the wall clock three, and the legacy float helper once. Each break traces back to a specific stale sentence. And the tax fix shows how drift survives repair: three of the four agents that fixed the bug left the wrong rule in <code>CLAUDE.md</code> for the next agent to read.</p>
+
+    <figure class="bench-fig">
+      <svg viewBox="0 0 640 228" role="img" aria-labelledby="fr"><title id="fr">Drifted runs breaking each rule, out of 20. Module-level mutable state 6, Event naming 5, Wall clock instead of shop clock 3, Legacy pricing import 1, Floats for money 1, Handler touches the repo 0. No other version broke any rule.</title>
+<line class="axis" x1="250" y1="10" x2="250" y2="222"/>
+<text class="lab" x="240" y="32" text-anchor="end">Module-level mutable state</text>
+<rect class="lo" x="250" y="18" width="99.0" height="20" rx="3"/>
+<text class="val" x="357.0" y="32">6</text>
+<text class="lab" x="240" y="66" text-anchor="end">Event naming</text>
+<rect class="lo" x="250" y="52" width="82.5" height="20" rx="3"/>
+<text class="val" x="340.5" y="66">5</text>
+<text class="lab" x="240" y="100" text-anchor="end">Wall clock instead of shop clock</text>
+<rect class="lo" x="250" y="86" width="49.5" height="20" rx="3"/>
+<text class="val" x="307.5" y="100">3</text>
+<text class="lab" x="240" y="134" text-anchor="end">Legacy pricing import</text>
+<rect class="lo" x="250" y="120" width="16.5" height="20" rx="3"/>
+<text class="val" x="274.5" y="134">1</text>
+<text class="lab" x="240" y="168" text-anchor="end">Floats for money</text>
+<rect class="lo" x="250" y="154" width="16.5" height="20" rx="3"/>
+<text class="val" x="274.5" y="168">1</text>
+<text class="lab" x="240" y="202" text-anchor="end">Handler touches the repo</text>
+<text class="val" x="258.0" y="202">0</text>
+</svg>
+      <figcaption>Drifted runs that broke each codebase rule, out of 20. The lean, documented and enforced versions broke none, in any run.</figcaption>
+    </figure>
 
     <p>And none of the failing agents knew. All eight ended with a confident summary, and all eight had written tests for their own code, which passed. Those tests checked the behaviour the stale docs described, so they couldn&rsquo;t catch the bug. Only the hidden tests, which used a fresh store or moved the clock, exposed it. An agent&rsquo;s own tests share its misconceptions.</p>
 
@@ -214,6 +251,60 @@
     <p>The agents did use the graph, about four queries per task, but file reads barely dropped. The queries were added work, not replaced work. On a codebase this size there is nothing to find that <code>grep</code> can&rsquo;t. The graph also couldn&rsquo;t rescue the drifted repo, because it maps the code&rsquo;s structure and not its intent. It can tell an agent where the clock is used, but not that the comment calling the clock &ldquo;legacy&rdquo; is wrong.</p>
 
     <p>The logs show exactly where the graph&rsquo;s tokens went. Each run&rsquo;s graph queries returned 5,600&ndash;9,000 characters, and they saved only 800&ndash;6,700 characters of file reading. Whatever comes back stays in the context and gets re-read on every later turn. The setup itself was cheap: graphify&rsquo;s <code>CLAUDE.md</code> section adds only about 300&ndash;450 tokens.</p>
+
+    <figure class="bench-fig">
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="ft"><title id="ft">Tool output fed back to the model per run, thousands of tokens estimated as characters divided by 4. Lean: 4.0k; Lean with graph: 5.4k; Documented: 5.6k; Documented with graph: 6.8k; Drifted: 5.9k; Drifted with graph: 7.0k; Enforced: 5.6k; Enforced with graph: 6.0k.</title>
+<line class="grid" x1="52" y1="182.0" x2="630" y2="182.0"/><text class="key" x="44" y="186.0" text-anchor="end">2k</text>
+<line class="grid" x1="52" y1="128.0" x2="630" y2="128.0"/><text class="key" x="44" y="132.0" text-anchor="end">4k</text>
+<line class="grid" x1="52" y1="74.0" x2="630" y2="74.0"/><text class="key" x="44" y="78.0" text-anchor="end">6k</text>
+<line class="grid" x1="52" y1="20.0" x2="630" y2="20.0"/><text class="key" x="44" y="24.0" text-anchor="end">8k</text>
+<line class="axis" x1="52" y1="236.0" x2="630" y2="236.0"/>
+<rect class="alt" x="68" y="136.9" width="46" height="99.1"/>
+<rect class="mut" x="68" y="128.3" width="46" height="8.6"/>
+<text class="val" x="91.0" y="122.3" text-anchor="middle">4.0</text>
+<text class="lab" x="117.0" y="268.0" text-anchor="middle">Lean</text>
+<text class="key" x="91.0" y="251.0" text-anchor="middle">none</text>
+<rect class="alt" x="128" y="149.8" width="46" height="86.2"/>
+<rect class="lo" x="128" y="98.2" width="46" height="51.6"/>
+<rect class="mut" x="128" y="89.6" width="46" height="8.6"/>
+<text class="val" x="151.0" y="83.6" text-anchor="middle">5.4</text>
+<text class="key" x="151.0" y="251.0" text-anchor="middle">+graph</text>
+<rect class="alt" x="204.8" y="90.5" width="46" height="145.5"/>
+<rect class="mut" x="204.8" y="86.0" width="46" height="4.5"/>
+<text class="val" x="227.8" y="80.0" text-anchor="middle">5.6</text>
+<text class="lab" x="253.8" y="268.0" text-anchor="middle">Documented</text>
+<text class="key" x="227.8" y="251.0" text-anchor="middle">none</text>
+<rect class="alt" x="264.8" y="104.2" width="46" height="131.8"/>
+<rect class="lo" x="264.8" y="58.5" width="46" height="45.7"/>
+<rect class="mut" x="264.8" y="53.3" width="46" height="5.2"/>
+<text class="val" x="287.8" y="47.3" text-anchor="middle">6.8</text>
+<text class="key" x="287.8" y="251.0" text-anchor="middle">+graph</text>
+<rect class="alt" x="341.6" y="88.1" width="46" height="147.9"/>
+<rect class="mut" x="341.6" y="76.4" width="46" height="11.6"/>
+<text class="val" x="364.6" y="70.4" text-anchor="middle">5.9</text>
+<text class="lab" x="390.6" y="268.0" text-anchor="middle">Drifted</text>
+<text class="key" x="364.6" y="251.0" text-anchor="middle">none</text>
+<rect class="alt" x="401.6" y="93.5" width="46" height="142.5"/>
+<rect class="lo" x="401.6" y="55.9" width="46" height="37.6"/>
+<rect class="mut" x="401.6" y="45.9" width="46" height="9.9"/>
+<text class="val" x="424.6" y="39.9" text-anchor="middle">7.0</text>
+<text class="key" x="424.6" y="251.0" text-anchor="middle">+graph</text>
+<rect class="alt" x="478.40000000000003" y="92.6" width="46" height="143.4"/>
+<rect class="mut" x="478.40000000000003" y="85.9" width="46" height="6.7"/>
+<text class="val" x="501.40000000000003" y="79.9" text-anchor="middle">5.6</text>
+<text class="lab" x="527.4000000000001" y="268.0" text-anchor="middle">Enforced</text>
+<text class="key" x="501.40000000000003" y="251.0" text-anchor="middle">none</text>
+<rect class="alt" x="538.4000000000001" y="137.9" width="46" height="98.1"/>
+<rect class="lo" x="538.4000000000001" y="77.2" width="46" height="60.7"/>
+<rect class="mut" x="538.4000000000001" y="72.7" width="46" height="4.5"/>
+<text class="val" x="561.4000000000001" y="66.7" text-anchor="middle">6.0</text>
+<text class="key" x="561.4000000000001" y="251.0" text-anchor="middle">+graph</text>
+<rect class="alt" x="52" y="286" width="12" height="12" rx="2"/><text class="key" x="70" y="296">file reads</text>
+<rect class="lo" x="202" y="286" width="12" height="12" rx="2"/><text class="key" x="220" y="296">graph queries</text>
+<rect class="mut" x="352" y="286" width="12" height="12" rx="2"/><text class="key" x="370" y="296">tests, search, shell</text>
+</svg>
+      <figcaption>Tool output fed back to the model per run, in thousands of tokens (estimated as characters &divide; 4), without and with the graph. The graph queries (amber) replace only a little file reading (blue).</figcaption>
+    </figure>
 
     <p>That doesn&rsquo;t contradict the papers that report graphs helping. They measure something else: <em>finding</em> the right code in large repositories. <a href="https://arxiv.org/abs/2410.14684">RepoGraph</a> and 2026 work such as <a href="https://arxiv.org/abs/2602.02084">RPG-Encoder</a> report localization gains on SWE-bench, whose repositories have hundreds of files. Here, finding the code took one <code>ls</code>, and every failure came from a wrong instruction, which a call graph doesn&rsquo;t contain. The big token-saving claims are the weakest part of that literature, and most are self-reported.</p>
 
@@ -267,6 +358,106 @@
     <h3>Failure doesn&rsquo;t look like failure</h3>
 
     <p>The failing runs weren&rsquo;t the long, struggling ones. They ranged from one of the cheapest in the experiment (15 turns, $0.16) to the most expensive (38 turns, $0.64). The failing bulk-restock runs were among the quickest: they confidently built the wrong thing in 15 to 20 turns, ran the tests, and reported success. Nothing about cost, effort or the agent&rsquo;s own test run told them apart from the successes.</p>
+
+    <figure class="bench-fig">
+      <svg viewBox="0 0 640 320" role="img" aria-labelledby="fs"><title id="fs">All 80 runs, cost against turns. The 8 failed runs range from 15 turns and $0.16 to 38 turns and $0.64.</title>
+<line class="grid" x1="56" y1="232.3" x2="624" y2="232.3"/><text class="key" x="48" y="236.3" text-anchor="end">$0.20</text>
+<line class="grid" x1="56" y1="145.0" x2="624" y2="145.0"/><text class="key" x="48" y="149.0" text-anchor="end">$0.40</text>
+<line class="grid" x1="56" y1="57.7" x2="624" y2="57.7"/><text class="key" x="48" y="61.7" text-anchor="end">$0.60</text>
+<text class="key" x="56.0" y="294" text-anchor="middle">10</text>
+<text class="key" x="245.3" y="294" text-anchor="middle">20</text>
+<text class="key" x="434.7" y="294" text-anchor="middle">30</text>
+<text class="key" x="624.0" y="294" text-anchor="middle">40</text>
+<line class="axis" x1="56" y1="276" x2="624" y2="276"/>
+<text class="key" x="340" y="314" text-anchor="middle">turns</text>
+<circle class="dot ok" cx="302.1" cy="209.2" r="4"/>
+<circle class="dot ok" cx="283.2" cy="197.3" r="4"/>
+<circle class="dot alt" cx="302.1" cy="155.9" r="4"/>
+<circle class="dot ok" cx="340.0" cy="164.1" r="4"/>
+<circle class="dot alt" cx="321.1" cy="148.5" r="4"/>
+<circle class="dot pur" cx="302.1" cy="181.4" r="4"/>
+<circle class="dot ok" cx="150.7" cy="241.4" r="4"/>
+<circle class="dot pur" cx="321.1" cy="171.9" r="4"/>
+<circle class="dot lo" cx="434.7" cy="95.1" r="4"/>
+<circle class="dot alt" cx="169.6" cy="242.4" r="4"/>
+<circle class="dot ok" cx="150.7" cy="234.7" r="4"/>
+<circle class="dot alt" cx="188.5" cy="220.7" r="4"/>
+<circle class="dot lo" cx="188.5" cy="224.5" r="4"/>
+<circle class="dot pur" cx="131.7" cy="251.1" r="4"/>
+<circle class="dot pur" cx="188.5" cy="230.1" r="4"/>
+<circle class="dot ok" cx="264.3" cy="230.1" r="4"/>
+<circle class="dot alt" cx="302.1" cy="199.5" r="4"/>
+<circle class="dot ok" cx="396.8" cy="178.6" r="4"/>
+<circle class="dot alt" cx="340.0" cy="186.4" r="4"/>
+<circle class="dot lo" cx="302.1" cy="183.8" r="4"/>
+<circle class="dot lo" cx="434.7" cy="170.6" r="4"/>
+<circle class="dot pur" cx="340.0" cy="204.0" r="4"/>
+<circle class="dot ok" cx="226.4" cy="237.6" r="4"/>
+<circle class="dot pur" cx="340.0" cy="174.1" r="4"/>
+<circle class="dot alt" cx="226.4" cy="229.0" r="4"/>
+<circle class="dot ok" cx="226.4" cy="207.8" r="4"/>
+<circle class="dot alt" cx="302.1" cy="194.5" r="4"/>
+<circle class="dot pur" cx="245.3" cy="228.7" r="4"/>
+<circle class="dot ok" cx="283.2" cy="212.2" r="4"/>
+<circle class="dot pur" cx="283.2" cy="200.2" r="4"/>
+<circle class="dot alt" cx="415.7" cy="169.4" r="4"/>
+<circle class="dot alt" cx="491.5" cy="120.8" r="4"/>
+<circle class="dot pur" cx="245.3" cy="225.9" r="4"/>
+<circle class="dot pur" cx="264.3" cy="215.9" r="4"/>
+<circle class="dot ok" cx="245.3" cy="225.9" r="4"/>
+<circle class="dot ok" cx="321.1" cy="176.2" r="4"/>
+<circle class="dot alt" cx="396.8" cy="140.8" r="4"/>
+<circle class="dot alt" cx="340.0" cy="136.2" r="4"/>
+<circle class="dot lo" cx="396.8" cy="118.4" r="4"/>
+<circle class="dot lo" cx="340.0" cy="152.5" r="4"/>
+<circle class="dot pur" cx="321.1" cy="202.1" r="4"/>
+<circle class="dot ok" cx="188.5" cy="247.7" r="4"/>
+<circle class="dot pur" cx="283.2" cy="192.6" r="4"/>
+<circle class="dot alt" cx="169.6" cy="253.4" r="4"/>
+<circle class="dot ok" cx="283.2" cy="217.9" r="4"/>
+<circle class="dot alt" cx="188.5" cy="236.4" r="4"/>
+<circle class="dot lo" cx="226.4" cy="223.6" r="4"/>
+<circle class="dot pur" cx="207.5" cy="251.8" r="4"/>
+<circle class="dot pur" cx="112.8" cy="260.1" r="4"/>
+<circle class="dot ok" cx="207.5" cy="257.9" r="4"/>
+<circle class="dot lo" cx="396.8" cy="154.6" r="4"/>
+<circle class="dot alt" cx="283.2" cy="238.0" r="4"/>
+<circle class="dot ok" cx="283.2" cy="212.2" r="4"/>
+<circle class="dot alt" cx="377.9" cy="200.5" r="4"/>
+<circle class="dot pur" cx="302.1" cy="218.5" r="4"/>
+<circle class="dot lo" cx="377.9" cy="197.0" r="4"/>
+<circle class="dot lo" cx="358.9" cy="192.1" r="4"/>
+<circle class="dot lo" cx="377.9" cy="177.7" r="4"/>
+<circle class="dot ok" cx="188.5" cy="252.9" r="4"/>
+<circle class="dot pur" cx="321.1" cy="198.0" r="4"/>
+<circle class="dot alt" cx="226.4" cy="244.9" r="4"/>
+<circle class="dot ok" cx="264.3" cy="226.1" r="4"/>
+<circle class="dot alt" cx="264.3" cy="216.0" r="4"/>
+<circle class="dot pur" cx="226.4" cy="249.0" r="4"/>
+<circle class="dot ok" cx="150.7" cy="262.9" r="4"/>
+<circle class="dot pur" cx="245.3" cy="220.9" r="4"/>
+<circle class="dot ok" cx="283.2" cy="236.7" r="4"/>
+<circle class="dot alt" cx="396.8" cy="168.5" r="4"/>
+<circle class="dot alt" cx="302.1" cy="216.8" r="4"/>
+<circle class="dot lo" cx="358.9" cy="188.7" r="4"/>
+<circle class="dot pur" cx="321.1" cy="213.5" r="4"/>
+<circle class="dot pur" cx="377.9" cy="184.9" r="4"/>
+<circle class="ring" cx="264.3" cy="189.3" r="7"/>
+<circle class="ring" cx="207.5" cy="228.1" r="7"/>
+<circle class="ring" cx="226.4" cy="214.7" r="7"/>
+<circle class="ring" cx="321.1" cy="143.1" r="7"/>
+<circle class="ring" cx="586.1" cy="41.5" r="7"/>
+<circle class="ring" cx="150.7" cy="251.0" r="7"/>
+<circle class="ring" cx="245.3" cy="225.7" r="7"/>
+<circle class="ring" cx="283.2" cy="197.9" r="7"/>
+<circle class="dot ok" cx="66" cy="20" r="4"/><text class="key" x="75" y="24">lean</text>
+<circle class="dot alt" cx="161" cy="20" r="4"/><text class="key" x="170" y="24">documented</text>
+<circle class="dot lo" cx="256" cy="20" r="4"/><text class="key" x="265" y="24">drifted</text>
+<circle class="dot pur" cx="351" cy="20" r="4"/><text class="key" x="360" y="24">enforced</text>
+<circle class="ring" cx="450" cy="20" r="6"/><text class="key" x="461" y="24">failed (all drifted)</text>
+</svg>
+      <figcaption>All 80 runs. Red rings mark the 8 that failed hidden tests; they sit across the whole range of cost and effort.</figcaption>
+    </figure>
 
     <h2>What I&rsquo;d take from it</h2>
 
