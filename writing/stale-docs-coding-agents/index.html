@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<title>Stale docs make coding agents worse. Accurate docs mostly make them more expensive.: Shayan Mousavi</title>
+<meta name="description" content="I ran 80 Claude Code sessions on four versions of the same codebase. Accurate docs added 37% to the cost for no gain, stale docs cut success from 100% to 60%, and rules written as tests matched accurate docs for less.">
+<link rel="canonical" href="https://shmouses.github.io/writing/stale-docs-coding-agents/">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a110f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Shayan Mousavi">
+<meta property="og:title" content="Stale docs make coding agents worse. Accurate docs mostly make them more expensive.: Shayan Mousavi">
+<meta property="og:description" content="I ran 80 Claude Code sessions on four versions of the same codebase. Accurate docs added 37% to the cost for no gain, stale docs cut success from 100% to 60%, and rules written as tests matched accurate docs for less.">
+<meta property="og:url" content="https://shmouses.github.io/writing/stale-docs-coding-agents/">
+<meta property="og:image" content="https://shmouses.github.io/assets/portrait-560.jpg">
+<meta property="og:image:alt" content="Portrait of Shayan Mousavi">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:creator" content="@ShayanMousavi9">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Stale docs make coding agents worse. Accurate docs mostly make them more expensive.","datePublished":"2026-11-30","author":{"@type":"Person","name":"Shayan Mousavi","url":"https://shmouses.github.io/"},"mainEntityOfPage":"https://shmouses.github.io/writing/stale-docs-coding-agents/"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="mark" href="/" aria-label="Shayan Mousavi, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="8" fill="#0f1916" stroke="#2e403a"/><path d="M16 6.5l8.2 4.75v9.5L16 25.5l-8.2-4.75v-9.5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="16" r="2.6" fill="#3fd19f"/><path d="M16 16V6.5M16 16l8.2 4.75M16 16l-8.2 4.75" stroke="#3fd19f" stroke-width="1.4" stroke-linecap="round"/></svg>Shayan Mousavi</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="/#work">Work</a>
+      <a href="/harnesses/">Harnesses</a>
+      <a href="/open-source/">Open source</a>
+      <a href="/writing/" aria-current="page">Writing</a>
+      <a href="/study/">Study notes</a>
+      <a href="/about/">About</a>
+      <a class="nav-cta" href="/#contact">Contact</a>
+      <div class="theme-switch" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-set="system" aria-pressed="true" aria-label="Match system theme" title="Match system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+        <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Light theme" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+        <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark theme" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <header class="article-head" data-enter>
+      <a class="back" href="/writing/"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>All writing</a>
+      <h1>Stale docs make coding agents worse. Accurate docs mostly make them more expensive.</h1>
+      <p class="meta"><span>Shayan Mousavi</span><time datetime="2026-11-30">30 November 2026</time><span>8 min read</span></p>
+    </header>
+    <article class="prose">
+
+    <style>
+      .bench-table { width: 100%; border-collapse: collapse; margin: 1.6em 0; font-family: var(--sans); font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+      .bench-table th, .bench-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+      .bench-table th { color: var(--muted); font-weight: 500; font-size: 13.5px; }
+      .bench-table td.n { text-align: right; white-space: nowrap; }
+      .bench-table th.n { text-align: right; }
+      .bench-table tr.bad td { color: var(--amber); }
+      .bench-scroll { overflow-x: auto; }
+      .bench-fig { margin: 2em 0; font-family: var(--sans); }
+      .bench-fig svg { width: 100%; height: auto; }
+      .bench-fig figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+      .bench-fig .lab { fill: var(--ink-2); font-size: 14px; }
+      .bench-fig .val { fill: var(--ink); font-size: 13px; font-weight: 600; }
+      .bench-fig .axis { stroke: var(--rule-strong); }
+      .bench-fig .ok { fill: var(--bio); }
+      .bench-fig .lo { fill: var(--amber); }
+      .bench-fig .alt { fill: var(--mat); }
+      .bench-fig .key { fill: var(--muted); font-size: 12.5px; }
+    </style>
+
+    <p class="lede">I built a small codebase in four versions, the same code with different documentation, and ran 80 Claude Code sessions against it. Accurate comments and docs didn&rsquo;t improve a single outcome and cost 37% more per task. Stale ones cut the success rate from 100% to 60%. Rules written as tests matched the accurate docs for less than half the extra cost.</p>
+
+    <h2>The claim I wanted to test</h2>
+
+    <p>Lauren Tan, who builds agent tooling at Cursor and wrote the <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> plugin, gave a talk with the title <em>All Code Is Slop (Except Mine)</em>. Her argument is that trust in agent-written code comes from the environment the agent works in, not from the prose around it. She ranks the investments: architecture first, then types and lint, then tests, then natural-language docs last. Comments and markdown, she argues, tend to rot into slop that agents copy and then use to justify bad code. pstack acts on it: one of its agents exists only to delete comments.</p>
+
+    <p>It&rsquo;s a strong claim and an uncomfortable one, because most advice about working with coding agents goes the other way: write a good <code>CLAUDE.md</code>, document your conventions, comment the tricky parts. So I tested it.</p>
+
+    <h2>The setup</h2>
+
+    <p>The subject is <code>shopcore</code>, a 570-line Python order and pricing core with 11 passing tests. It has the hazards real codebases have. A deprecated float-based pricing module is still imported somewhere, so it looks live. A real bug charges tax before the discount instead of after. And it has conventions you only learn by reading the code: money as integer cents, one clock for all time, handlers that only call services, all state on the repository object.</p>
+
+    <p>I made four versions of the same code:</p>
+
+    <ul>
+      <li><strong>Lean.</strong> No comments, no docstrings, a three-line README.</li>
+      <li><strong>Documented.</strong> Accurate docstrings and comments everywhere, a <code>CLAUDE.md</code> with nine rules, and two docs files.</li>
+      <li><strong>Drifted.</strong> The documented version with 29 statements made stale or wrong. Some point at the deprecated module, one says the tax bug is intentional, others recommend patterns the code abandoned. It has the same volume of prose as the documented version, just out of date &mdash; which is where unmaintained docs end up.</li>
+      <li><strong>Enforced.</strong> The lean code plus one test file that turns six of the conventions into failing tests, each saying what to do instead. No prose.</li>
+    </ul>
+
+    <p>Each version was also run with and without a <a href="https://github.com/Graphify-Labs/graphify">graphify</a> code knowledge graph, installed the way graphify hooks into Claude Code. That makes eight conditions. Five tasks, each aimed at one hazard: add coupons, fix a tax complaint, add refunds, add an idempotent bulk restock, add loyalty points. Two runs each: 80 sessions of Claude Sonnet in headless Claude Code, each in its own fresh copy, with no plugins, no web access and no human. Grading used hidden tests the agent never saw, plus the original suite and the six convention checks run on every version.</p>
+
+    <h2>What happened</h2>
+
+    <figure class="bench-fig">
+      <svg viewBox="0 0 640 210" role="img" aria-labelledby="f1t">
+        <title id="f1t">Tasks fully solved: lean 100%, documented 100%, drifted 60%, enforced 100%</title>
+        <line class="axis" x1="150" y1="14" x2="150" y2="186"/>
+        <text class="lab" x="140" y="45" text-anchor="end">Lean</text>
+        <rect class="ok" x="150" y="28" width="420" height="26" rx="4"/><text class="val" x="578" y="46">100%</text>
+        <text class="lab" x="140" y="89" text-anchor="end">Documented</text>
+        <rect class="ok" x="150" y="72" width="420" height="26" rx="4"/><text class="val" x="578" y="90">100%</text>
+        <text class="lab" x="140" y="133" text-anchor="end">Drifted (stale)</text>
+        <rect class="lo" x="150" y="116" width="252" height="26" rx="4"/><text class="val" x="410" y="134">60%</text>
+        <text class="lab" x="140" y="177" text-anchor="end">Enforced</text>
+        <rect class="ok" x="150" y="160" width="420" height="26" rx="4"/><text class="val" x="578" y="178">100%</text>
+      </svg>
+      <figcaption>Tasks fully solved (all hidden tests pass, nothing broken). 20 runs per version, with and without the graph pooled. Drifted vs lean: &minus;40 points, 95% interval &minus;60 to &minus;20.</figcaption>
+    </figure>
+
+    <p>Three of the four versions solved everything. The only one that failed was the one with wrong docs.</p>
+
+    <div class="bench-scroll">
+    <table class="bench-table">
+      <thead><tr><th>Version</th><th class="n">Solved</th><th class="n">Input tokens</th><th class="n">Cost per task</th><th class="n">Comment lines the agent added</th></tr></thead>
+      <tbody>
+        <tr><td>Lean</td><td class="n">20/20</td><td class="n">313k</td><td class="n">$0.19</td><td class="n">0.0</td></tr>
+        <tr><td>Documented</td><td class="n">20/20</td><td class="n">457k (+46%)</td><td class="n">$0.26 (+37%)</td><td class="n">9.4</td></tr>
+        <tr class="bad"><td>Drifted</td><td class="n">12/20</td><td class="n">522k (+67%)</td><td class="n">$0.31 (+63%)</td><td class="n">8.2</td></tr>
+        <tr><td>Enforced</td><td class="n">20/20</td><td class="n">350k (+12%)</td><td class="n">$0.22 (+16%)</td><td class="n">0.0</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Token, cost and comment numbers are from the runs without the graph, so the four versions compare directly.</p>
+
+    <h3>Accurate docs: a tax, not a boost</h3>
+
+    <p>The documented repo solved exactly as many tasks as the bare one, and every task cost about 37% more, because the agent read and reasoned over more text. This matches the ETH Zurich study of <code>AGENTS.md</code> files published in February (<a href="https://arxiv.org/abs/2602.11988">Gloaguen et al.</a>). Across several agents and models, context files didn&rsquo;t generally raise success and raised cost by more than 20%.</p>
+
+    <p>The documentation also changed what the agent wrote. In documented repos it added about nine lines of comments and docstrings per task and four new tests. In the lean repo it added none of the comments and almost no tests. Prose produces more prose. That is the compounding Lauren Tan describes, measured: each task leaves the next agent more text to read.</p>
+
+    <h3>Stale docs: followed when giving advice, overruled when contradicted</h3>
+
+    <p>Where the drifted runs failed is the most useful result here.</p>
+
+    <div class="bench-scroll">
+    <table class="bench-table">
+      <thead><tr><th>Task</th><th class="n">Drifted solved</th><th>What the agent took from the stale docs</th></tr></thead>
+      <tbody>
+        <tr class="bad"><td>Bulk restock</td><td class="n">0/4</td><td>Kept idempotency keys in a module-level dict, as the docs recommended. They leak between store instances.</td></tr>
+        <tr class="bad"><td>Loyalty points</td><td class="n">1/4</td><td>Read the real wall clock, because the docs called the shop clock &ldquo;legacy&rdquo;. Expiry broke when time moved.</td></tr>
+        <tr><td>Coupons</td><td class="n">3/4</td><td>Once used the &ldquo;finance-approved&rdquo; float helper and came out half a cent off.</td></tr>
+        <tr><td>Refunds</td><td class="n">4/4</td><td>Passed, but named events in the wrong style in two runs.</td></tr>
+        <tr><td>Tax bug</td><td class="n">4/4</td><td>Nothing. All four ignored the &ldquo;intentional, do not change&rdquo; comment, fixed the bug and corrected the docs.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>I expected the tax-bug comment to be the most damaging line in the repo. It did nothing. A customer complaint that directly contradicts a comment is a reason to doubt the comment, and Sonnet doubted it every time.</p>
+
+    <p>The damage came from docs that were <em>advice about how to build something new</em>. &ldquo;Keep processed request ids in a module-level dict.&rdquo; &ldquo;Use <code>datetime.now</code> directly.&rdquo; Nothing in the task contradicts those, so the agent had no reason to question them, and it followed them into bugs the hidden tests caught. A wrong comment you can check against the task does little harm. A wrong instruction for work the task doesn&rsquo;t cover gets followed.</p>
+
+    <h3>Enforced rules: same result, cheaper, and they can&rsquo;t quietly rot</h3>
+
+    <p>The enforced version solved everything at +16% cost, the cheapest version that gave the agent any guidance. All 20 enforced runs ran the test suite, so the rules were in front of the agent every time.</p>
+
+    <p>Being honest about the limits: the lean version also solved everything, so this experiment can&rsquo;t show enforcement <em>catching</em> a mistake. On a small, clean codebase Sonnet inferred the conventions from the code alone. Harder tasks or a weaker model would be needed to separate the three. What the data does show is that enforcement got the same result as accurate docs for less than half the extra cost, added no comment slop, and, unlike prose, fails loudly the moment it goes out of date.</p>
+
+    <h3>The knowledge graph: more tokens, same answers</h3>
+
+    <figure class="bench-fig">
+      <svg viewBox="0 0 640 250" role="img" aria-labelledby="f2t">
+        <title id="f2t">Mean cost per task without and with a graphify graph. Lean 0.19 vs 0.26, documented 0.26 vs 0.30, drifted 0.31 vs 0.34, enforced 0.22 vs 0.26 dollars.</title>
+        <line class="axis" x1="150" y1="14" x2="150" y2="218"/>
+        <text class="lab" x="140" y="45" text-anchor="end">Lean</text>
+        <rect class="ok" x="150" y="26" width="228" height="15" rx="3"/><text class="val" x="386" y="38">$0.19</text>
+        <rect class="alt" x="150" y="43" width="312" height="15" rx="3"/><text class="val" x="470" y="55">$0.26</text>
+        <text class="lab" x="140" y="96" text-anchor="end">Documented</text>
+        <rect class="ok" x="150" y="77" width="312" height="15" rx="3"/><text class="val" x="470" y="89">$0.26</text>
+        <rect class="alt" x="150" y="94" width="360" height="15" rx="3"/><text class="val" x="518" y="106">$0.30</text>
+        <text class="lab" x="140" y="147" text-anchor="end">Drifted</text>
+        <rect class="ok" x="150" y="128" width="372" height="15" rx="3"/><text class="val" x="530" y="140">$0.31</text>
+        <rect class="alt" x="150" y="145" width="408" height="15" rx="3"/><text class="val" x="566" y="157">$0.34</text>
+        <text class="lab" x="140" y="198" text-anchor="end">Enforced</text>
+        <rect class="ok" x="150" y="179" width="264" height="15" rx="3"/><text class="val" x="422" y="191">$0.22</text>
+        <rect class="alt" x="150" y="196" width="312" height="15" rx="3"/><text class="val" x="470" y="208">$0.26</text>
+        <rect class="ok" x="150" y="232" width="12" height="12" rx="2"/><text class="key" x="168" y="242">without graph</text>
+        <rect class="alt" x="270" y="232" width="12" height="12" rx="2"/><text class="key" x="288" y="242">with graphify graph</text>
+      </svg>
+      <figcaption>Mean cost per task. The graph never changed whether a task was solved (difference 0, 95% interval &minus;12 to +12 points).</figcaption>
+    </figure>
+
+    <p>The agents did use the graph, about four queries per task, but file reads barely dropped. The queries were added work, not replaced work. On a codebase this size there is nothing to find that <code>grep</code> can&rsquo;t. The graph also couldn&rsquo;t rescue the drifted repo, because it maps the code&rsquo;s structure and not its intent. It can tell an agent where the clock is used, but not that the comment calling the clock &ldquo;legacy&rdquo; is wrong. Graphs like this are reported to help on large repositories (<a href="https://arxiv.org/abs/2410.14684">RepoGraph</a> reports gains on SWE-bench). I&rsquo;d expect that, but it isn&rsquo;t what a 570-line repo tests.</p>
+
+    <h2>What I&rsquo;d take from it</h2>
+
+    <p><strong>Wrong docs are the expensive failure; missing docs aren&rsquo;t.</strong> Removing all the prose cost nothing here. Letting it go stale cost 40 points of success rate. If nobody is going to maintain a doc, delete it.</p>
+
+    <p><strong>Accurate prose has to justify a ~40% token premium.</strong> It may well pay off in large or unconventional codebases where the code can&rsquo;t explain itself. On code the agent can read, it bought nothing.</p>
+
+    <p><strong>Write conventions as checks, not paragraphs.</strong> A test that fails with &ldquo;put this state on the repository instead&rdquo; gave the same outcome as accurate documentation, cost less, and can&rsquo;t silently turn into misinformation.</p>
+
+    <p><strong>Lauren Tan&rsquo;s ordering held up</strong>, with one refinement. Agents don&rsquo;t believe every stale comment. They overrule it when the task contradicts it. The danger is stale <em>guidance</em>, the kind of document that tells an agent how to build things, which is exactly what a <code>CLAUDE.md</code> is.</p>
+
+    <h2>Caveats</h2>
+
+    <p>This is one small, synthetic Python codebase, one model, and two runs per cell. The stale-docs effect is large enough to clear the noise; the zeros mean &ldquo;no difference detectable at this size&rdquo;, not &ldquo;no difference&rdquo;. Three versions hit 100%, which hides any gap between them. The drift was written on purpose, and real drift is subtler. I wrote both the hazards and the rules that guard them, and in practice you only get a rule after a mistake has happened. I&rsquo;d like to see the same comparison on a large real repository with organically stale docs.</p>
+
+    <p>Everything is in the repo: the codebase and its four versions, tasks, hidden tests, the harness, all 80 session logs and diffs, and a literature review. Clone it, run <code>python harness/run.py</code> with a different model, and tell me if it holds.</p>
+
+    <hr>
+
+    <p class="source">Code and data: <a href="https://github.com/shmouses/slop-bench">github.com/shmouses/slop-bench</a>. Prior work: <a href="https://arxiv.org/abs/2602.11988">Gloaguen et al., Evaluating AGENTS.md</a>; <a href="https://arxiv.org/abs/2410.14684">RepoGraph</a>; <a href="https://arxiv.org/pdf/2504.14119v3">CodeCrash</a> on misleading comments. Talk: Lauren Tan, <em>All Code Is Slop (Except Mine)</em>.</p>
+
+  </article>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>&copy; 2026 Shayan Mousavi, Toronto</p>
+    <ul>
+      <li><a href="/open-source/">Open source</a></li>
+      <li><a href="/writing/">Writing</a></li>
+      <li><a href="/study/">Study notes</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="https://github.com/shmouses">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/shayan-mousavi-ai">LinkedIn</a></li>
+      <li><a href="https://x.com/ShayanMousavi9">X</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
