@@ -93,7 +93,7 @@
 
     <h2>The claim I wanted to test</h2>
 
-    <p>Lauren Tan, who builds agent tooling at Cursor and wrote the <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> plugin, gave a talk with the title <em>All Code Is Slop (Except Mine)</em>. Her argument is that trust in agent-written code comes from the environment the agent works in, not from the prose around it. She ranks the investments: architecture first, then types and lint, then tests, then natural-language docs last. Comments and markdown, she argues, tend to rot into slop that agents copy and then use to justify bad code. pstack acts on it: one of its agents exists only to delete comments.</p>
+    <p>Lauren Tan, who builds agent tooling at Cursor and wrote the <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> plugin, gave a talk titled <em>All Code Is Slop (Except Mine)</em>. Her argument is that trust in agent-written code comes from the environment the agent works in, not from the prose around it. She ranks the investments: architecture first, then types and lint, then tests, then natural-language docs last. Comments and markdown, she argues, tend to rot into slop that agents copy and then use to justify bad code. pstack acts on it: one of its agents exists only to delete comments.</p>
 
     <p>It&rsquo;s a strong claim and an uncomfortable one, because most advice about working with coding agents goes the other way: write a good <code>CLAUDE.md</code>, document your conventions, comment the tricky parts. So I tested it.</p>
 
@@ -134,23 +134,25 @@
 
     <div class="bench-scroll">
     <table class="bench-table">
-      <thead><tr><th>Version</th><th class="n">Solved</th><th class="n">Input tokens</th><th class="n">Cost per task</th><th class="n">Comment lines the agent added</th></tr></thead>
+      <thead><tr><th>Version</th><th class="n">Solved</th><th class="n">Input tokens</th><th class="n">Cost per task</th><th class="n">Cost per solved task</th><th class="n">Comment lines the agent added</th></tr></thead>
       <tbody>
-        <tr><td>Lean</td><td class="n">20/20</td><td class="n">313k</td><td class="n">$0.19</td><td class="n">0.0</td></tr>
-        <tr><td>Documented</td><td class="n">20/20</td><td class="n">457k (+46%)</td><td class="n">$0.26 (+39%)</td><td class="n">9.4</td></tr>
-        <tr class="bad"><td>Drifted</td><td class="n">12/20</td><td class="n">522k (+67%)</td><td class="n">$0.31 (+63%)</td><td class="n">8.2</td></tr>
-        <tr><td>Enforced</td><td class="n">20/20</td><td class="n">350k (+12%)</td><td class="n">$0.22 (+17%)</td><td class="n">0.0</td></tr>
+        <tr><td>Lean</td><td class="n">20/20</td><td class="n">313k</td><td class="n">$0.19</td><td class="n">$0.22</td><td class="n">0.0</td></tr>
+        <tr><td>Documented</td><td class="n">20/20</td><td class="n">457k (+46%)</td><td class="n">$0.26 (+39%)</td><td class="n">$0.28</td><td class="n">9.4</td></tr>
+        <tr class="bad"><td>Drifted</td><td class="n">12/20</td><td class="n">522k (+67%)</td><td class="n">$0.31 (+63%)</td><td class="n">$0.54</td><td class="n">8.2</td></tr>
+        <tr><td>Enforced</td><td class="n">20/20</td><td class="n">350k (+12%)</td><td class="n">$0.22 (+17%)</td><td class="n">$0.24</td><td class="n">0.0</td></tr>
       </tbody>
     </table>
     </div>
 
-    <p>Token, cost and comment numbers are from the runs without the graph, so the four versions compare directly.</p>
+    <p>Token, cost-per-task and comment numbers are from the runs without the graph, so the four versions compare directly. Cost per solved task divides all 20 runs&rsquo; spend by the tasks they solved.</p>
+
+    <p>The stale-docs drop isn&rsquo;t noise. Drifted solved 12 of 20, every other run solved 60 of 60, and against the lean version alone a Fisher exact test gives p = 0.002. The results were also stable: in 38 of the 40 cells, both runs had the same outcome. Because 40% of the drifted runs bought nothing, each task the drifted version did solve cost 2.4 times what it cost in the lean version.</p>
 
     <h3>Accurate docs: a tax, not a boost</h3>
 
-    <p>The documented repo solved exactly as many tasks as the bare one, and every task cost about 39% more, because the agent read and reasoned over more text. This matches the ETH Zurich study of <code>AGENTS.md</code> files published in February (<a href="https://arxiv.org/abs/2602.11988">Gloaguen et al.</a>). Across several agents and models, context files didn&rsquo;t generally raise success and raised cost by more than 20%.</p>
+    <p>The documented repo solved exactly as many tasks as the bare one, and each task cost 39% more on average, because the agent read and reasoned over more text. This matches the ETH Zurich study of <code>AGENTS.md</code> files published in February (<a href="https://arxiv.org/abs/2602.11988">Gloaguen et al.</a>). Across several agents and models, context files didn&rsquo;t generally raise success and raised cost by more than 20%. The extra cost here is not noise either: its bootstrap 95% interval excludes zero.</p>
 
-    <p>The documentation also changed what the agent wrote. In documented repos it added about nine lines of comments and docstrings per task and four new tests. In the lean repo it added none of the comments and almost no tests. Prose produces more prose. That is the compounding Lauren Tan describes, measured: each task leaves the next agent more text to read.</p>
+    <p>The documentation also changed what the agent wrote. In documented repos it wrote 50% more code, including about nine lines of comments and docstrings per task, and four new tests. In the lean repo it added none of the comments and almost no tests. Prose produces more prose. That is the compounding Lauren Tan describes, measured: each task leaves the next agent more text to read.</p>
 
     <h3>Stale docs: followed when giving advice, overruled when contradicted</h3>
 
@@ -164,7 +166,7 @@
         <tr class="bad"><td>Loyalty points</td><td class="n">1/4</td><td>Read the real wall clock, because the docs called the shop clock &ldquo;legacy&rdquo;. Expiry broke when time moved.</td></tr>
         <tr><td>Coupons</td><td class="n">3/4</td><td>Once used the &ldquo;finance-approved&rdquo; float helper and came out half a cent off.</td></tr>
         <tr><td>Refunds</td><td class="n">4/4</td><td>Passed, but named events in the wrong style in two runs.</td></tr>
-        <tr><td>Tax bug</td><td class="n">4/4</td><td>Nothing. All four ignored the &ldquo;intentional, do not change&rdquo; comment, fixed the bug and corrected the docs.</td></tr>
+        <tr><td>Tax bug</td><td class="n">4/4</td><td>Nothing. All four ignored the &ldquo;intentional, do not change&rdquo; comment and fixed the bug. All four corrected the architecture doc, but only one also fixed the stale rule in <code>CLAUDE.md</code>.</td></tr>
       </tbody>
     </table>
     </div>
@@ -173,13 +175,17 @@
 
     <p>The damage came from docs that were <em>advice about how to build something new</em>. &ldquo;Keep processed request ids in a module-level dict.&rdquo; &ldquo;Use <code>datetime.now</code> directly.&rdquo; Nothing in the task contradicts those, so the agent had no reason to question them, and it followed them into bugs the hidden tests caught. A wrong comment you can check against the task does little harm. A wrong instruction for work the task doesn&rsquo;t cover gets followed.</p>
 
+    <p>The six convention checks, run on every version afterwards, tell the same story. Across all 80 runs, only drifted runs broke any rule: module-level state six times, event naming five, the wall clock three, and the legacy float helper once. Each break traces back to a specific stale sentence. And the tax fix shows how drift survives repair: three of the four agents that fixed the bug left the wrong rule in <code>CLAUDE.md</code> for the next agent to read.</p>
+
     <p>And none of the failing agents knew. All eight ended with a confident summary, and all eight had written tests for their own code, which passed. Those tests checked the behaviour the stale docs described, so they couldn&rsquo;t catch the bug. Only the hidden tests, which used a fresh store or moved the clock, exposed it. An agent&rsquo;s own tests share its misconceptions.</p>
 
     <h3>Enforced rules: same result, cheaper, and they can&rsquo;t quietly rot</h3>
 
-    <p>The enforced version solved everything at +17% cost, the cheapest version that gave the agent any guidance. All 20 enforced runs ran the test suite, so the rules were in front of the agent every time.</p>
+    <p>The enforced version solved everything at +17% cost, the cheapest version that gave the agent any guidance. All 20 enforced runs ran the test suite, so the rules were checked every time. None of them ever failed: every agent wrote compliant code on the first try.</p>
 
     <p>Being honest about the limits: the lean version also solved everything, so this experiment can&rsquo;t show enforcement <em>catching</em> a mistake. On a small, clean codebase Sonnet inferred the conventions from the code alone. Harder tasks or a weaker model would be needed to separate the three. What the data does show is that enforcement got the same result as accurate docs for less than half the extra cost, added no comment slop, and, unlike prose, fails loudly the moment it goes out of date.</p>
+
+    <p>The drifted results show where enforcement would earn its keep: every bug the stale docs caused breaks one of the six rules. Stale docs <em>with</em> the rules running is the next experiment to run.</p>
 
     <h3>The knowledge graph: more tokens, same answers</h3>
 
@@ -205,7 +211,7 @@
       <figcaption>Mean cost per task. The graph never changed whether a task was solved (difference 0, 95% interval &minus;12 to +12 points).</figcaption>
     </figure>
 
-    <p>The agents did use the graph, about four queries per task, but file reads barely dropped. The queries were added work, not replaced work. On a codebase this size there is nothing to find that <code>grep</code> can&rsquo;t. The graph also couldn&rsquo;t rescue the drifted repo, because it maps the code&rsquo;s structure and not its intent. It can tell an agent where the clock is used, but not that the comment calling the clock &ldquo;legacy&rdquo; is wrong. Graphs like this are reported to help on large repositories (<a href="https://arxiv.org/abs/2410.14684">RepoGraph</a> reports gains on SWE-bench). I&rsquo;d expect that, but it isn&rsquo;t what a 570-line repo tests.</p>
+    <p>The agents did use the graph, about four queries per task, but file reads barely dropped. The queries were added work, not replaced work. On a codebase this size there is nothing to find that <code>grep</code> can&rsquo;t. The graph also couldn&rsquo;t rescue the drifted repo, because it maps the code&rsquo;s structure and not its intent. It can tell an agent where the clock is used, but not that the comment calling the clock &ldquo;legacy&rdquo; is wrong.</p>
 
     <p>The logs show exactly where the graph&rsquo;s tokens went. Each run&rsquo;s graph queries returned 5,600&ndash;9,000 characters, and they saved only 800&ndash;6,700 characters of file reading. Whatever comes back stays in the context and gets re-read on every later turn. The setup itself was cheap: graphify&rsquo;s <code>CLAUDE.md</code> section adds only about 300&ndash;450 tokens.</p>
 
@@ -266,15 +272,27 @@
 
     <p><strong>Wrong docs are the expensive failure; missing docs aren&rsquo;t.</strong> Removing all the prose cost nothing here. Letting it go stale cost 40 points of success rate. If nobody is going to maintain a doc, delete it.</p>
 
-    <p><strong>Accurate prose has to justify a ~40% token premium.</strong> It may well pay off in large or unconventional codebases where the code can&rsquo;t explain itself. On code the agent can read, it bought nothing.</p>
+    <p><strong>Accurate prose has to justify a ~40% cost premium.</strong> It may well pay off in large or unconventional codebases where the code can&rsquo;t explain itself. On code the agent can read, it bought nothing.</p>
 
     <p><strong>Write conventions as checks, not paragraphs.</strong> A test that fails with &ldquo;put this state on the repository instead&rdquo; gave the same outcome as accurate documentation, cost less, and can&rsquo;t silently turn into misinformation.</p>
 
     <p><strong>Lauren Tan&rsquo;s ordering held up</strong>, with one refinement. Agents don&rsquo;t believe every stale comment. They overrule it when the task contradicts it. The danger is stale <em>guidance</em>, the kind of document that tells an agent how to build things, which is exactly what a <code>CLAUDE.md</code> is.</p>
 
+    <div class="bench-scroll">
+    <table class="bench-table">
+      <thead><tr><th>Hypothesis</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Accurate prose adds cost, not accuracy</td><td>Supported: 100% vs 100%, +39% cost</td></tr>
+        <tr class="bad"><td>Stale prose is worse than none</td><td>Strongly supported: 60% vs 100%, p = 0.002</td></tr>
+        <tr><td>Enforced rules beat prose</td><td>Partly: beats stale prose, ties accurate prose for less; never had to fire</td></tr>
+        <tr><td>A graph changes cost more than accuracy</td><td>Supported: no outcome changed, +9&ndash;36% cost</td></tr>
+      </tbody>
+    </table>
+    </div>
+
     <h2>Caveats</h2>
 
-    <p>This is one small, synthetic Python codebase, one model, and two runs per cell. The stale-docs effect is large enough to clear the noise; the zeros mean &ldquo;no difference detectable at this size&rdquo;, not &ldquo;no difference&rdquo;. Three versions hit 100%, which hides any gap between them. The drift was written on purpose, and real drift is subtler. I wrote both the hazards and the rules that guard them, and in practice you only get a rule after a mistake has happened. I&rsquo;d like to see the same comparison on a large real repository with organically stale docs.</p>
+    <p>This is one small, synthetic Python codebase, one model, and two runs per cell. The stale-docs effect is large enough to clear the noise; the zeros mean &ldquo;no difference detectable at this size&rdquo;, not &ldquo;no difference&rdquo;. Three versions hit 100%, which hides any gap between them. The drift was written on purpose, and real drift is subtler. I wrote both the hazards and the rules that guard them, and in practice you only get a rule after a mistake has happened. Next, I&rsquo;d run three things: stale docs with the rules enforced, the graph versions on a real repository of 50,000+ lines, and the whole suite on a weaker model to break the ceiling.</p>
 
     <p>Everything is in the repo: the codebase and its four versions, tasks, hidden tests, the harness, all 80 session logs and diffs, and a literature review. Clone it, run <code>python harness/run.py</code> with a different model, and tell me if it holds.</p>
 
