@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>Stale docs make coding agents worse. Accurate docs mostly make them more expensive.: Shayan Mousavi</title>
-<meta name="description" content="I ran 80 Claude Code sessions on four versions of the same codebase. Accurate docs added 37% to the cost for no gain, stale docs cut success from 100% to 60%, and rules written as tests matched accurate docs for less.">
+<meta name="description" content="I ran 80 Claude Code sessions on four versions of the same codebase. Accurate docs added 39% to the cost for no gain, stale docs cut success from 100% to 60%, and rules written as tests matched accurate docs for less.">
 <link rel="canonical" href="https://shmouses.github.io/writing/stale-docs-coding-agents/">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0a110f" media="(prefers-color-scheme: dark)">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Shayan Mousavi">
 <meta property="og:title" content="Stale docs make coding agents worse. Accurate docs mostly make them more expensive.: Shayan Mousavi">
-<meta property="og:description" content="I ran 80 Claude Code sessions on four versions of the same codebase. Accurate docs added 37% to the cost for no gain, stale docs cut success from 100% to 60%, and rules written as tests matched accurate docs for less.">
+<meta property="og:description" content="I ran 80 Claude Code sessions on four versions of the same codebase. Accurate docs added 39% to the cost for no gain, stale docs cut success from 100% to 60%, and rules written as tests matched accurate docs for less.">
 <meta property="og:url" content="https://shmouses.github.io/writing/stale-docs-coding-agents/">
 <meta property="og:image" content="https://shmouses.github.io/assets/portrait-560.jpg">
 <meta property="og:image:alt" content="Portrait of Shayan Mousavi">
@@ -84,7 +84,7 @@
       .bench-fig .key { fill: var(--muted); font-size: 12.5px; }
     </style>
 
-    <p class="lede">I built a small codebase in four versions, the same code with different documentation, and ran 80 Claude Code sessions against it. Accurate comments and docs didn&rsquo;t improve a single outcome and cost 37% more per task. Stale ones cut the success rate from 100% to 60%. Rules written as tests matched the accurate docs for less than half the extra cost.</p>
+    <p class="lede">I built a small codebase in four versions, the same code with different documentation, and ran 80 Claude Code sessions against it. Accurate comments and docs didn&rsquo;t improve a single outcome and cost 39% more per task. Stale ones cut the success rate from 100% to 60%. Rules written as tests matched the accurate docs for less than half the extra cost.</p>
 
     <h2>The claim I wanted to test</h2>
 
@@ -132,9 +132,9 @@
       <thead><tr><th>Version</th><th class="n">Solved</th><th class="n">Input tokens</th><th class="n">Cost per task</th><th class="n">Comment lines the agent added</th></tr></thead>
       <tbody>
         <tr><td>Lean</td><td class="n">20/20</td><td class="n">313k</td><td class="n">$0.19</td><td class="n">0.0</td></tr>
-        <tr><td>Documented</td><td class="n">20/20</td><td class="n">457k (+46%)</td><td class="n">$0.26 (+37%)</td><td class="n">9.4</td></tr>
+        <tr><td>Documented</td><td class="n">20/20</td><td class="n">457k (+46%)</td><td class="n">$0.26 (+39%)</td><td class="n">9.4</td></tr>
         <tr class="bad"><td>Drifted</td><td class="n">12/20</td><td class="n">522k (+67%)</td><td class="n">$0.31 (+63%)</td><td class="n">8.2</td></tr>
-        <tr><td>Enforced</td><td class="n">20/20</td><td class="n">350k (+12%)</td><td class="n">$0.22 (+16%)</td><td class="n">0.0</td></tr>
+        <tr><td>Enforced</td><td class="n">20/20</td><td class="n">350k (+12%)</td><td class="n">$0.22 (+17%)</td><td class="n">0.0</td></tr>
       </tbody>
     </table>
     </div>
@@ -143,7 +143,7 @@
 
     <h3>Accurate docs: a tax, not a boost</h3>
 
-    <p>The documented repo solved exactly as many tasks as the bare one, and every task cost about 37% more, because the agent read and reasoned over more text. This matches the ETH Zurich study of <code>AGENTS.md</code> files published in February (<a href="https://arxiv.org/abs/2602.11988">Gloaguen et al.</a>). Across several agents and models, context files didn&rsquo;t generally raise success and raised cost by more than 20%.</p>
+    <p>The documented repo solved exactly as many tasks as the bare one, and every task cost about 39% more, because the agent read and reasoned over more text. This matches the ETH Zurich study of <code>AGENTS.md</code> files published in February (<a href="https://arxiv.org/abs/2602.11988">Gloaguen et al.</a>). Across several agents and models, context files didn&rsquo;t generally raise success and raised cost by more than 20%.</p>
 
     <p>The documentation also changed what the agent wrote. In documented repos it added about nine lines of comments and docstrings per task and four new tests. In the lean repo it added none of the comments and almost no tests. Prose produces more prose. That is the compounding Lauren Tan describes, measured: each task leaves the next agent more text to read.</p>
 
@@ -168,9 +168,11 @@
 
     <p>The damage came from docs that were <em>advice about how to build something new</em>. &ldquo;Keep processed request ids in a module-level dict.&rdquo; &ldquo;Use <code>datetime.now</code> directly.&rdquo; Nothing in the task contradicts those, so the agent had no reason to question them, and it followed them into bugs the hidden tests caught. A wrong comment you can check against the task does little harm. A wrong instruction for work the task doesn&rsquo;t cover gets followed.</p>
 
+    <p>And none of the failing agents knew. All eight ended with a confident summary, and all eight had written tests for their own code, which passed. Those tests checked the behaviour the stale docs described, so they couldn&rsquo;t catch the bug. Only the hidden tests, which used a fresh store or moved the clock, exposed it. An agent&rsquo;s own tests share its misconceptions.</p>
+
     <h3>Enforced rules: same result, cheaper, and they can&rsquo;t quietly rot</h3>
 
-    <p>The enforced version solved everything at +16% cost, the cheapest version that gave the agent any guidance. All 20 enforced runs ran the test suite, so the rules were in front of the agent every time.</p>
+    <p>The enforced version solved everything at +17% cost, the cheapest version that gave the agent any guidance. All 20 enforced runs ran the test suite, so the rules were in front of the agent every time.</p>
 
     <p>Being honest about the limits: the lean version also solved everything, so this experiment can&rsquo;t show enforcement <em>catching</em> a mistake. On a small, clean codebase Sonnet inferred the conventions from the code alone. Harder tasks or a weaker model would be needed to separate the three. What the data does show is that enforcement got the same result as accurate docs for less than half the extra cost, added no comment slop, and, unlike prose, fails loudly the moment it goes out of date.</p>
 
@@ -218,7 +220,7 @@
 
     <hr>
 
-    <p class="source">Code and data: <a href="https://github.com/shmouses/ai-agent-context-ablation">github.com/shmouses/ai-agent-context-ablation</a>. Prior work: <a href="https://arxiv.org/abs/2602.11988">Gloaguen et al., Evaluating AGENTS.md</a>; <a href="https://arxiv.org/abs/2410.14684">RepoGraph</a>; <a href="https://arxiv.org/pdf/2504.14119v3">CodeCrash</a> on misleading comments. Talk: Lauren Tan, <em>All Code Is Slop (Except Mine)</em>.</p>
+    <p class="source">Code and data: <a href="https://github.com/shmouses/ai-agent-context-ablation">github.com/shmouses/ai-agent-context-ablation</a>. Full analysis: <a href="https://github.com/shmouses/ai-agent-context-ablation/blob/master/results/ANALYSIS.md">results/ANALYSIS.md</a>. Prior work: <a href="https://arxiv.org/abs/2602.11988">Gloaguen et al., Evaluating AGENTS.md</a>; <a href="https://arxiv.org/abs/2410.14684">RepoGraph</a>; <a href="https://arxiv.org/pdf/2504.14119v3">CodeCrash</a> on misleading comments. Talk: Lauren Tan, <em>All Code Is Slop (Except Mine)</em>.</p>
 
   </article>
   </div>
