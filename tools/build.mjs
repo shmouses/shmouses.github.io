@@ -89,15 +89,16 @@ const foot = `
 </html>
 `;
 const tags = (list) => `<ul class="tags">${list.map((t) => (Array.isArray(t) ? `<li class="${t[1]}">${t[0]}</li>` : `<li>${t}</li>`)).join('')}</ul>`;
-const repo = ({ name, kind, desc, t = [], featured = false }) => `
+const repo = ({ name, display, kind, desc, t = [], featured = false }) => `
           <a class="repo${featured ? ' featured' : ''}" href="${GH}/${name}">
             <span class="repo-kind">${kind}</span>
-            <span class="repo-name">${GHI}<span>${name.replace(/_/g, "_<wbr>")}</span></span>
+            <span class="repo-name">${GHI}<span>${display || name.replace(/_/g, "_<wbr>")}</span></span>
             <p>${desc}</p>
             ${tags(t)}
           </a>`;
 
 const REPOS = {
+  ablation: { name: 'ai-agent-context-ablation', display: 'ai-<wbr>agent-<wbr>context-<wbr>ablation', kind: 'Harness experiment', desc: 'A benchmark for harness choices: the same codebase with no docs, accurate docs, stale docs, or rules written as tests, with and without a code knowledge graph. 80 headless Claude Code sessions, hidden tests, every log published.', t: [['Claude Code', 'bio'], 'Evals', 'Harness engineering', 'Python'] },
   cloudarchriskmap: { name: 'cloud-arch-riskmap', kind: 'Web tool, source code', desc: 'Source for Cloud Arch Riskmap: a static, single-file app with the lens data, scoping lists and compound risk rules, and the checks that keep them in step with AWS&rsquo;s lens files.', t: [['AWS Well-Architected', 'bio'], 'Static site', 'Python build'] },
   scrumscribe: { name: 'scrumscribe', kind: 'Claude Code harness', desc: 'A human-in-the-loop harness that turns Product Owner conversations into scoped, testable Jira tickets. Skills, tool permissions and an approval gate: nothing is written until a person signs off.', t: [['Claude Code', 'bio'], 'Agent skills', 'Human in the loop', 'Python'] },
   EELSpecNet: { name: 'EELSpecNet', kind: 'Research code', desc: 'Deep learning for electron energy-loss spectroscopy: alignment-invariant, pixel-wise deconvolution and hyperspectral reconstruction.', t: [['Spectroscopy', 'mat'], 'CNN', 'TensorFlow'] },
@@ -390,6 +391,11 @@ ${capabilitiesSection(tags)}
         <div class="body"><p>Notes on AI for science, read through the gap between what a result claims and what it measured. Each one also goes out on <a class="link" href="${LI}">LinkedIn</a>.</p></div>
       </div>
       <div class="posts">
+        <a class="post" href="/writing/stale-docs-coding-agents/">
+          <time datetime="2026-11-30">30 Nov 2026</time>
+          <div><h3>Stale docs make coding agents worse. Accurate docs mostly make them more expensive.</h3><p>80 Claude Code sessions on four versions of one codebase. Accurate docs bought nothing, stale docs cost 40 points of success rate, and rules written as tests did the job for less.</p></div>
+          <span class="post-meta">11 min read</span>
+        </a>
         <a class="post" href="/writing/openai-protein-design/">
           <time datetime="2026-11-27">27 Nov 2026</time>
           <div><h3>What OpenAI&rsquo;s protein design results actually show</h3><p>A general-purpose model beat specialised tools at docking and lost badly at folding. The gap between those two numbers says more than either headline.</p></div>
@@ -503,6 +509,21 @@ fs.writeFileSync(`${R}/harnesses/index.html`, head({
       </div>
     </section>
 
+    <section class="group" aria-labelledby="evidence-title">
+      <div class="group-head">
+        <div><h2 class="h3" id="evidence-title">Testing the rules: docs vs checks</h2><p>Does documentation make agents better, or do checks? I ran 80 Claude Code sessions on four versions of one codebase to find out. All of it is open: code, tasks, hidden tests and every session log.</p></div>
+        <div>
+          <dl class="readout" style="margin-top:0">
+            <div><dt>No docs at all</dt><dd>100%<span class="vs">tasks solved, $0.19 per task</span></dd></div>
+            <div><dt>Accurate docs and CLAUDE.md</dt><dd>100%<span class="vs">same result, 39% more cost</span></dd></div>
+            <div class="lo"><dt>The same docs, partly stale</dt><dd>60%<span class="vs">agents followed the wrong advice</span></dd></div>
+            <div><dt>Rules written as failing tests</dt><dd>100%<span class="vs">17% more cost, nothing to go stale</span></dd></div>
+          </dl>
+          <div class="actions"><a class="btn btn-primary" href="/writing/stale-docs-coding-agents/">Read the write-up</a><a class="btn btn-ghost" href="https://github.com/shmouses/ai-agent-context-ablation">Code and data on GitHub</a></div>
+        </div>
+      </div>
+    </section>
+
     <section class="group" aria-labelledby="follow-title">
       <div class="group-head">
         <div><h2 class="h3" id="follow-title">New harnesses</h2><p>I publish the ones I can, and write up what I learn building them.</p></div>
@@ -536,7 +557,7 @@ fs.writeFileSync(`${R}/open-source/index.html`, head({
       <p class="lead">Harnesses for agentic work come first, because that is where I am building now. Below them is the research code behind my papers, and material from workshops I have taught.</p>
       <div class="actions page-actions"><a class="btn btn-ghost" href="${GH}">Follow on GitHub</a></div>
     </header>
-${group('g-harness', 'Agent harnesses', 'Reusable rigs for putting agents to work on a team&rsquo;s own material, with the review gates that make the output usable.', ['scrumscribe'])}
+${group('g-harness', 'Agent harnesses', 'Reusable rigs for putting agents to work on a team&rsquo;s own material, with the review gates that make the output usable.', ['scrumscribe', 'ablation'])}
 ${group('g-tools', 'Tools you can use in your browser', 'Free, static tools with no sign-up. <a class="link" href="/cloud-arch-riskmap/">Open Cloud Arch Riskmap</a>, a quick risk check for cloud architectures built on AWS Well-Architected lens questions.', ['cloudarchriskmap'])}
 ${group('g-agents', 'Agents and retrieval for science', 'Orchestrators for automated labs, and tools for reading the literature at scale.', ['AutoMatOOr', 'KnowledgeAtlas'])}
 ${group('g-al', 'Active learning and optimisation', 'Bayesian methods for experimental spaces too sparse or too expensive to search by brute force.', ['HITL', 'HTE'])}
@@ -574,6 +595,11 @@ fs.writeFileSync(`${R}/writing/index.html`, head({
       <p class="lead">Notes on what the field is shipping in AI for science, mostly read through the gap between what a result claims and what it measured.</p>
     </header>
     <div class="posts">
+      <a class="post" href="/writing/stale-docs-coding-agents/">
+        <time datetime="2026-11-30">30 Nov 2026</time>
+        <div><h3>Stale docs make coding agents worse. Accurate docs mostly make them more expensive.</h3><p>80 Claude Code sessions on four versions of one codebase. Accurate docs bought nothing, stale docs cost 40 points of success rate, and rules written as tests did the job for less.</p></div>
+        <span class="post-meta">11 min read</span>
+      </a>
       <a class="post" href="/writing/openai-protein-design/">
         <time datetime="2026-11-27">27 Nov 2026</time>
         <div><h3>What OpenAI&rsquo;s protein design results actually show</h3><p>A general-purpose model beat specialised tools at docking and lost badly at folding. The gap between those two numbers says more than either headline.</p></div>
@@ -679,7 +705,7 @@ fs.writeFileSync(`${R}/404.html`, head({ title: 'Page not found: Shayan Mousavi'
 
 fs.writeFileSync(`${R}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', '/harnesses/', '/open-source/', '/cloud-arch-riskmap/', '/writing/', '/writing/openai-protein-design/', '/about/', ...STUDY_PATHS].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
+${['/', '/harnesses/', '/open-source/', '/cloud-arch-riskmap/', '/writing/', '/writing/stale-docs-coding-agents/', '/writing/openai-protein-design/', '/about/', ...STUDY_PATHS].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
 </urlset>
 `);
 console.log('ok');
