@@ -98,6 +98,7 @@ const repo = ({ name, kind, desc, t = [], featured = false }) => `
           </a>`;
 
 const REPOS = {
+  cloudarchriskmap: { name: 'cloud-arch-riskmap', kind: 'Web tool, source code', desc: 'Source for Cloud Arch Riskmap: a static, single-file app with the lens data, scoping lists and compound risk rules, and the checks that keep them in step with AWS&rsquo;s lens files.', t: [['AWS Well-Architected', 'bio'], 'Static site', 'Python build'] },
   scrumscribe: { name: 'scrumscribe', kind: 'Claude Code harness', desc: 'A human-in-the-loop harness that turns Product Owner conversations into scoped, testable Jira tickets. Skills, tool permissions and an approval gate: nothing is written until a person signs off.', t: [['Claude Code', 'bio'], 'Agent skills', 'Human in the loop', 'Python'] },
   EELSpecNet: { name: 'EELSpecNet', kind: 'Research code', desc: 'Deep learning for electron energy-loss spectroscopy: alignment-invariant, pixel-wise deconvolution and hyperspectral reconstruction.', t: [['Spectroscopy', 'mat'], 'CNN', 'TensorFlow'] },
   AutoMatOOr: { name: 'AutoMatOOr', kind: 'Self-driving lab orchestrator', desc: 'Automated Materials Optimization Orchestrator: an agentic loop that designs, runs and analyses experiments on lab hardware.', t: [['Materials', 'mat'], 'Agents', 'Lab automation'] },
@@ -353,6 +354,23 @@ ${capabilitiesSection(tags)}
     </div>
   </section>
 
+  <section id="tools" aria-labelledby="tools-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="h2" id="tools-title">Tools</h2>
+        <div class="body"><p>Free tools that run in your browser. No sign-up, and nothing you enter leaves your device.</p></div>
+      </div>
+      <div class="repos">
+          <a class="repo featured" href="/cloud-arch-riskmap/">
+            <span class="repo-kind">Web tool &middot; open the app</span>
+            <span class="repo-name"><span>Cloud Arch Riskmap</span></span>
+            <p>A quick, rule-of-thumb risk check for cloud architectures. Pick your workload, answer the AWS Well-Architected lens questions that apply, and see the risks, the compound risks where gaps line up across domains (for example life sciences plus GenAI agents), and a fix roadmap. Unofficial, free, and nothing leaves your browser.</p>
+            ${tags([['Cloud architecture', 'bio'], 'GenAI and agents', 'Life sciences and GxP', 'Runs in your browser'])}
+          </a>${repo(REPOS.cloudarchriskmap)}
+      </div>
+    </div>
+  </section>
+
   <section id="open-source" aria-labelledby="oss-title">
     <div class="wrap">
       <div class="sec-head">
@@ -519,6 +537,7 @@ fs.writeFileSync(`${R}/open-source/index.html`, head({
       <div class="actions page-actions"><a class="btn btn-ghost" href="${GH}">Follow on GitHub</a></div>
     </header>
 ${group('g-harness', 'Agent harnesses', 'Reusable rigs for putting agents to work on a team&rsquo;s own material, with the review gates that make the output usable.', ['scrumscribe'])}
+${group('g-tools', 'Tools you can use in your browser', 'Free, static tools with no sign-up. <a class="link" href="/cloud-arch-riskmap/">Open Cloud Arch Riskmap</a>, a quick risk check for cloud architectures built on AWS Well-Architected lens questions.', ['cloudarchriskmap'])}
 ${group('g-agents', 'Agents and retrieval for science', 'Orchestrators for automated labs, and tools for reading the literature at scale.', ['AutoMatOOr', 'KnowledgeAtlas'])}
 ${group('g-al', 'Active learning and optimisation', 'Bayesian methods for experimental spaces too sparse or too expensive to search by brute force.', ['HITL', 'HTE'])}
 ${group('g-vision', 'Spectroscopy and scientific computing', 'From the PhD: separating real signal from the artefacts of how it was measured.', ['EELSpecNet', 'SPDFEM'])}
@@ -660,7 +679,7 @@ fs.writeFileSync(`${R}/404.html`, head({ title: 'Page not found: Shayan Mousavi'
 
 fs.writeFileSync(`${R}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', '/harnesses/', '/open-source/', '/writing/', '/writing/openai-protein-design/', '/about/', ...STUDY_PATHS].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
+${['/', '/harnesses/', '/open-source/', '/cloud-arch-riskmap/', '/writing/', '/writing/openai-protein-design/', '/about/', ...STUDY_PATHS].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
 </urlset>
 `);
 console.log('ok');
