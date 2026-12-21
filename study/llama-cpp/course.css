@@ -132,6 +132,79 @@ thead { background: #e2ede7; }
 .bar-track { position: relative; height: .58rem; border-radius: .35rem; background: #e0e9e4; overflow: hidden; }
 .bar-track span { position: absolute; inset: 0 auto 0 0; background: #287861; border-radius: inherit; animation: fill-in .33s ease-out both; transform-origin: left; }
 @keyframes fill-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Visual walkthroughs: the ordered cards remain readable without JavaScript. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.story { container-type: inline-size; }
+.player { margin-block: .75rem; }
+.player-count { color: var(--muted); font: 700 .78rem var(--mono); }
+.dark .player-count { color: var(--mint); }
+.flow {
+  display: grid;
+  gap: 1.05rem;
+  list-style: none;
+  counter-reset: stage;
+  padding: 0;
+  margin: .9rem 0 .25rem;
+  --flow-surface: #eff3f1;
+  --flow-border: #a5b8b2;
+  --flow-active: #d6f4e3;
+  --flow-accent: var(--green);
+}
+.dark .flow { --flow-surface: #22354a; --flow-border: #70859b; --flow-active: #174b40; --flow-accent: var(--mint); }
+.flow > li {
+  position: relative;
+  min-width: 0;
+  padding: .65rem .75rem;
+  border: 1px solid var(--flow-border);
+  border-radius: .4rem;
+  background: var(--flow-surface);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  counter-increment: stage;
+}
+.flow > li::before { content: counter(stage, decimal-leading-zero) / ""; display: block; color: var(--flow-accent); font: 750 .72rem/1.4 var(--mono); }
+.flow > li > span { display: block; margin-top: .25rem; font-size: .87rem; }
+.flow > li:not(:last-child)::after {
+  content: "↓" / "";
+  position: absolute;
+  inset: 100% auto auto 50%;
+  width: 1rem;
+  line-height: 1.05rem;
+  text-align: center;
+  color: var(--flow-accent);
+}
+.flow > li[aria-current=step] { background: var(--flow-active); border-color: var(--flow-accent); box-shadow: inset 0 .22rem var(--flow-accent); }
+.flow > li.arriving { animation: flow-pulse .48s ease-out both; }
+@keyframes flow-pulse { from { transform: translateY(-.18rem); } to { transform: none; } }
+.flow.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; }
+.flow.compact > li { padding: .43rem .12rem; text-align: center; font: .74rem/1.4 var(--mono); }
+.flow.compact > li:not(:last-child)::after { content: "→" / ""; inset: calc(50% - .5rem) auto auto 100%; width: .9rem; }
+@container (min-width: 37rem) {
+  .story .flow { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .story .flow > li:not(:last-child)::after { content: "→" / ""; inset: calc(50% - .5rem) auto auto 100%; }
+}
+.loop-note { margin: .45rem 0; padding-left: .7rem; border-left: 2px solid var(--flow-border, #a5b8b2); color: var(--muted); font-size: .85rem; }
+.dark .loop-note { color: var(--mint); border-color: #70859b; }
+.flow-source, .cache-note { font-size: .84rem; }
+.cache-note { margin: .25rem 0 .45rem; }
+.cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); }
+.cells li { border: 1px dashed #70859b; text-align: center; }
+.cells li.occupied { border-style: solid; border-color: #71ad9a; }
+
+/* One fixed linear scale per chart, with numerical labels outside the SVG. */
+.chart-key { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .85rem; }
+.key::before { content: ""; display: inline-block; width: .9rem; height: .7rem; margin-right: .35rem; border-radius: .15rem; }
+.key.weights::before, .chart-bar .weights { background: #226d58; fill: #226d58; }
+.key.kv::before, .chart-bar .kv { background: #985315; fill: #985315; }
+.chart-axis { display: grid; grid-template-columns: 1fr auto 1fr; border-bottom: 1px solid #70859b; padding-bottom: .22rem; color: var(--muted); font: .75rem var(--mono); }
+.chart-axis span:last-child { text-align: right; }
+.chart-groups { list-style: none; padding: 0; margin: 0; }
+.chapter .chart-group { margin: .7rem 0 0; padding: 0 0 .5rem; border-bottom: 1px solid var(--line); }
+.chart-label { margin: .13rem 0 .15rem; color: var(--muted); font: .77rem/1.5 var(--mono); }
+.chart-bar { display: block; width: 100%; height: .68rem; margin-bottom: .35rem; border-radius: .2rem; background: linear-gradient(90deg, #e0e9e4 49.8%, #a5b8b2 49.8% 50.2%, #e0e9e4 50.2%); }
+.chart-bar rect { animation: fill-in .33s ease-out both; }
+
 footer { background: var(--deep); color: white; font-size: .88rem; padding: 1.15rem 0; }
 footer a { color: var(--mint); }
 footer :focus-visible { outline-color: var(--amber); }
@@ -153,5 +226,5 @@ footer :focus-visible { outline-color: var(--amber); }
   table { font-size: .79rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cells li.fresh, .bar-track span { animation: none; }
+  .cells li.fresh, .bar-track span, .flow > li.arriving, .chart-bar rect { animation: none; }
 }

@@ -7,6 +7,91 @@ const on = (id, event, fn) => $(id).addEventListener(event, fn);
 const format = (value, digits = 0) => value.toLocaleString("en-US", { maximumFractionDigits: digits });
 const pinnedSource = "https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/";
 
+let pauseActivePlayer;
+
+function createPlayer(host, name, render) {
+  host.append($("flow-player").content.cloneNode(true));
+  const controls = host.querySelector(".player");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", `${name} playback`);
+  const status = host.querySelector(".player-status");
+  const button = (action) => controls.querySelector(`[data-action="${action}"]`);
+  let index = 0;
+  let length = 0;
+  let timer;
+  const last = () => index === length - 1;
+  const pause = () => {
+    window.clearInterval(timer);
+    timer = undefined;
+    if (pauseActivePlayer === pause) pauseActivePlayer = undefined;
+    button("play").textContent = "Play";
+  };
+  const show = (animate = false, announce = true) => {
+    const description = render(index, animate);
+    host.querySelector(".player-count").textContent = `${index + 1} / ${length}`;
+    status.textContent = announce ? `Step ${index + 1} of ${length}. ${description}` : "";
+    button("back").setAttribute("aria-disabled", String(index === 0));
+    button("step").setAttribute("aria-disabled", String(last()));
+    if (last()) pause();
+  };
+  const seek = (target, animate = false) => {
+    pause();
+    index = target;
+    show(animate);
+  };
+  button("play").addEventListener("click", () => {
+    if (timer !== undefined) {
+      pause();
+      return;
+    }
+    pauseActivePlayer?.();
+    if (last()) seek(0, true);
+    pauseActivePlayer = pause;
+    button("play").textContent = "Pause";
+    timer = window.setInterval(() => {
+      index += 1;
+      show(true);
+    }, 3000);
+  });
+  button("back").addEventListener("click", () => { if (index > 0) seek(index - 1); });
+  button("step").addEventListener("click", () => { if (!last()) seek(index + 1, true); });
+  button("reset").addEventListener("click", () => seek(0));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  host.hidden = false;
+  return {
+    seek,
+    load(size, announce = false) {
+      pause();
+      length = size;
+      index = 0;
+      show(false, announce);
+    },
+  };
+}
+
+function markStage(list, index, animate) {
+  Array.from(list.children).forEach((node, i) => {
+    node.classList.remove("arriving");
+    if (i === index) {
+      node.setAttribute("aria-current", "step");
+      if (animate) node.classList.add("arriving");
+    } else {
+      node.removeAttribute("aria-current");
+    }
+  });
+}
+
+function setupStory(figure) {
+  const list = figure.querySelector(".flow");
+  const name = figure.querySelector("figcaption strong").textContent;
+  const player = createPlayer(figure.querySelector(".story-controls"), name, (index, animate) => {
+    markStage(list, index, animate);
+    const node = list.children[index];
+    return `${node.querySelector("strong").textContent}. ${node.querySelector("span").textContent}`;
+  });
+  player.load(list.children.length);
+}
+
 function softmax(scores) {
   const max = Math.max(...scores);
   const exp = scores.map((score) => Math.exp(score - max));
@@ -70,7 +155,7 @@ const example = "examples/simple/simple.cpp";
 const prefillCode = "src/llama-context.cpp#L2472-L2637";
 const sampleCode = "src/llama-sampler.cpp#L1054-L1071";
 const prepare = {
-  title: "Prepare the prompt", count: 0, fresh: 0, output: "", row: null,
+  title: "Prepare the prompt", phase: 0, count: 0, fresh: 0, output: "", row: null,
   description: "Tokenize to [1, 403, 407, 261, 378] including BOS. Assign positions 0–4 to sequence 0. Only position 4 requests logits; the cache is empty.",
   link: `${example}#L153-L183`,
 };
@@ -79,33 +164,32 @@ function traceSteps(split) {
   const stages = [prepare];
   if (split) {
     stages.push(
-      { title: "Prefill · chunk 1 of 3", count: 2, fresh: 2, output: "", row: null, description: "Evaluate positions 0–1. Write two K/V entries per layer. Neither position requested an output row.", link: prefillCode },
-      { title: "Prefill · chunk 2 of 3", count: 4, fresh: 2, output: "", row: null, description: "Evaluate positions 2–3. Add two more K/V entries. Attention sees earlier allowed positions; still no output logits.", link: prefillCode },
+      { title: "Prefill · chunk 1 of 3", phase: 1, count: 2, fresh: 2, output: "", row: null, description: "Evaluate positions 0–1. Write two K/V entries per layer. Neither position requested an output row.", link: prefillCode },
+      { title: "Prefill · chunk 2 of 3", phase: 1, count: 4, fresh: 2, output: "", row: null, description: "Evaluate positions 2–3. Add two more K/V entries. Attention sees earlier allowed positions; still no output logits.", link: prefillCode },
     );
   }
   stages.push({
     title: split ? "Prefill · chunk 3 of 3" : "Prefill · all five input tokens",
-    count: 5, fresh: split ? 1 : 5, output: "", row: 0,
+    phase: 1, count: 5, fresh: split ? 1 : 5, output: "", row: 0,
     description: `${split ? "Evaluate position 4 and write its K/V." : "Evaluate positions 0–4 and write K/V for all five."} The single requested logits row predicts position 5. No continuation has been selected yet.`,
     link: prefillCode,
   });
   stages.push(
-    { title: "Sample and emit the comma", count: 5, fresh: 0, output: ",", row: 0, description: "Greedy selects ID 432. The comma is visible but not yet evaluated. The newest evaluated position is still 4.", link: sampleCode },
-    { title: "Decode · feed the comma back", count: 6, fresh: 1, output: ",", row: 1, description: "Evaluate ID 432 at position 5. Add the comma’s K/V and produce the logits for position 6.", link: `${example}#L185-L216` },
-    { title: "Sample and emit ‘ there’", count: 6, fresh: 0, output: ", there", row: 1, description: "Greedy selects ID 383; position 6 is not yet in the cache.", link: sampleCode },
-    { title: "Decode · feed ‘ there’ back", count: 7, fresh: 1, output: ", there", row: 2, description: "Evaluate ID 383 at position 6, write its K/V and produce logits for position 7.", link: `${example}#L185-L216` },
-    { title: "Sample ‘ was’, then stop the probe", count: 7, fresh: 0, output: ", there was", row: 2, description: "Greedy selects ID 286. The probe ends before feeding it back, so position 7 stays empty.", link: `${example}#L185-L216` },
+    { title: "Sample and emit the comma", phase: 2, count: 5, fresh: 0, output: ",", row: 0, description: "Greedy selects ID 432. The comma is visible but not yet evaluated. The newest evaluated position is still 4.", link: sampleCode },
+    { title: "Decode · feed the comma back", phase: 3, count: 6, fresh: 1, output: ",", row: 1, description: "Evaluate ID 432 at position 5. Add the comma’s K/V and produce the logits for position 6.", link: `${example}#L185-L216` },
+    { title: "Sample and emit ‘ there’", phase: 2, count: 6, fresh: 0, output: ", there", row: 1, description: "Greedy selects ID 383; position 6 is not yet in the cache.", link: sampleCode },
+    { title: "Decode · feed ‘ there’ back", phase: 3, count: 7, fresh: 1, output: ", there", row: 2, description: "Evaluate ID 383 at position 6, write its K/V and produce logits for position 7.", link: `${example}#L185-L216` },
+    { title: "Sample ‘ was’, then stop the probe", phase: 2, count: 7, fresh: 0, output: ", there was", row: 2, description: "Greedy selects ID 286. The probe ends before feeding it back, so position 7 stays empty.", link: `${example}#L185-L216` },
   );
   return stages;
 }
 
 function setupTrace() {
-  let index = 0;
   let stages;
-  const render = (animate = false) => {
+  const player = createPlayer($("trace-controls"), "TinyStories token trace", (index, animate) => {
     const stage = stages[index];
     $("scrub").value = String(index);
-    text("trace-counter", `${index + 1} / ${stages.length}`);
+    markStage($("trace-flow"), stage.phase, animate);
     text("trace-title", stage.title);
     text("trace-description", stage.description);
     text("cache-count", `· ${stage.count ? `pos_max = ${stage.count - 1}` : "empty"}`);
@@ -125,20 +209,15 @@ function setupTrace() {
       item.textContent = `${id}: ${logit}`;
       return item;
     })));
-    $("trace-back").setAttribute("aria-disabled", String(index === 0));
-    $("trace-next").setAttribute("aria-disabled", String(index === stages.length - 1));
-  };
-  const build = () => {
+    return `${stage.title}. ${stage.description}`;
+  });
+  const build = (announce = false) => {
     stages = traceSteps($("microbatch").value === "2");
     $("scrub").replaceChildren(...stages.map((stage, i) => new Option(`${i + 1}. ${stage.title}`, String(i))));
-    index = 0;
-    render();
+    player.load(stages.length, announce);
   };
-  on("microbatch", "change", build);
-  on("scrub", "change", () => { index = Number($("scrub").value); render(); });
-  on("trace-next", "click", () => { if (index + 1 < stages.length) { index += 1; render(true); } });
-  on("trace-back", "click", () => { if (index > 0) { index -= 1; render(); } });
-  on("trace-reset", "click", () => { index = 0; render(); });
+  on("microbatch", "change", () => build(true));
+  on("scrub", "change", () => player.seek(Number($("scrub").value)));
   build();
 }
 
@@ -232,20 +311,83 @@ function setupMemory() {
   update();
 }
 
+function chartText(tag, className, content) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = content;
+  return node;
+}
+
+function chartBar(values, max) {
+  const svg = (tag) => document.createElementNS("http://www.w3.org/2000/svg", tag);
+  const bar = svg("svg");
+  bar.setAttribute("viewBox", "0 0 100 8");
+  bar.setAttribute("preserveAspectRatio", "none");
+  bar.setAttribute("aria-hidden", "true"); // The labels next to the bars carry the data.
+  bar.setAttribute("class", "chart-bar");
+  let start = 0;
+  for (const { amount, type } of values) {
+    const width = 100 * amount / max;
+    const rect = svg("rect");
+    rect.setAttribute("x", start);
+    rect.setAttribute("width", width);
+    rect.setAttribute("height", "8");
+    rect.setAttribute("class", type);
+    bar.append(rect);
+    start += width;
+  }
+  return bar;
+}
+
+function drawChart(id, groups, max, unit) {
+  const axis = chartText("div", "chart-axis", "");
+  for (const mark of ["0", format(max / 2, 2), `${format(max, 2)} ${unit}`]) {
+    axis.append(chartText("span", "", mark));
+  }
+  const rows = groups.map(({ title, bars }) => {
+    const row = chartText("li", "chart-group", "");
+    row.append(chartText("strong", "", title));
+    for (const { label, values } of bars) {
+      row.append(chartText("p", "chart-label", label), chartBar(values, max));
+    }
+    return row;
+  });
+  const list = chartText("ul", "chart-groups", "");
+  list.setAttribute("role", "list");
+  list.append(...rows);
+  $(id).replaceChildren(axis, list);
+}
+
+// Read the visible fallback tables so the graphs and equivalent text share a source.
+const tableRows = (id) => Array.from($(id).tBodies[0].rows, (row) => Array.from(row.cells, (cell) => cell.textContent));
+const firstNumber = (value) => Number.parseFloat(value.replaceAll(",", ""));
+
+function setupMemoryChart() {
+  const variants = tableRows("quant-records");
+  const mib = (bytes) => bytes / 2 ** 20;
+  const update = () => {
+    const kv = mib(Number($("chart-cells").value) * 640);
+    drawChart("memory-bars", variants.map(([title, bytes]) => {
+      const file = mib(firstNumber(bytes));
+      return { title, bars: [{
+        label: `${format(file, 3)} file + ${format(kv, 3)} KV ≈ ${format(file + kv, 3)} MiB`,
+        values: [{ amount: file, type: "weights" }, { amount: kv, type: "kv" }],
+      }] };
+    }), 1.5, "MiB");
+  };
+  on("chart-cells", "change", update);
+  update();
+}
+
 function setupBenchmark() {
-  const runs = [
-    { name: "CPU / F32", pp: [156881, 1712], tg: [18427, 557] },
-    { name: "CPU / Q4_0", pp: [137882, 7676], tg: [17914, 409] },
-    { name: "Metal / F32", pp: [73773, 5808], tg: [1677, 14] },
-    { name: "Metal / Q4_0", pp: [79200, 1274], tg: [1687, 6] },
-  ];
+  const runs = tableRows("bench-records");
   const update = () => {
     const metric = $("bench-metric").value;
-    const max = Math.max(...runs.map((run) => run[metric][0]));
-    drawBars("bench-bars", runs.map((run) => {
-      const [mean, sd] = run[metric];
-      return { label: run.name, value: `${format(mean)} ± ${format(sd)} tok/s`, fraction: mean / max };
-    }));
+    drawChart("bench-bars", runs.map(([title, pp, tg]) => {
+      const prompt = { label: `pp128 · ${pp} tok/s`, values: [{ amount: firstNumber(pp), type: "weights" }] };
+      const generation = { label: `tg64 · ${tg} tok/s`, values: [{ amount: firstNumber(tg), type: "kv" }] };
+      return { title, bars: metric === "both" ? [prompt, generation] : [metric === "pp" ? prompt : generation] };
+    }), 160000, "tok/s");
   };
   on("bench-metric", "change", update);
   update();
@@ -254,8 +396,10 @@ function setupBenchmark() {
 for (const [id, setup] of Object.entries({
   "file-walker": setupFile, "prompt-microscope": setupPrompt, "trace-panel": setupTrace,
   "sampler-panel": setupSampler, "attention-panel": setupAttention, "sse-panel": setupSse,
-  "memory-panel": setupMemory, "bench-panel": setupBenchmark,
+  "memory-panel": setupMemory, "memory-chart": setupMemoryChart, "bench-panel": setupBenchmark,
 })) {
   setup();
   $(id).hidden = false;
 }
+
+document.querySelectorAll(".story").forEach(setupStory);
