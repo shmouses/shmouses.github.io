@@ -74,6 +74,18 @@
           <h2>Before the first forward pass</h2>
           <p>Startup loads a model once; a context then reserves inference state and working buffers. A request supplies token IDs, positions and sequence membership. Don’t confuse model weights, persistent session state and temporary compute buffers: the request changes state, not weights.</p>
           <h3>Inspect a real GGUF</h3>
+          <figure class="panel story" id="load-flow">
+            <figcaption><span class="tag source">Source walkthrough</span> <strong>From disk to weight buffers</strong></figcaption>
+            <p class="muted">As in the <a href="#origins">original laptop experiment</a>, inference starts with already-trained weights. This diagram uses the recorded TinyStories GGUF to illustrate where the loader looks; playback is not timed I/O.</p>
+            <div class="story-controls" hidden></div>
+            <ol class="flow" role="list">
+              <li><strong>Read header</strong><span>Validate GGUF magic, version and counts.</span></li>
+              <li><strong>Read metadata</strong><span>Use the architecture and vocabulary to set up the model.</span></li>
+              <li><strong>Index tensors</strong><span>Read names, shapes, types and relative offsets.</span></li>
+              <li><strong>Find the bytes</strong><span>Key weight: aligned data start + offset = byte 292,960.</span></li>
+              <li><strong>Place weights</strong><span>Map file-backed pages or read into compatible buffers, uploading when needed.</span></li>
+            </ol>
+          </figure>
           <p><span class="tag recorded">Recorded</span> The TinyStories fixture has a version 3 header, 19 metadata entries, 48 F32 tensors and 32-byte alignment. Its typed metadata describes the architecture and tokenizer. Tensor descriptors give names, shapes, types and offsets relative to the aligned start of tensor data. The Llama architecture builder declares the tensors it expects; a valid header alone won’t provide them.</p>
           <pre><code>4747 5546 0300 0000 3000 0000 0000 0000 1300 0000 0000 0000
 └─ GGUF ─┘ version 3 └── 48 tensors ────┘ └─ 19 metadata ────┘</code></pre>
@@ -84,6 +96,17 @@
           </div>
           <p>Data starts at byte <code>14176</code>. The embedding starts there (relative offset 0; 131,072 bytes). Layer 0’s key projection starts at <code>14176 + 278784 = 292960</code> (8,192 bytes). The loader may memory-map pages or read/upload bytes into a backend buffer. Mapping makes pages addressable, not all resident; device placement is not always a physical copy, especially on shared memory. See the <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/ggml/src/gguf.cpp#L613-L815">GGUF parser</a>, <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/models/llama.cpp#L36-L74">expected Llama tensors</a> and <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/llama-model-loader.cpp#L1889-L1986">loader branches</a>.</p>
           <h3>Serialize messages, then tokenize</h3>
+          <figure class="panel story" id="prompt-flow">
+            <figcaption><span class="tag source">Source walkthrough</span> <strong>From messages to a token batch</strong></figcaption>
+            <p class="muted">Chat takes the template path. A raw completion starts with prompt text and skips the template.</p>
+            <div class="story-controls" hidden></div>
+            <ol class="flow" role="list">
+              <li><strong>Messages</strong><span>Input is a list of roles and their text.</span></li>
+              <li><strong>Render template</strong><span>Write one prompt string with role markers, separators and an assistant cue if requested.</span></li>
+              <li><strong>Tokenize</strong><span>Use the model’s vocabulary and tokenizer settings to turn the string into IDs.</span></li>
+              <li><strong>Build the batch</strong><span>Pair IDs with positions, sequence membership and output flags.</span></li>
+            </ol>
+          </figure>
           <p>A chat template writes role headers, separators and, usually, a cue for the assistant. Tokenization runs on that rendered string with the model’s own vocabulary. In a BPE tokenizer, ordinary text goes through pretokenization and ranked merges, not a greedy word lookup. TinyStories uses an SPM-family tokenizer instead. <code>add_special</code> can add configured beginning/end-of-sequence tokens (BOS/EOS); <code>parse_special</code> controls recognition of textual special markers. Don’t add a second BOS if the template already supplied one. Output pieces can be byte fragments rather than whole words or valid standalone UTF-8.</p>
           <div class="panel interactive" id="prompt-microscope" hidden>
             <span class="tag source">Source</span> <strong>Tokenizer &amp; template microscope</strong>
@@ -100,16 +123,22 @@
           <h2>First prefill. Then the feedback loop.</h2>
           <p class="lede">You get the <em>first</em> new token from the last prompt position’s logits. Sampling selects its ID; only the next forward pass evaluates it and adds its K/V to the cache.</p>
           <div id="trace-panel" class="panel dark interactive" hidden>
-            <div class="split"><span class="tag recorded">Recorded replay</span><span id="trace-counter" class="mono"></span></div>
+            <span class="tag recorded">Recorded replay</span>
             <p class="muted">TinyStories F32 · CPU · greedy · n_batch = 8. The microbatch selector switches between two recorded paths; animation does not represent timing.</p>
             <div class="controls trace-selects">
               <label>n_ubatch <select id="microbatch"><option value="8">8 → [5]</option><option value="2">2 → [2, 2, 1]</option></select></label>
               <label>Jump to step <select id="scrub"></select></label>
             </div>
-            <div class="controls"><button type="button" id="trace-back">Back</button><button class="primary" type="button" id="trace-next">Step</button><button type="button" id="trace-reset">Reset</button></div>
+            <div id="trace-controls"></div>
+            <ol id="trace-flow" class="flow compact" role="list" aria-label="Inference loop stages">
+              <li><strong>Prepare</strong></li><li><strong>Prefill</strong></li><li><strong>Sample</strong></li><li><strong>Decode</strong></li>
+            </ol>
+            <p class="loop-note">↶ Decode returns new logits to Sample. A stop ends the loop without feeding back the last selection.</p>
             <div class="trace-frame">
-              <h3 id="trace-title"></h3><p id="trace-description" aria-live="polite"></p>
-              <div class="trace-label">CACHED POSITIONS <span id="cache-count"></span></div><ol id="cache-cells" class="cells" aria-label="Evaluated cache positions"></ol>
+              <h3 id="trace-title"></h3><p id="trace-description"></p>
+              <div class="trace-label">CACHED POSITIONS <span id="cache-count"></span></div>
+              <p class="cache-note muted">First eight logical positions shown; the probe reserved 256 cells up front. Sampling alone fills none.</p>
+              <ol id="cache-cells" class="cells" aria-label="Evaluated cache positions"></ol>
               <div class="trace-label">EMITTED CONTINUATION</div><p id="trace-output" class="trace-output mono"></p>
               <div class="trace-label">TOP LOGITS FROM LATEST EVALUATION <span id="logit-caption"></span></div><ol id="trace-logits" class="logits" aria-label="Top five logits"></ol>
               <a id="trace-link" href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/examples/simple/simple.cpp#L153-L216">Read this stage in upstream code ↗</a>
@@ -168,6 +197,17 @@
             <p>Cache buffers are allocated up front; the five occupied positions do not allocate five buffers. The runtime plans physical slots, applies metadata per microbatch and <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/llama-graph.cpp#L3611-L3660">writes K/V via indexed rows</a> before reading the views.</p>
           </details>
           <h3>Backend discovery ≠ placement ≠ dispatch</h3>
+          <figure class="panel story" id="backend-flow">
+            <figcaption><span class="tag source">Source walkthrough</span> <strong>How a layer gets offloaded</strong></figcaption>
+            <p class="muted">Ordinary layer placement, not a prediction for your machine. Compare the two recorded arrangements below.</p>
+            <div class="story-controls" hidden></div>
+            <ol class="flow" role="list">
+              <li><strong>Discover devices</strong><span>GGML registers devices supported by the build and runtime.</span></li>
+              <li><strong>Select devices</strong><span>Use the eligible device list. <code>--device none</code> excludes accelerators.</span></li>
+              <li><strong>Place buffers</strong><span><code>-ngl 0</code> keeps weight layers on CPU; offload prefers later layers on selected devices. KV has its own offload setting.</span></li>
+              <li><strong>Schedule ops</strong><span>Use actual buffers and op support to split and dispatch the graph, copying data as needed.</span></li>
+            </ol>
+          </figure>
           <ol class="steps"><li><strong>Discovery:</strong> the build and installed drivers/libraries determine the available CPU, Metal, CUDA or other backends. <code>--list-devices</code> inventories, not proves offload.</li><li><strong>Placement:</strong> device list, GPU layers and split policy help choose weight buffers; the input often stays on CPU and the output layer counts separately. KV offload is another choice. Compute scratch and output buffers are separate from both.</li><li><strong>Dispatch:</strong> the architecture describes a graph of dependencies. The runtime can reuse a compatible graph with fresh inputs; the scheduler assigns supported operations to backends and manages transfers/synchronization. Nodes, scheduler splits and hardware kernel launches are not one-to-one.</li></ol>
           <div class="table-wrap"><table><caption>Recorded llama-simple reserve logs · same F32 file, automatic Flash Attention</caption><thead><tr><th scope="col">Run</th><th scope="col">Weights</th><th scope="col">KV</th><th scope="col">Reservation</th></tr></thead><tbody>
             <tr><th scope="row">-ngl 0</th><td>CPU_Mapped 1.12 MiB</td><td>CPU 0.16 MiB</td><td>164 nodes / 1 split; Flash Attention enabled</td></tr><tr><th scope="row">-ngl 99</th><td>CPU_Mapped 0.12 MiB + MTL0_Mapped 0.99 MiB</td><td>MTL0 0.16 MiB</td><td>189 nodes / 2 splits; Flash Attention disabled after support check</td></tr></tbody></table></div>
@@ -217,6 +257,19 @@ llama-cli -m "$MODEL" --device none -ngl 0 -c 128 -t 4 \
         <section id="api" class="chapter">
           <p class="eyebrow">06 / LOOPBACK API</p>
           <h2>Serve one local model, then shut it down</h2>
+          <figure class="panel story" id="server-flow">
+            <figcaption><span class="tag source">Source walkthrough</span> <strong>A chat request through llama-server</strong></figcaption>
+            <p class="muted">Simulated ordering for a model that has already loaded. No HTTP is sent by this page.</p>
+            <div class="story-controls" hidden></div>
+            <ol class="flow" role="list">
+              <li><strong>Accept chat JSON</strong><span>The HTTP route validates the request, renders the messages and tokenizes the prompt.</span></li>
+              <li><strong>Queue for a slot</strong><span>The server assigns the task to a slot with sequence state; other slots can share a runtime batch.</span></li>
+              <li><strong>Run the decoder</strong><span>Evaluate uncached prompt positions, sample from logits and feed the selected ID back if continuing.</span></li>
+              <li><strong>Return content</strong><span>Emit usable text deltas during generation for streaming, or collect content for a final JSON response.</span></li>
+            </ol>
+            <p class="loop-note">↶ The runtime and response loop repeat until a stop. A role-only SSE frame can precede any text.</p>
+            <p class="flow-source"><a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/tools/server/README-dev.md#L74-L86">Read the server scheduling notes ↗</a></p>
+          </figure>
           <p><span class="tag lab">Optional terminal lab</span> Use only an unused loopback port and the verified local fixture. Don’t tunnel it, publish a container port or bind externally. Loopback does not authenticate other users/processes on a shared machine. The course page never calls this server.</p>
           <ol class="steps"><li>Set <code>MODEL</code> as in the CLI lab. In terminal 1 start the server in the foreground; omit the UI and keep one slot.</li><li>In terminal 2 verify that the listener belongs to <em>your</em> server PID, e.g. <code>lsof -nP -a -p "$PID" -iTCP -sTCP:LISTEN</code> (set PID to your process ID). Expect only <code>127.0.0.1:18080</code>. If the server exits or the port is occupied, don’t send requests. Pick a different unused port and change both commands.</li><li>Check health and the advertised model ID first. Connection refused is not startup HTTP 503; if loading, wait briefly and recheck health. Finally press Ctrl-C in terminal 1 and verify the owned listener is gone.</li></ol>
           <pre><code># Terminal 1
@@ -279,12 +332,25 @@ Once upon a time&lt;|im_end|&gt;
 for q in Q4_0 Q8_0 Q4_K_M; do
   llama-quantize "$MODEL" "$PWD/models/stories260K-$q.gguf" "$q" 4
 done</code></pre>
-          <div class="table-wrap"><table><caption>Recorded whole-file size vs tensor bits/weight</caption><thead><tr><th scope="col">Variant</th><th scope="col">Bytes</th><th scope="col">Tensor bits/weight</th><th scope="col">Fallback tensors</th></tr></thead><tbody><tr><th scope="row">F32 original</th><td>1,185,376</td><td>32.0000</td><td>—</td></tr><tr><th scope="row">Q8_0</th><td>380,032</td><td>9.9663</td><td>5 / 48</td></tr><tr><th scope="row">Q4_0</th><td>277,888</td><td>7.1755</td><td>6 / 48</td></tr><tr><th scope="row">Q4_K_M</th><td>304,960</td><td>7.9152</td><td>36 / 48</td></tr></tbody></table></div>
+          <div class="table-wrap"><table id="quant-records"><caption>Recorded whole-file size vs tensor bits/weight</caption><thead><tr><th scope="col">Variant</th><th scope="col">Bytes</th><th scope="col">Tensor bits/weight</th><th scope="col">Fallback tensors</th></tr></thead><tbody><tr><th scope="row">F32 original</th><td>1,185,376</td><td>32.0000</td><td>—</td></tr><tr><th scope="row">Q8_0</th><td>380,032</td><td>9.9663</td><td>5 / 48</td></tr><tr><th scope="row">Q4_0</th><td>277,888</td><td>7.1755</td><td>6 / 48</td></tr><tr><th scope="row">Q4_K_M</th><td>304,960</td><td>7.9152</td><td>36 / 48</td></tr></tbody></table></div>
+          <figure class="panel interactive" id="memory-chart" hidden>
+            <figcaption><span class="tag recorded">Recorded files</span> <span class="tag toy">Calculated KV</span> <strong>Weight size and context are separate costs</strong></figcaption>
+            <p class="muted">TinyStories GGUF on disk + estimated F16 KV at 640 B per allocated cell. This is not measured RAM or VRAM; it excludes scratch, outputs and overhead.</p>
+            <label for="chart-cells">Allocated cells</label> <select id="chart-cells"><option>256</option><option>512</option></select>
+            <p class="chart-key"><span class="key weights">GGUF file</span><span class="key kv">F16 KV payload</span></p>
+            <div id="memory-bars" class="charts" aria-live="polite"></div>
+          </figure>
           <p>Try each file with the same raw CPU completion command. Q4_0 ended <code>outside in the s</code>, instead of <code>outside in the p</code> for the other runs. That’s an output change under greedy selection, not a quality ranking. Tiny shapes forced many fallbacks; do not predict a normal 7B model’s sizes from this table.</p>
           <h3>CPU versus Metal: what does the evidence say?</h3>
           <p><span class="tag recorded">Recorded</span> Apple M6, 24 GiB unified memory, default warmup and F16 KV, four CPU threads, batches 128/128 and five repetitions. <code>pp128</code> processes a batch of prompt tokens; <code>tg64</code> evaluates sequential generation steps. The two workloads are different: prefill can share weight work across tokens, while decode often depends more on weight traffic and KV reads, especially for larger models.</p>
-          <div class="panel interactive" id="bench-panel" hidden><label for="bench-metric">Compare recorded metric</label> <select id="bench-metric"><option value="pp">Prompt processing (pp128)</option><option value="tg">Generation (tg64)</option></select><p class="muted">Bar width is relative to the fastest row in the selected metric, not an absolute cross-metric scale. Labels show mean ± SD tok/s.</p><div id="bench-bars" class="bars" aria-live="polite"></div></div>
-          <div class="table-wrap"><table><caption>Native benchmark · b13368 · mean ± SD tok/s</caption><thead><tr><th scope="col">Device / weights</th><th scope="col">pp128</th><th scope="col">tg64</th></tr></thead><tbody><tr><th scope="row">CPU / F32</th><td>156,881 ± 1,712</td><td>18,427 ± 557</td></tr><tr><th scope="row">CPU / Q4_0</th><td>137,882 ± 7,676</td><td>17,914 ± 409</td></tr><tr><th scope="row">Metal / F32</th><td>73,773 ± 5,808</td><td>1,677 ± 14</td></tr><tr><th scope="row">Metal / Q4_0</th><td>79,200 ± 1,274</td><td>1,687 ± 6</td></tr></tbody></table></div>
+          <figure class="panel interactive" id="bench-panel" hidden>
+            <figcaption><span class="tag recorded">Recorded benchmark</span> <strong>Prompt processing vs. generation</strong></figcaption>
+            <p class="muted">Bars show means on the same zero-based scale, even when filtered. Labels show mean ± SD; these are separate workloads, not client-observed latency.</p>
+            <label for="bench-metric">Show workload</label> <select id="bench-metric"><option value="both">Both workloads</option><option value="pp">Prompt processing (pp128)</option><option value="tg">Generation (tg64)</option></select>
+            <p class="chart-key"><span class="key weights">pp128 · prompt</span><span class="key kv">tg64 · generation</span></p>
+            <div id="bench-bars" class="charts" aria-live="polite"></div>
+          </figure>
+          <div class="table-wrap"><table id="bench-records"><caption>Native benchmark · b13368 · mean ± SD tok/s</caption><thead><tr><th scope="col">Device / weights</th><th scope="col">pp128</th><th scope="col">tg64</th></tr></thead><tbody><tr><th scope="row">CPU / F32</th><td>156,881 ± 1,712</td><td>18,427 ± 557</td></tr><tr><th scope="row">CPU / Q4_0</th><td>137,882 ± 7,676</td><td>17,914 ± 409</td></tr><tr><th scope="row">Metal / F32</th><td>73,773 ± 5,808</td><td>1,677 ± 14</td></tr><tr><th scope="row">Metal / Q4_0</th><td>79,200 ± 1,274</td><td>1,687 ± 6</td></tr></tbody></table></div>
           <pre><code>MODELS="$MODEL,$PWD/models/stories260K-Q4_0.gguf"
 llama-bench -m "$MODELS" -dev none -ngl 0 -p 128 -n 64 -r 5 -t 4 -b 128 -ub 128 -o json &gt; bench-cpu.json
 # Only if MTL0 exists on your system; otherwise skip this line.
@@ -330,5 +396,15 @@ llama-simple -m "$MODEL" -n 8 -ngl 99 'Once upon a time'</code></pre>
     </div>
   </main>
   <footer><div class="wrap split"><span>llama.cpp Field Manual · no model or setup needed for the demos</span><a href="#main">Back to top ↑</a></div></footer>
+  <template id="flow-player">
+    <div class="controls player">
+      <button type="button" data-action="play">Play</button>
+      <button type="button" data-action="back">Back</button>
+      <button class="primary" type="button" data-action="step">Step</button>
+      <button type="button" data-action="reset">Reset</button>
+      <span class="player-count" aria-hidden="true"></span>
+    </div>
+    <p class="visually-hidden player-status" role="status"></p>
+  </template>
 </body>
 </html>
