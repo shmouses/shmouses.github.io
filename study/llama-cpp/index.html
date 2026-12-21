@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="An eight-chapter interactive guide to running and understanding llama.cpp, from model files and token generation to memory and benchmarks.">
+  <title>llama.cpp Field Manual — from GGUF to the next token</title>
+  <link rel="canonical" href="https://shmouses.github.io/study/llama-cpp/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="course.css">
+  <script defer src="course.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to course</a>
+  <header class="masthead">
+    <div class="wrap top"><a class="brand" href="#main">llama<span>.cpp</span> <small>FIELD MANUAL</small></a><a class="study-back" href="../">← Study index</a></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="hero">
+      <div class="wrap hero-grid">
+        <div><p class="eyebrow">SYSTEMS COURSE / LOCAL INFERENCE</p>
+        <h1>From GGUF to<br>the next token<span>.</span></h1>
+        <p>See how llama.cpp turns model weights into running text. Replay a real forward pass, change the sampler math, and learn what to measure before choosing a model or a backend.</p>
+        <div class="actions"><a class="button primary" href="#origins">Start the course ↓</a><a class="button secondary" href="#trace">Jump to the token trace</a></div></div>
+        <figure class="hero-diagram" aria-label="A model file loads into an inference graph. Prefill evaluates a prompt; sampling emits a token, which feeds back into the graph.">
+          <div class="diagram-cap"><span>REQUEST ANATOMY</span><span>FIG 01</span></div>
+          <div class="diagram-row"><b>01</b><span>GGUF</span><small>weights + metadata</small></div>
+          <div class="diagram-row"><b>02</b><span>Prefill</span><small>prompt → cache + logits</small></div>
+          <div class="diagram-row"><b>03</b><span>Sample</span><small>logits → next token</small></div>
+          <div class="diagram-row"><b>04</b><span>Decode</span><small>feed it back ↺</small></div>
+          <div class="diagram-cap bottom">LOAD ONCE · REPEAT THE TOKEN LOOP</div>
+        </figure>
+      </div>
+    </div>
+    <div class="wrap course-layout">
+      <nav class="toc" aria-label="Course chapters">
+        <p class="eyebrow">CONTENTS</p>
+        <ol><li><a href="#origins">Origins &amp; ecosystem</a></li><li><a href="#artifact">From file to prompt</a></li><li><a href="#trace">Follow a token</a></li><li><a href="#compute">Inside the graph</a></li><li><a href="#cli">CLI &amp; model choice</a></li><li><a href="#api">Loopback API</a></li><li><a href="#bench">Memory &amp; benchmarks</a></li><li><a href="#decide">Diagnose &amp; decide</a></li></ol>
+        <a class="subtle" href="#evidence">About the evidence ↓</a>
+      </nav>
+      <div class="chapters">
+        <aside class="note legend" aria-label="Reading the evidence"><strong>Read the labels.</strong> <span class="tag source">Source</span> describes code; <span class="tag recorded">Recorded</span> is a native run replay, not inference in this page; <span class="tag toy">Toy</span> is live arithmetic, not model output; <span class="tag lab">Optional lab</span> runs in your terminal. No controls fetch models or call a server. <a href="#evidence">Version pins</a>.</aside>
+        <noscript><p class="note">JavaScript is off. The interactive panels are unavailable; the chapters, data tables and terminal examples below still work.</p></noscript>
+
+        <section id="origins" class="chapter">
+          <p class="eyebrow">01 / ORIGINS &amp; ECOSYSTEM</p>
+          <h2>Meta made the model.<br>Gerganov made the runtime.</h2>
+          <p class="lede"><strong>Georgi Gerganov</strong> released llama.cpp on March 10, 2023. His aim was to run Meta AI/FAIR’s already-trained LLaMA model in C/C++ with four-bit weights on a MacBook. The prototype used the CPU, not Metal or the Apple Neural Engine. There were no trained weights in the repo.</p>
+          <ol class="timeline">
+            <li><time datetime="2022-09">SEP 2022</time><div><strong>The reusable math layer.</strong> Gerganov releases <a href="https://github.com/ggml-org/ggml/commit/fb558f78d905f85c54813602649ddd628ffe0f3a">ggml</a>, with CPU examples for existing models like GPT-J.</div></li>
+            <li><time datetime="2023-02">FEB 2023</time><div><strong>The trained model.</strong> Meta publishes the <a href="https://github.com/meta-llama/llama/tree/1076b9c51c77ad06e9d7ba8a4c6df775741732bd">reference repo</a> (Feb 24) and submits the <a href="https://arxiv.org/abs/2302.13971v1">LLaMA paper</a> (Feb 27). Its smaller-model training strategy tackles a different problem from running the result efficiently on a laptop.</div></li>
+            <li><time datetime="2023-03-10">10 MAR 2023</time><div><strong>The laptop experiment.</strong> Gerganov’s <a href="https://github.com/ggml-org/llama.cpp/commit/26c084662903ddaca19bef982831bfb0856e8257">initial release</a> has a converter, tensor code and quantizer. The <a href="https://github.com/ggml-org/llama.cpp/blob/775328064e69db1ebd7e19ccb59d2a7fa6142470/README.md#L3-L21">early README</a> explicitly names 4-bit on a MacBook as the goal. Community contributions started <a href="https://github.com/ggml-org/llama.cpp/pull/3">the same day</a>.</div></li>
+            <li><time datetime="2023">2023</time><div><strong>Beyond the prototype.</strong> Contributions add <a href="https://github.com/ggml-org/llama.cpp/pull/1044">cuBLAS</a>, a <a href="https://github.com/ggml-org/llama.cpp/pull/1443">REST server</a>, <a href="https://github.com/ggml-org/llama.cpp/pull/1642">Metal</a> and <a href="https://github.com/ggml-org/llama.cpp/pull/2398">GGUF</a>. <a href="https://github.com/ggml-org/llama.cpp/pull/2717">Falcon support</a> follows GGUF adoption two days later: llama.cpp is no longer just for LLaMA.</div></li>
+            <li><time datetime="2025-02">FEB 2025</time><div><strong>New address, same project.</strong> Gerganov <a href="https://github.com/ggml-org/llama.cpp/discussions/11801#discussioncomment-12209760">confirms the transfer</a> from his personal namespace to <code>ggml-org</code>.</div></li>
+            <li><time datetime="2026">2026</time><div><strong>Stewardship and maturity.</strong> <a href="https://ggml.ai/">ggml.ai</a>, the company Gerganov founded in 2023 to support ggml, <a href="https://huggingface.co/blog/ggml-joins-hf">joins Hugging Face</a> in February. The project remains community-driven and the project-side <a href="https://github.com/ggml-org/llama.cpp/discussions/19759">announcement</a> emphasizes technical autonomy and stable maintenance resources. It credits Xuan-Son Nguyen and Aleksander Grygier as Hugging Face engineers already contributing before the move. <a href="https://huggingface.co/blog/ggml-org/llama-cpp-v1">November’s v1</a> marks clearer API/ABI boundaries, not a new Meta model or a rewrite of founding credit.</div></li>
+          </ol>
+          <h3>Separate the artifacts</h3>
+          <ol class="pipeline" aria-label="From training to an application"><li>Train / fine-tune</li><li>Export GGUF</li><li>Quantize if useful</li><li>Run inference</li><li>Present output</li></ol>
+          <dl class="glossary">
+            <dt>Checkpoint</dt><dd>The learned weights. Architecture says how to compute with them; the vocabulary and tokenizer say how to turn text into IDs. A model publisher sets model terms.</dd>
+            <dt>GGUF</dt><dd>The <a href="https://github.com/ggml-org/ggml/blob/1b7fc2e968acd728a254926a97e673ce375e0942/docs/gguf.md">container</a> for tensors and metadata. It is neither a quantizer nor a universal compatibility guarantee. It can hold BF16, F16 or quantized tensors, and can be split into shards.</dd>
+            <dt>llama.cpp</dt><dd>The project and inference runtime (<code>libllama</code>), plus CLI, HTTP server, converters and quantizer. It recognizes supported architectures such as Llama and Qwen; it does not train their checkpoints. Its code is <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/LICENSE">MIT-licensed</a>.</dd>
+            <dt>ggml</dt><dd>The tensor library underneath: ops, types, graph execution and backends. Not the GGUF file, the company ggml.ai or the GitHub organization ggml-org. Older <code>ggml-model-*.bin</code> artifacts are not modern GGUF files.</dd>
+          </dl>
+          <p>For a modern example, compare the <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen instruct checkpoint</a>, its <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF">GGUF package</a>, and the runner you’ll use in <a href="#cli">the CLI lab</a>: learned parameters, a runtime-friendly representation, then an executable. The Hugging Face Hub can host either artifact; hosting is not authorship.</p>
+          <p class="note"><strong>Why four bits mattered:</strong> For nominal 7B weights alone, 16 bits is about 14 GB and 4 bits is about 3.5 GB in decimal units, before scales and mixed types. The <a href="https://github.com/ggml-org/llama.cpp/blob/775328064e69db1ebd7e19ccb59d2a7fa6142470/README.md#L50-L64">archival log</a> reports <code>4017.27 MB</code> as model size and a separate memory figure; neither is today’s total runtime footprint. Four bits does not imply four times the speed.</p>
+          <details><summary>Checkpoint: who should get credit, and for what?</summary><p>Meta/FAIR for the original trained LLaMA model; Gerganov for the original runtime and ggml; many contributors for subsequent features and maintenance; Hugging Face for later stewardship and hosting. If you swap Llama for a supported Qwen checkpoint, the runtime can stay the same. Neither loading nor converting a checkpoint retrains it.</p></details>
+        </section>
+
+        <section id="artifact" class="chapter">
+          <p class="eyebrow">02 / FROM FILE TO PROMPT</p>
+          <h2>Before the first forward pass</h2>
+          <p>Startup loads a model once; a context then reserves inference state and working buffers. A request supplies token IDs, positions and sequence membership. Don’t confuse model weights, persistent session state and temporary compute buffers: the request changes state, not weights.</p>
+          <h3>Inspect a real GGUF</h3>
+          <p><span class="tag recorded">Recorded</span> The TinyStories fixture has a version 3 header, 19 metadata entries, 48 F32 tensors and 32-byte alignment. Its typed metadata describes the architecture and tokenizer. Tensor descriptors give names, shapes, types and offsets relative to the aligned start of tensor data. The Llama architecture builder declares the tensors it expects; a valid header alone won’t provide them.</p>
+          <pre><code>4747 5546 0300 0000 3000 0000 0000 0000 1300 0000 0000 0000
+└─ GGUF ─┘ version 3 └── 48 tensors ────┘ └─ 19 metadata ────┘</code></pre>
+          <div class="panel interactive" id="file-walker" hidden>
+            <label for="tensor">Choose a recorded tensor</label>
+            <select id="tensor"><option value="embedding">token_embd.weight</option><option value="key">blk.0.attn_k.weight</option></select>
+            <p class="equation" id="file-offset" aria-live="polite"></p>
+          </div>
+          <p>Data starts at byte <code>14176</code>. The embedding starts there (relative offset 0; 131,072 bytes). Layer 0’s key projection starts at <code>14176 + 278784 = 292960</code> (8,192 bytes). The loader may memory-map pages or read/upload bytes into a backend buffer. Mapping makes pages addressable, not all resident; device placement is not always a physical copy, especially on shared memory. See the <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/ggml/src/gguf.cpp#L613-L815">GGUF parser</a>, <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/models/llama.cpp#L36-L74">expected Llama tensors</a> and <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/llama-model-loader.cpp#L1889-L1986">loader branches</a>.</p>
+          <h3>Serialize messages, then tokenize</h3>
+          <p>A chat template writes role headers, separators and, usually, a cue for the assistant. Tokenization runs on that rendered string with the model’s own vocabulary. In a BPE tokenizer, ordinary text goes through pretokenization and ranked merges, not a greedy word lookup. TinyStories uses an SPM-family tokenizer instead. <code>add_special</code> can add configured beginning/end-of-sequence tokens (BOS/EOS); <code>parse_special</code> controls recognition of textual special markers. Don’t add a second BOS if the template already supplied one. Output pieces can be byte fragments rather than whole words or valid standalone UTF-8.</p>
+          <div class="panel interactive" id="prompt-microscope" hidden>
+            <span class="tag source">Source</span> <strong>Tokenizer &amp; template microscope</strong>
+            <div class="checks"><label><input type="checkbox" id="space"> Add a leading space to the BPE fixture</label><label><input type="checkbox" id="cue" checked> Include the chat assistant cue</label></div>
+            <p id="bpe-output" class="equation" aria-live="polite"></p>
+            <p class="muted">Llama 3.2 template example, not TinyStories input (newline shown as an escape):</p>
+            <pre class="wrap-code"><code id="template-output" aria-live="polite"></code></pre>
+          </div>
+          <p>The upstream Llama BPE fixture changes <code>Hello world → [9906, 1917]</code> to <code> Hello world → [22691, 1917]</code> (no automatic BOS here). Removing the generation cue from the separate Llama 3.2 template example removes its final assistant header and two newlines. These are <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/models/ggml-vocab-llama-bpe.gguf.out#L12-L18">expected BPE IDs</a> and a <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/models/templates/meta-llama-Llama-3.2-3B-Instruct.jinja">source-derived template</a>, not a browser tokenizer. See also <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/llama-vocab.cpp#L4145-L4254">tokenizer dispatch and special tokens</a>.</p>
+        </section>
+
+        <section id="trace" class="chapter">
+          <p class="eyebrow">03 / FOLLOW A TOKEN</p>
+          <h2>First prefill. Then the feedback loop.</h2>
+          <p class="lede">You get the <em>first</em> new token from the last prompt position’s logits. Sampling selects its ID; only the next forward pass evaluates it and adds its K/V to the cache.</p>
+          <div id="trace-panel" class="panel dark interactive" hidden>
+            <div class="split"><span class="tag recorded">Recorded replay</span><span id="trace-counter" class="mono"></span></div>
+            <p class="muted">TinyStories F32 · CPU · greedy · n_batch = 8. The microbatch selector switches between two recorded paths; animation does not represent timing.</p>
+            <div class="controls trace-selects">
+              <label>n_ubatch <select id="microbatch"><option value="8">8 → [5]</option><option value="2">2 → [2, 2, 1]</option></select></label>
+              <label>Jump to step <select id="scrub"></select></label>
+            </div>
+            <div class="controls"><button type="button" id="trace-back">Back</button><button class="primary" type="button" id="trace-next">Step</button><button type="button" id="trace-reset">Reset</button></div>
+            <div class="trace-frame">
+              <h3 id="trace-title"></h3><p id="trace-description" aria-live="polite"></p>
+              <div class="trace-label">CACHED POSITIONS <span id="cache-count"></span></div><ol id="cache-cells" class="cells" aria-label="Evaluated cache positions"></ol>
+              <div class="trace-label">EMITTED CONTINUATION</div><p id="trace-output" class="trace-output mono"></p>
+              <div class="trace-label">TOP LOGITS FROM LATEST EVALUATION <span id="logit-caption"></span></div><ol id="trace-logits" class="logits" aria-label="Top five logits"></ol>
+              <a id="trace-link" href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/examples/simple/simple.cpp#L153-L216">Read this stage in upstream code ↗</a>
+            </div>
+          </div>
+          <p><span class="tag recorded">Recorded</span> Prompt <code>Once upon a time</code> → positions 0–4: <code>[1, 403, 407, 261, 378]</code>; pieces <code>['&lt;s&gt;', ' Once', ' upon', ' a', ' time']</code>. The last token is the only one marked for logits. With <code>n_ubatch=2</code>, the first two chunks still write K/V but expose zero logit rows. Both paths printed the same logits and greedy choices to shown precision; this is not a general bitwise guarantee.</p>
+          <div class="table-wrap"><table><caption>Static replay · sequence 0 · three greedy selections</caption>
+            <thead><tr><th scope="col">Last evaluation</th><th scope="col">Cache max at selection</th><th scope="col">Top two logits (ID: score)</th><th scope="col">Selected piece → input position</th></tr></thead>
+            <tbody><tr><th scope="row">Prompt positions 0–4</th><td>4</td><td>432: 17.7986431<br>383: 14.2819881</td><td><code>432 ','</code> → 5</td></tr><tr><th scope="row">Comma at 5</th><td>5</td><td>383: 18.6045189<br>322: 15.6936302</td><td><code>383 ' there'</code> → 6</td></tr><tr><th scope="row">“ there” at 6</th><td>6</td><td>286: 17.7567139<br>382: 12.9274673</td><td><code>286 ' was'</code> → would be 7</td></tr></tbody>
+          </table></div>
+          <p>A separate eight-token smoke run emitted <code>, there was a little girl</code> with 5 prompt tokens and 7 feedback evaluations. The final emitted token needn’t be evaluated when the budget is exhausted. EOG (end of generation) and application stop rules can also end the loop. See the <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/examples/simple/simple.cpp#L153-L216">minimal generation loop</a> and <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/llama-context.cpp#L2472-L2637">batch intake</a>: both prompt prefill and a one-token feedback pass use the decoder path. <code>n_batch</code> limits the logical tokens submitted at once; <code>n_ubatch</code> limits physical chunks. An app can split over multiple calls as well.</p>
+          <details><summary>Checkpoint: is the comma in cache as soon as I see it?</summary><p>No. When the comma is selected and first emitted the newest cached position is still 4. The next forward pass consumes the comma as input at position 5, writes its K/V, and produces the logits for “ there”.</p></details>
+
+          <h3>What sampling does to a logits row</h3>
+          <p>Logits are scores over the vocabulary, not probabilities. Greedy is argmax and needs neither softmax nor a random draw. For the recorded first row, full 512-token softmax gives top-two probabilities <code>0.968750959</code> and <code>0.028770559</code> before any filters. The displayed top five are only a slice; renormalizing them is not the full softmax. Real ordered sampler chains can apply penalties, temperature, top-k, top-p or grammar constraints. Order matters, and CLI/server defaults are not the one below. See <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/common/sampling.cpp#L350-L431">chain construction</a> and <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/llama-sampler.cpp#L1556-L1607">top-p filtering</a>.</p>
+          <div class="panel interactive" id="sampler-panel" hidden>
+            <span class="tag toy">Toy arithmetic</span> <strong>A/B/C/D logits: [2, 1, 0, −1]</strong>
+            <div class="fields"><label for="temperature">Temperature <output id="temp-value" for="temperature"></output><input type="range" id="temperature" min="0.25" max="2" step="0.05" value="1"></label>
+              <label for="top-p">Top-p <output id="p-value" for="top-p"></output><input type="range" id="top-p" min="0.1" max="1" step="0.01" value="0.8"></label>
+              <label for="draw">Uniform draw <output id="draw-value" for="draw"></output><input type="range" id="draw" min="0" max="0.99" step="0.01" value="0.8"></label></div>
+            <label for="sampler-order">Chain</label> <select id="sampler-order"><option value="temp-first">Temperature → top-p</option><option value="p-first">Top-p → temperature</option></select>
+            <p class="muted">Top-p keeps the smallest ranked prefix reaching p (at least one). Normalize retained mass, then walk the cumulative distribution to locate the draw. This draw is illustrative, not llama.cpp’s seeded RNG.</p>
+            <div id="sampler-bars" class="bars"></div><p id="sampler-result" class="equation" aria-live="polite"></p>
+          </div>
+          <p>Try <code>T=1, p=.80, draw=.80</code>: top-p retains A/B with probabilities .731059 and .268941 after renormalizing, so the draw selects B. At <code>T=.50</code>, temperature first raises A above .80 before the filter, so only A survives. Filtering first still retains A/B and gives [.880797, .119203]. No toy selection changes the recorded replay.</p>
+        </section>
+
+        <section id="compute" class="chapter">
+          <p class="eyebrow">04 / INSIDE THE GRAPH</p>
+          <h2>What the machine computes</h2>
+          <p><span class="tag source">Source</span> This is the dense, decoder-only Llama path. Other architectures may use sliding windows, recurrent/hybrid state, experts, speculative decoding, an encoder or extra multimodal inputs. Do not extrapolate this exact graph or cache formula to every model.</p>
+          <ol class="pipeline" aria-label="Dense Llama layer"><li>Embedding lookup</li><li>RMSNorm + Q/K/V</li><li>RoPE on Q/K</li><li>Masked attention</li><li>Gated FFN</li><li>Vocabulary head</li></ol>
+          <p>Each layer normalizes its input (RMSNorm rescales activations by their root mean square), projects it to queries, keys and values, and applies rotary position encoding to Q and K, not V. It writes current K/V, scores each head’s query against visible keys, and takes a weighted sum of those values. An output projection and residual addition follow. A second normalization feeds the gated feed-forward block <code>down(SiLU(gate(x)) × up(x))</code> (elementwise multiplication) and its residual. After the repeated layers, a final norm and vocabulary projection give logits. In the final layer, the graph can select requested rows after attention, before the final FFN and vocabulary projection. <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/models/llama.cpp#L94-L230">Read the dense graph</a>.</p>
+          <h3>The mask is about positions, not array indices</h3>
+          <p>For this single sequence, a query at position 2 can attend to positions 0–2, including itself, but not 3–4—even in one batched prefill. A cache cell has a physical slot and separate logical position/sequence metadata. The mask excludes future positions, empty cells and unrelated sequences (and applies window limits on applicable paths). Moving a cell together with its metadata does not move its logical position. Entries may be shared by sequences. No Q is retained in the usual KV cache. Decode avoids recomputing old K/V but still reads relevant history. <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/llama-kv-cache.cpp#L1815-L1878">Read mask construction</a>.</p>
+          <details><summary>Inspect the five-position prompt mask</summary>
+            <div class="table-wrap"><table class="mask"><caption>Prefill visibility · rows are query positions; columns are key positions</caption>
+              <thead><tr><th scope="col">Query ↓ / key →</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
+              <tbody><tr><th scope="row">0</th><td>✓</td><td>×</td><td>×</td><td>×</td><td>×</td></tr>
+                <tr><th scope="row">1</th><td>✓</td><td>✓</td><td>×</td><td>×</td><td>×</td></tr>
+                <tr><th scope="row">2</th><td>✓</td><td>✓</td><td>✓</td><td>×</td><td>×</td></tr>
+                <tr><th scope="row">3</th><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>×</td></tr>
+                <tr><th scope="row">4</th><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr></tbody>
+            </table></div>
+            <p>✓ = visible, × = masked (no attention mass). Empty padded cells are left off this diagram; they are masked too.</p>
+          </details>
+          <div class="panel interactive" id="attention-panel" hidden>
+            <span class="tag toy">Toy arithmetic</span> <strong>One 2D head after position encoding</strong>
+            <p><code>q=[1,0]</code>, keys <code>[[0,1],[1,0],[2,0]]</code>, values <code>[[0,2],[2,0],[4,2]]</code>. The control moves the query’s logical position but holds these toy vectors fixed.</p>
+            <label for="query-pos">Query position</label> <select id="query-pos"><option>0</option><option selected>1</option><option>2</option></select>
+            <div id="attention-bars" class="bars"></div><p id="attention-result" class="equation" aria-live="polite"></p>
+          </div>
+          <p>At query position 1 the raw dot products <code>[0,1,2]</code> scale by <code>1/√2</code> and the last score becomes <code>−∞</code>. Softmax over key positions yields <code>[.330238,.669762,0]</code>, giving value mixture <code>[1.339523,.660477]</code>. Attention softmax is over <em>keys</em>; sampling softmax is over <em>vocabulary candidates</em>. Flash Attention may fuse substeps to reduce memory traffic; it doesn’t drop causality or eliminate persistent KV.</p>
+          <details><summary>Tensor inspector: read the recorded GGML extents</summary>
+            <p>TinyStories has width 64, 5 layers, 8 query heads, 4 KV heads (each shared by two query heads), head dimension 8, vocabulary 512. With Flash Attention off, the recorded all-at-once prefill had embedding <code>[64,5,1,1]</code>, layer 0 Q <code>[8,8,5,1]</code>, K and V <code>[8,4,5,1]</code>, attention softmax <code>[256,5,8,1]</code> and output <code>[512,1,1,1]</code>, in <code>ne[]</code> order. The 256-wide key axis includes masked padding, not 256 live prompt tokens. The split run reported output extents <code>[512,0,1,1]</code>, <code>[512,0,1,1]</code>, then <code>[512,1,1,1]</code>; a zero-width node is not a logits row.</p>
+            <p>Cache buffers are allocated up front; the five occupied positions do not allocate five buffers. The runtime plans physical slots, applies metadata per microbatch and <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/llama-graph.cpp#L3611-L3660">writes K/V via indexed rows</a> before reading the views.</p>
+          </details>
+          <h3>Backend discovery ≠ placement ≠ dispatch</h3>
+          <ol class="steps"><li><strong>Discovery:</strong> the build and installed drivers/libraries determine the available CPU, Metal, CUDA or other backends. <code>--list-devices</code> inventories, not proves offload.</li><li><strong>Placement:</strong> device list, GPU layers and split policy help choose weight buffers; the input often stays on CPU and the output layer counts separately. KV offload is another choice. Compute scratch and output buffers are separate from both.</li><li><strong>Dispatch:</strong> the architecture describes a graph of dependencies. The runtime can reuse a compatible graph with fresh inputs; the scheduler assigns supported operations to backends and manages transfers/synchronization. Nodes, scheduler splits and hardware kernel launches are not one-to-one.</li></ol>
+          <div class="table-wrap"><table><caption>Recorded llama-simple reserve logs · same F32 file, automatic Flash Attention</caption><thead><tr><th scope="col">Run</th><th scope="col">Weights</th><th scope="col">KV</th><th scope="col">Reservation</th></tr></thead><tbody>
+            <tr><th scope="row">-ngl 0</th><td>CPU_Mapped 1.12 MiB</td><td>CPU 0.16 MiB</td><td>164 nodes / 1 split; Flash Attention enabled</td></tr><tr><th scope="row">-ngl 99</th><td>CPU_Mapped 0.12 MiB + MTL0_Mapped 0.99 MiB</td><td>MTL0 0.16 MiB</td><td>189 nodes / 2 splits; Flash Attention disabled after support check</td></tr></tbody></table></div>
+          <p>Both emitted the same eight greedy tokens. This is not an equal-graph speed comparison. <code>-ngl 0</code> requests no GPU layers; it doesn’t prevent discovery. Use <code>--device none</code> where supported for a CPU baseline and inspect actual logs. See <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/src/llama-context.cpp#L2122-L2200">graph reuse</a> and <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/ggml/src/ggml-backend.cpp#L1355-L1453">scheduler placement</a>.</p>
+          <details><summary>Serving extension: continuous batching and prefix reuse</summary><p>A server iteration can batch request A’s prompt chunk with request B’s next feedback token, using separate sequence IDs and masks. A can sample once its prompt has reached its output row. Compatible cached <em>token prefixes</em> can reduce work; “similar meaning” isn’t a cache hit. Even a full match can require reevaluating a token to produce fresh logits. See <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/tools/server/README-dev.md#L74-L86">scheduling</a> and <a href="https://github.com/ggml-org/llama.cpp/blob/d0a75b311e636c2aee571ba7ef0b555a60370523/tools/server/server-context.cpp#L4633-L4644">the full-prefix case</a>.</p></details>
+        </section>
+
+        <section id="cli" class="chapter">
+          <p class="eyebrow">05 / CLI &amp; MODEL CHOICE</p>
+          <h2>Run a small, known input</h2>
+          <p><span class="tag lab">Optional terminal lab</span> Read the captured results without installing anything. To reproduce, use a POSIX shell, pinned native binaries, <code>curl</code> and <code>shasum</code> (or <code>sha256sum</code>); use a scratch working directory with write space. No API key or GPU needed. Commands were tested at <a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13368">b13368</a> (v1.2.0, <a href="#evidence">host and provenance</a>).</p>
+          <h3>Choose a build and verify it</h3>
+          <p>Choose the matching OS/architecture/backend archive at b13368 and keep its libraries alongside it. <code>brew install llama.cpp</code> or <code>winget install llama.cpp</code> is convenient but may select a newer build. Verify the binaries actually on PATH and inspect each tool’s own help before copying old flags.</p>
+          <pre><code>command -v llama-cli llama-completion llama-server llama-bench llama-quantize
+llama-cli --version
+llama-server --version
+llama-bench --version
+llama-cli --list-devices</code></pre>
+          <details><summary>Documented alternative: build the pinned source</summary>
+            <p>With Git, a C/C++ compiler and recent CMake, run in a scratch directory. This build recipe is documented, not executed for this course; the capture used Homebrew binaries. The UI flags opt out of optional UI build/fetch. For multi-config generators check <code>bin/Release</code>.</p>
+            <pre><code>git clone --depth 1 --branch v1.2.0 https://github.com/ggml-org/llama.cpp.git llama-src
+git -C llama-src rev-parse HEAD
+cmake -S llama-src -B llama-src/build -DCMAKE_BUILD_TYPE=Release \
+  -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF
+cmake --build llama-src/build --config Release --parallel 4
+llama-src/build/bin/llama-cli --version</code></pre>
+            <p>Metal is enabled by default on supported Macs. Consult <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/docs/build.md">upstream build instructions</a> for <code>GGML_METAL</code>, <code>GGML_CUDA</code>, <code>GGML_HIP</code> or <code>GGML_VULKAN</code> and their prerequisites. Keep separate build directories for alternate SDKs; check native architecture compatibility before distributing binaries.</p>
+          </details>
+          <h3>Pick and license the checkpoint</h3>
+          <p>Choose base weights for continuation, instruct weights for chat, and the right architecture/tool for embeddings or multimodal work (check companion projector files). Verify model provenance, runtime support, tokenizer/template, useful trained context, file identity and shards. Keep the original publisher/checkpoint revision, converter revision, variant and digest. Prefer publisher-provided files and reputable sources. A checksum verifies identity, not trust. A local <code>-m</code> is reproducible offline; <code>-hf</code> can fetch/cache a mutable artifact, so don’t substitute it blindly.</p>
+          <ul><li><strong>TinyStories 260K</strong>: all F32, 1,185,376 bytes. The <a href="https://huggingface.co/ggml-org/models-moved/blob/499bc8821c6b12b4e53c5bffcb21ec206f212d81/README.md">upstream CI fixture card</a> warns against production use; its redistribution rights were not established, so the file is not bundled.</li><li><strong>Qwen2.5-0.5B-Instruct-GGUF</strong>: publisher <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/README.md">card</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/LICENSE">Apache-2.0 terms</a>. Q4_K_M is ~469 MiB, not a prerequisite or a download used here. If you already have these weights, repeat the chat command with that path and your own short question; verify template, answer and stop reason. The specific model card says 32,768 context and 8,192 generation, not the family headline.</li><li><strong>Meta Llama</strong>: original LLaMA had <a href="https://github.com/meta-llama/llama/blob/1076b9c51c77ad06e9d7ba8a4c6df775741732bd/MODEL_CARD.md#L3-L23">non-commercial bespoke terms</a>. Llama 3.1 has a distinct <a href="https://github.com/meta-llama/llama-models/blob/1f0feb795a4130697ced243fb53051670d591653/models/llama3_1/LICENSE">community license</a> and gated upstream artifacts. Read use, notice and redistribution terms for the actual checkpoint and any adapters; neither conversion nor the engine’s MIT license replaces them.</li></ul>
+          <h3>Try raw completion, then chat</h3>
+          <p>Optional bounded download of the fixture only. Run the second block <strong>only if the digest check succeeds</strong>. Keep <code>MODEL</code> set in your shell for subsequent labs.</p>
+          <pre><code>mkdir -p models
+MODEL="$PWD/models/stories260K.gguf"
+curl -fLsS --max-time 30 --max-filesize 1300000 -o "$MODEL" \
+  'https://huggingface.co/ggml-org/models-moved/resolve/499bc8821c6b12b4e53c5bffcb21ec206f212d81/tinyllamas/stories260K.gguf' &amp;&amp;
+printf '%s  %s\n' 270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d "$MODEL" | shasum -a 256 -c</code></pre>
+          <pre><code>llama-completion -m "$MODEL" --device none -ngl 0 -c 128 -t 4 \
+  -n 24 --temp 0 --seed 42 -p 'Once upon a time' &lt;/dev/null
+llama-cli -m "$MODEL" --device none -ngl 0 -c 128 -t 4 \
+  -n 24 --temp 0 --seed 42 --single-turn --simple-io -p 'Once upon a time' &lt;/dev/null</code></pre>
+          <div class="cards"><div class="panel"><span class="tag recorded">Recorded raw</span><p>Once upon a time, there was a little girl named Lily. She loved to play outside in the p</p></div><div class="panel"><span class="tag recorded">Recorded chat</span><p>"Here?" Asked Jack.<br>They ran arou</p></div></div>
+          <p>The chat path used a fallback template for this base fixture: it changed the input, not the model’s abilities. The 24-token cap can cut a word in half; stops may finish sooner. Here temperature 0 gives greedy decoding, but a fixed seed is not a cross-backend reproducibility contract. At this version, <code>llama-cli -no-cnv</code> is invalid; use <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/tools/completion/README.md">llama-completion</a> for raw and <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/tools/cli/README.md">llama-cli</a> for chat.</p>
+        </section>
+
+        <section id="api" class="chapter">
+          <p class="eyebrow">06 / LOOPBACK API</p>
+          <h2>Serve one local model, then shut it down</h2>
+          <p><span class="tag lab">Optional terminal lab</span> Use only an unused loopback port and the verified local fixture. Don’t tunnel it, publish a container port or bind externally. Loopback does not authenticate other users/processes on a shared machine. The course page never calls this server.</p>
+          <ol class="steps"><li>Set <code>MODEL</code> as in the CLI lab. In terminal 1 start the server in the foreground; omit the UI and keep one slot.</li><li>In terminal 2 verify that the listener belongs to <em>your</em> server PID, e.g. <code>lsof -nP -a -p "$PID" -iTCP -sTCP:LISTEN</code> (set PID to your process ID). Expect only <code>127.0.0.1:18080</code>. If the server exits or the port is occupied, don’t send requests. Pick a different unused port and change both commands.</li><li>Check health and the advertised model ID first. Connection refused is not startup HTTP 503; if loading, wait briefly and recheck health. Finally press Ctrl-C in terminal 1 and verify the owned listener is gone.</li></ol>
+          <pre><code># Terminal 1
+PORT=18080
+llama-server -m "$MODEL" --alias story-fixture --host 127.0.0.1 --port "$PORT" \
+  --no-webui --device none -ngl 0 -c 256 -np 1 -t 4</code></pre>
+          <pre><code># Terminal 2, after verifying the listener belongs to your process
+BASE=http://127.0.0.1:18080
+curl --noproxy '*' -fsS --max-time 5 "$BASE/health"
+curl --noproxy '*' -fsS --max-time 5 "$BASE/v1/models"
+curl --noproxy '*' -fsS --max-time 5 "$BASE/tokenize" -H 'Content-Type: application/json' \
+  -d '{"content":"Once upon a time"}'
+curl --noproxy '*' -fsS --max-time 5 "$BASE/completion" -H 'Content-Type: application/json' \
+  -d '{"prompt":"Once upon a time","n_predict":24,"temperature":0,"seed":42,"cache_prompt":false}'
+curl --noproxy '*' -fsS --max-time 5 "$BASE/apply-template" -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Once upon a time"}]}'
+curl --noproxy '*' -fsS --max-time 5 "$BASE/v1/chat/completions" -H 'Content-Type: application/json' \
+  -d '{"model":"story-fixture","messages":[{"role":"user","content":"Once upon a time"}],"max_tokens":24,"temperature":0,"seed":42,"cache_prompt":false}'
+curl --noproxy '*' -fsSN --max-time 5 "$BASE/v1/chat/completions" -H 'Content-Type: application/json' \
+  -d '{"model":"story-fixture","messages":[{"role":"user","content":"Once upon a time"}],"max_tokens":8,"temperature":0,"seed":42,"stream":true}'</code></pre>
+          <div class="table-wrap"><table><caption>Recorded loopback results · scout used port 49908</caption><thead><tr><th scope="col">Probe</th><th scope="col">What to look for</th></tr></thead><tbody>
+            <tr><th scope="row">/health, /v1/models</th><td><code>{"status":"ok"}</code>, alias <code>story-fixture</code>.</td></tr>
+            <tr><th scope="row">/tokenize</th><td><code>[403,407,261,378]</code> here, without BOS. The raw generation reported five prompt tokens with BOS.</td></tr>
+            <tr><th scope="row">/completion</th><td>Expects <code>prompt</code> and <code>n_predict</code>. Returns <code>content</code> (the raw continuation above, without input echo), <code>tokens_predicted:24</code>, <code>stop_type:"limit"</code>, and <code>cache_n:0,prompt_n:5</code>.</td></tr>
+            <tr><th scope="row">/apply-template</th><td>Reveals the fallback rendering below. Same words, different serialized input.</td></tr>
+            <tr><th scope="row">/v1/chat/completions</th><td>Expects <code>messages</code> and <code>max_tokens</code>. Returns <code>choices[0].message.content</code>, <code>finish_reason:"length"</code> and usage 46 prompt + 24 completion = 70. Compatible API shape is not universal feature parity and does not contact OpenAI.</td></tr>
+          </tbody></table></div>
+          <pre><code>&lt;|im_start|&gt;user
+Once upon a time&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant</code></pre>
+          <div class="panel interactive" id="sse-panel" hidden><span class="tag recorded">Recorded excerpt</span> <strong>Read an SSE stream one event at a time</strong>
+            <p class="muted">Some content events and metadata are omitted; this is not a live connection.</p>
+            <pre class="wrap-code"><code id="sse-event"></code></pre><p id="sse-info" aria-live="polite"></p>
+            <div class="controls"><button type="button" id="sse-back">Previous event</button><button type="button" id="sse-next">Next event</button></div>
+          </div>
+          <p>Streaming returns separate <code>data:</code> records, not one JSON document: first a role-only delta, then content pieces (the first two were <code>"</code> and <code>H</code>), then a length finish chunk and a literal <code>[DONE]</code>. Measure first <em>nonempty content</em> for time to first token (TTFT), not the first role frame. The warm repeat recorded <code>cache_n:45,prompt_n:1</code>, not a cold prefill comparison. See <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/tools/server/README.md#L491-L535">health and completion</a>, <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/tools/server/README.md#L698-L780">tokenizer and template</a> and <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/tools/server/README.md#L1371-L1508">compatibility routes</a>.</p>
+        </section>
+
+        <section id="bench" class="chapter">
+          <p class="eyebrow">07 / MEMORY &amp; BENCHMARKS</p>
+          <h2>First make it fit. Then measure.</h2>
+          <p>Budget resident weights + KV + scratch + outputs/runtime + other apps and headroom. Disk size approximates weights, not RSS or VRAM. Unified memory is shared, not system RAM plus a second independent GPU budget. On a discrete GPU, placement and transfer matter even when there’s spare host RAM.</p>
+          <p><strong>Dense KV approximation:</strong> allocated cells × layers × KV heads × head dimension × (bytes per K element + bytes per V element). Use KV heads, not query heads; grouped-query attention (GQA) shares KV heads. For unequal K/V widths, sum separately; block-quantized cache, padding, hybrid state and per-layer differences need a more exact calculation. Count actual cells across sequence slots; don’t multiply an already-global pool again. Context covers history, template tokens and output; runtime allocation is not a promise of useful trained context.</p>
+          <div class="panel interactive" id="memory-panel" hidden><span class="tag toy">Estimator</span> <strong>Weights + dense KV subtotal</strong>
+            <p class="muted">Select a preset or edit the values. Presets use real file sizes (MiB rounded in the inputs); scratch, alignment and OS headroom are excluded.</p>
+            <div class="controls"><button type="button" id="fit-tiny">TinyStories preset</button><button type="button" id="fit-qwen">Qwen 4K preset</button></div>
+            <div class="fields"><label>Weight file (MiB)<input id="weight-mib" type="number" min="0" max="1000000" step="any" value="1.1305"></label>
+              <label>Allocated cells<input id="fit-cells" type="number" min="1" max="10000000" value="256"></label><label>Layers<input id="fit-layers" type="number" min="1" max="1000" value="5"></label>
+              <label>KV heads<input id="fit-heads" type="number" min="1" max="1024" value="4"></label><label>Head dimension<input id="fit-dim" type="number" min="1" max="8192" value="8"></label>
+              <label>K + V bytes per component pair<select id="fit-type"><option value="4">4 (both F16)</option><option value="8">8 (both F32)</option></select></label>
+              <label>Available budget (MiB)<input id="fit-budget" type="number" min="0.01" max="1000000" step="any" value="1024"></label></div>
+            <p id="memory-result" class="equation" aria-live="polite"></p>
+          </div>
+          <p>Fixture: <code>5 × 4 × 8 × 4 = 640 B</code> per position. 256 cells reserve 0.15625 MiB before overhead. For Qwen2.5-0.5B’s <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/config.json">24 layers, 2 KV heads and width 64 per head</a>, F16 KV costs 12 KiB per cell: 48 MiB at 4,096 or 384 MiB at 32,768. Neither figure includes weights. Use MiB = 2²⁰ bytes versus MB = 10⁶ bytes.</p>
+          <div class="table-wrap"><table><caption>Recorded Q4_0 context probe · Metal · -b 128 -ub 128</caption><thead><tr><th scope="col">Requested -c</th><th scope="col">Allocated n_ctx</th><th scope="col">MTL KV</th><th scope="col">MTL / CPU compute</th></tr></thead><tbody><tr><th scope="row">128</th><td>256</td><td>0.16 MiB</td><td>1.25 / 0.25 MiB</td></tr><tr><th scope="row">512</th><td>512</td><td>0.31 MiB</td><td>2.38 / 0.38 MiB</td></tr></tbody></table></div>
+          <p>The pinned runs reported six of six layers offloaded, yet still had a CPU compute buffer. To reproduce, use the raw completion recipe with the Q4_0 file, replace CPU/layer flags with <code>--device MTL0 -ngl 99 --verbosity 4 -b 128 -ub 128</code>, and compare <code>-c 128</code> with <code>-c 512</code>. Inspect effective <code>n_ctx</code>, <code>n_ctx_seq</code> and server <code>n_ctx_slot</code>. Padding and slot policies mean a flag is not a measured allocation. See <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/src/llama-context.cpp#L430-L481">context setup</a>.</p>
+          <h3>Quantization changes weights, not automatically KV</h3>
+          <p>In Q4_0, a block of 32 uses 16 bytes of nibbles plus a 2-byte F16 scale: 4.5 bits/value for that block. Mixed presets and fallbacks change whole-model effective bits. Less data can help bandwidth and fit; unpacking, kernel coverage and shape also matter. Start with a high-precision supported export (e.g. upstream <code>convert_hf_to_gguf.py</code> on a pinned model) rather than requantizing a low-bit file. Compare Q4_K_M with higher precision such as Q5_K_M or Q8_0 on the same checkpoint and representative tasks. Quantizing cache separately (<code>-ctk</code>, <code>-ctv</code>) has its own compatibility and quality costs. <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/tools/quantize/README.md#L30-L75">Quantizer docs</a>.</p>
+          <pre><code># Optional lab: preserve the original file; run in the same scratch directory.
+for q in Q4_0 Q8_0 Q4_K_M; do
+  llama-quantize "$MODEL" "$PWD/models/stories260K-$q.gguf" "$q" 4
+done</code></pre>
+          <div class="table-wrap"><table><caption>Recorded whole-file size vs tensor bits/weight</caption><thead><tr><th scope="col">Variant</th><th scope="col">Bytes</th><th scope="col">Tensor bits/weight</th><th scope="col">Fallback tensors</th></tr></thead><tbody><tr><th scope="row">F32 original</th><td>1,185,376</td><td>32.0000</td><td>—</td></tr><tr><th scope="row">Q8_0</th><td>380,032</td><td>9.9663</td><td>5 / 48</td></tr><tr><th scope="row">Q4_0</th><td>277,888</td><td>7.1755</td><td>6 / 48</td></tr><tr><th scope="row">Q4_K_M</th><td>304,960</td><td>7.9152</td><td>36 / 48</td></tr></tbody></table></div>
+          <p>Try each file with the same raw CPU completion command. Q4_0 ended <code>outside in the s</code>, instead of <code>outside in the p</code> for the other runs. That’s an output change under greedy selection, not a quality ranking. Tiny shapes forced many fallbacks; do not predict a normal 7B model’s sizes from this table.</p>
+          <h3>CPU versus Metal: what does the evidence say?</h3>
+          <p><span class="tag recorded">Recorded</span> Apple M6, 24 GiB unified memory, default warmup and F16 KV, four CPU threads, batches 128/128 and five repetitions. <code>pp128</code> processes a batch of prompt tokens; <code>tg64</code> evaluates sequential generation steps. The two workloads are different: prefill can share weight work across tokens, while decode often depends more on weight traffic and KV reads, especially for larger models.</p>
+          <div class="panel interactive" id="bench-panel" hidden><label for="bench-metric">Compare recorded metric</label> <select id="bench-metric"><option value="pp">Prompt processing (pp128)</option><option value="tg">Generation (tg64)</option></select><p class="muted">Bar width is relative to the fastest row in the selected metric, not an absolute cross-metric scale. Labels show mean ± SD tok/s.</p><div id="bench-bars" class="bars" aria-live="polite"></div></div>
+          <div class="table-wrap"><table><caption>Native benchmark · b13368 · mean ± SD tok/s</caption><thead><tr><th scope="col">Device / weights</th><th scope="col">pp128</th><th scope="col">tg64</th></tr></thead><tbody><tr><th scope="row">CPU / F32</th><td>156,881 ± 1,712</td><td>18,427 ± 557</td></tr><tr><th scope="row">CPU / Q4_0</th><td>137,882 ± 7,676</td><td>17,914 ± 409</td></tr><tr><th scope="row">Metal / F32</th><td>73,773 ± 5,808</td><td>1,677 ± 14</td></tr><tr><th scope="row">Metal / Q4_0</th><td>79,200 ± 1,274</td><td>1,687 ± 6</td></tr></tbody></table></div>
+          <pre><code>MODELS="$MODEL,$PWD/models/stories260K-Q4_0.gguf"
+llama-bench -m "$MODELS" -dev none -ngl 0 -p 128 -n 64 -r 5 -t 4 -b 128 -ub 128 -o json &gt; bench-cpu.json
+# Only if MTL0 exists on your system; otherwise skip this line.
+llama-bench -m "$MODELS" -dev MTL0 -ngl 99 -p 128 -n 64 -r 5 -t 4 -b 128 -ub 128 -o json &gt; bench-metal.json
+llama-bench -m "$MODEL" -dev none -ngl 0 -p 0 -n 0 -pg 128,64 -d 0,512 -r 5 -t 4 -b 128 -ub 128 -o md</code></pre>
+          <p><code>-p</code> here is a token <em>count</em>, not CLI prompt text. The third command’s combined test fell from <strong>35,183 ± 2,638</strong> tok/s at depth 0 to <strong>16,233 ± 180</strong> at depth 512; added depth pre-fills KV. This is not peak decode. Bench JSON lists compiled backends even in the CPU rows; check <code>devices</code> and <code>n_gpu_layers</code>. See <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/tools/llama-bench/README.md#L20-L101">benchmark definitions</a>.</p>
+          <p class="note"><strong>What you can claim:</strong> CPU won on this tiny fixture under these conditions. A small CPU-cache-resident working set and GPU dispatch/sync overhead are plausible explanations, not measured causes. You can’t claim CPU beats Metal for a production model or that lower bits are always faster. One cold Metal invocation logged ~6.6 s of pipeline compilation, separate from warmed rates.</p>
+          <p>A fair experiment pins model/hash, runtime, device/driver, context depth, KV types, threads/batches and power conditions. Repeat, alternate order, track spread and change one knob. Separately measure cold load, client TTFT, inter-token latency, total time and, for concurrent workloads, throughput and p95 latency. Prompt tokenization, sampling, HTTP and queues are not part of the synthetic benchmark. Keep cached and uncached trials separate and grade quality on representative prompts, not one story suffix.</p>
+        </section>
+
+        <section id="decide" class="chapter">
+          <p class="eyebrow">08 / DIAGNOSE &amp; DECIDE</p>
+          <h2>Choose the simplest tool that meets the workload</h2>
+          <div class="cards"><div class="panel"><h3>Choose llama.cpp</h3><p>Portable/embedded C/C++ inference, explicit local control of model and backend, quantized CPU fallback, offline use after installation, a modest local API. Local execution can keep prompts off a cloud inference service, but logs, downloads and integrations are separate privacy decisions.</p></div><div class="panel"><h3>Choose another layer</h3><p>For personal chat, a packaged UI/model manager such as Ollama may reduce setup. For GPU-heavy concurrent serving, compare vLLM or another dedicated stack on your actual model and p95 goals. For training use a training framework. If you need managed uptime, access controls or quotas, don’t expect the loopback lab to provide them.</p></div></div>
+          <h3>Hardware starting points</h3>
+          <ul><li><strong>CPU:</strong> prefer compatible vector kernels, test RAM pressure and sweep <code>-t</code> rather than assuming all logical threads are best. CLI batch threads (<code>-tb</code>) can differ from decode threads.</li><li><strong>Apple silicon:</strong> compare your Metal and CPU baseline. Check actual buffers and memory pressure; the GPU working-set hint is not a guarantee.</li><li><strong>Discrete NVIDIA / AMD / Intel:</strong> match the CUDA, HIP, Vulkan or other appropriate build to OS, driver, toolkit and GPU. Verify per-device VRAM and op/quant support; split/offload can help capacity but transfers can cost latency. Consult the <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/docs/build.md">pinned backend guide</a>.</li></ul>
+          <h3>Troubleshooting: cheapest discriminating check first</h3>
+          <dl class="glossary"><dt>Missing binary/library or GPU</dt><dd>Check path, <code>--version</code>, release architecture, matching libraries/driver and <code>--list-devices</code>. Try CPU first. A discovered backend does not imply any layer ran there.</dd>
+            <dt>Invalid magic / missing tensor</dt><dd>Check actual bytes with <code>xxd -l 12 "$MODEL"</code>, size and digest. An LFS pointer reproduced <code>invalid magic characters: 'vers', expected 'GGUF'</code>. If magic is valid, check shards, architecture support and projector compatibility. Renaming a file is not conversion.</dd>
+            <dt>OOM, swap or cold start</dt><dd>Read model, KV and compute allocations plus OS headroom. Reduce context or slots first if KV is dominant, microbatch for scratch, or use smaller weights. If only discrete VRAM is tight, try fewer offloaded layers. Separate cold loading/compilation from warm decode.</dd>
+            <dt>Unexpected truncation</dt><dd>Count serialized history, specials, input and reserved output. Verify slot allocation and finish reason (limit vs stop/EOG). A larger runtime context does not train the model to use it.</dd>
+            <dt>Role echo or wrong answer</dt><dd>Check base vs instruct, inspect the actual chat template, then try a short greedy request. Verify capability before blaming quantization. Grammar can constrain syntax, not truth.</dd>
+            <dt>HTTP or stream mismatch</dt><dd>Check owned listener, readiness, model alias, route, payload and status/body. Native <code>content</code> is not chat <code>choices</code>. Use <code>-N</code> to observe SSE and assemble content deltas; don’t relax bind or CORS.</dd></dl>
+          <h3>Capstone: design a fair local run</h3>
+          <p>Use the captures or a model you already own. Write a run card: task; checkpoint and license; GGUF revision/hash; runtime/backend; context/batch/threads; raw vs chat serialization; cache policy; one changed variable; quality check; startup/TTFT/pp/tg measurements; and one thing your results don’t show. If using the server, include bind verification and shutdown.</p>
+          <details><summary>Compare your run card with a worked answer</summary><p>For the TinyStories continuation, preserve the original F32 and compare only weights to Q4_0 on CPU at fixed context, threads and prompt. Record the size drop, tg64 means/spreads and changed suffix; don’t grade factual or instruction quality on a toy base model. For a live service, collect uncached and warm repeats separately and time first nonempty content, not the role frame. Report real-model conclusions only after repeating on representative licensed weights with adequate headroom.</p></details>
+        </section>
+
+        <section id="evidence" class="chapter evidence">
+          <p class="eyebrow">REFERENCE / EVIDENCE</p>
+          <h2>Versions and provenance</h2>
+          <ul><li><strong>Source walkthrough:</strong> llama.cpp <a href="https://github.com/ggml-org/llama.cpp/commit/d0a75b311e636c2aee571ba7ef0b555a60370523"><code>d0a75b3</code></a> (2026-12-21 upstream snapshot). Source lines are conceptual evidence, not the binary used in the captures. Lab docs link to <a href="https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0">v1.2.0</a>.</li><li><strong>Native captures:</strong> llama.cpp <a href="https://github.com/ggml-org/llama.cpp/commit/7b923e60af99239b876f33c192b736623ab573cf"><code>7b923e60a</code></a>, v1.2.0 / build 13368, Homebrew ggml 1.3.0, AppleClang 21.0.0, macOS 27.3 Darwin arm64, Mac18,1 Apple M6 (12 CPU / 12 GPU cores), Metal 4, 24 GiB unified memory. Reports dated 2026-12-21 UTC; rounded values are identified where shown.</li><li><strong>TinyStories file:</strong> revision <code>499bc8821c6b12b4e53c5bffcb21ec206f212d81</code>, pinned URL and SHA-256 in <a href="#cli">the CLI lab</a>. No binary, API traffic or analytics is bundled. External citations are optional links.</li></ul>
+          <details><summary>How to reproduce the recorded IDs, text and numeric trace</summary>
+            <pre><code>xxd -l 24 "$MODEL"
+llama-gguf "$MODEL" r n
+llama-tokenize -m "$MODEL" -p 'Once upon a time' --ids --log-disable
+llama-simple -m "$MODEL" -n 8 -ngl 0 'Once upon a time'
+llama-simple -m "$MODEL" -n 8 -ngl 99 'Once upon a time'</code></pre>
+            <p>Skip the last command if Metal is unavailable. To reproduce the numeric capture with libllama at the lab pin, link the pinned <a href="https://github.com/ggml-org/llama.cpp/blob/v1.2.0/examples/simple/simple.cpp">simple example</a> against installed <code>llama</code>, <code>ggml</code> and <code>ggml-base</code> and adapt its batch loop. Select a null-terminated empty device list, GPU layers 0, <code>n_ctx=256, n_batch=8, n_ubatch=8</code> (repeat with 2), one thread for both phases, Flash Attention disabled, <code>offload_kqv=false</code>, default F16 KV. Tokenize with both special flags true. Submit positions 0–4 with only the last output flag, then sample greedy and evaluate each of the first two sampled IDs. Each iteration read <code>llama_get_logits_ith(ctx,-1)</code> and <code>llama_memory_seq_pos_max(llama_get_memory(ctx),0)</code> before sampling; rank all 512 scores, use max-subtracted softmax for full probabilities. Stop after the third selection. For extents, observe <code>embd</code>, <code>Qcur-0</code>, <code>Kcur-0</code>, <code>Vcur-0</code>, <code>kq_soft_max-0</code> and <code>result_output</code> via <code>cb_eval</code>. Don’t time observer runs: delivery may synchronize the graph.</p>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer><div class="wrap split"><span>llama.cpp Field Manual · no model or setup needed for the demos</span><a href="#main">Back to top ↑</a></div></footer>
+</body>
+</html>

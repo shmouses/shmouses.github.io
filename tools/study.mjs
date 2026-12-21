@@ -1,10 +1,23 @@
-/* Certificates and study notes: renders /study/, one page per certificate, and stamps the shared
-   top bar (breadcrumb, download, next chapter) and the site theme onto each chapter page.
-   Content lives in tools/study-data.mjs. A chapter is published when its index.html exists. */
+/* Renders the Study hub, certificate pages and certificate chapter navigation.
+   Standalone interactive courses are linked but served as-is. Certificate data lives in
+   tools/study-data.mjs; a certificate chapter is published when its index.html exists. */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { CERTS } from './study-data.mjs';
+
+const COURSES = [
+  {
+    url: '/study/aws-context-continuation/',
+    title: 'Beyond the context window: AWS Context Lab',
+    blurb: 'Practice context budgeting, compaction, retrieval and resuming conversations. Includes browser simulations and optional Python labs; no AWS account needed.',
+  },
+  {
+    url: '/study/llama-cpp/',
+    title: 'llama.cpp Field Manual',
+    blurb: 'Follow a token from GGUF to generation in eight chapters, with a recorded inference trace, interactive demos and optional terminal labs.',
+  },
+];
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const month = (ym) => { const [y, m] = ym.split('-').map(Number); return `${MONTHS[m - 1]} ${y}`; };
@@ -154,7 +167,7 @@ export function buildStudy({ R, SITE, head, foot }) {
   fs.mkdirSync(path.join(R, 'study'), { recursive: true });
   fs.writeFileSync(path.join(R, 'study', 'index.html'), head({
     title: 'Certificates and study notes: Shayan Mousavi',
-    desc: 'Free study notes and cheatsheets for the certifications I am preparing for, published chapter by chapter. Read online or download.',
+    desc: 'Free interactive engineering courses, certification notes and cheatsheets. Read online or download the certificate chapters.',
     path: '/study/',
   }) + `
 <main id="main">
@@ -162,7 +175,7 @@ export function buildStudy({ R, SITE, head, foot }) {
     <header class="page-head study-hub-head" data-enter>
       <p class="study-eyebrow">Learning in public</p>
       <h1 class="display">Certificates and <em>study notes</em></h1>
-      <p class="lead">I prepare for certifications in public. My notes, cheatsheets and practice questions go up chapter by chapter as I work through each exam. Read them here, or download a chapter and keep it.</p>
+      <p class="lead">Explore interactive engineering courses and follow my certification prep. Read the notes, cheatsheets and practice questions here, or download a certificate chapter and keep it.</p>
       <ul class="study-stats">
         <li><b>${certs.length}</b> certificate${certs.length === 1 ? '' : 's'}</li>
         <li><b>${totalLive}</b> chapter${totalLive === 1 ? '' : 's'} published</li>${lastUpdate ? `
@@ -170,7 +183,20 @@ export function buildStudy({ R, SITE, head, foot }) {
       </ul>
     </header>
 
-    <section class="certs" aria-label="Certificates">${certs.map(certCard).join('')}
+    <section class="study-sec" aria-labelledby="courses-h">
+      <div class="study-sec-head">
+        <h2 class="h2" id="courses-h">Interactive courses</h2>
+        <p>Read and try the demos in your browser. No setup required.</p>
+      </div>
+      <div class="certs course-cards">${COURSES.map(({ url, title, blurb }) => `
+        <article class="cert cert-main">
+          <h3 class="cert-name"><a href="${url}">${esc(title)}</a></h3>
+          <p class="cert-blurb">${esc(blurb)}</p>
+        </article>`).join('')}
+      </div>
+    </section>
+
+    <section class="study-sec certs" aria-label="Certificates">${certs.map(certCard).join('')}
     </section>
 
     <section class="study-sec" aria-labelledby="how-h">
@@ -243,5 +269,5 @@ export function buildStudy({ R, SITE, head, foot }) {
     c.live.forEach((ch, i) => stamp(SITE, c, ch, c.live[i + 1]));
   }
 
-  return ['/study/', ...certs.flatMap((c) => [c.base, ...c.live.map((ch) => ch.url)])];
+  return ['/study/', ...COURSES.map((c) => c.url), ...certs.flatMap((c) => [c.base, ...c.live.map((ch) => ch.url)])];
 }
